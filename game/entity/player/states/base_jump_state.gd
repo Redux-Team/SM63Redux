@@ -7,7 +7,9 @@ extends PlayerState
 ## Dust burst emitted on takeoff.
 @export var particles: AnimatedParticles
 
+## How many jumps of the current chain have been performed.
 var chain: int = 0
+## Time left on the ground before the jump chain resets.
 var chain_timer: float = 0.0
 
 var _jump: JumpState

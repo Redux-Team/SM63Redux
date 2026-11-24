@@ -2,8 +2,10 @@ class_name PlayerWater
 extends Node
 
 @export var player: Player
+## Multiplier on gravity while the water check reports the player as submerged.
 @export var gravity_scale: float = 0.1
 @export_flags_2d_physics var surface_layers: int = 8192
+## Audio effects added to the master bus while underwater and removed on exit.
 @export var bus_effects: Array[AudioEffect]
 @export_group("Splash", "splash_")
 @export var splash_scene: PackedScene
@@ -46,8 +48,11 @@ func _on_water_entered() -> void:
 
 func _on_water_exited() -> void:
 	_splash()
-	for _effect: AudioEffect in bus_effects:
-		AudioServer.remove_bus_effect(0, 0)
+	for effect: AudioEffect in bus_effects:
+		for i: int in range(AudioServer.get_bus_effect_count(0) - 1, -1, -1):
+			if AudioServer.get_bus_effect(0, i) == effect:
+				AudioServer.remove_bus_effect(0, i)
+				break
 
 
 func _splash() -> void:

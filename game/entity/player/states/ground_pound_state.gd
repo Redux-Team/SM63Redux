@@ -6,6 +6,7 @@ extends PlayerState
 @export var fall: GroundPoundFallState
 @export_custom(PROPERTY_HINT_NONE, "suffix:s") var cancel_cooldown: float = 0.4
 
+## Allows a ground pound to start from the air.
 var enabled: bool = true
 
 var _armed: bool = false
