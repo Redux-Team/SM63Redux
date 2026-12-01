@@ -1,71 +1,49 @@
 [gd_scene format=3 uid="uid://cobjo5kj7heeo"]
 
-[ext_resource type="Script" uid="uid://s77sl0w730u" path="res://game/entity/enemy/koopa/koopa.gd" id="koopa"]
 [ext_resource type="Script" uid="uid://df82mcnubnp0h" path="res://util/2d/animated_particles.gd" id="animated_particles"]
-[ext_resource type="SpriteFrames" path="res://assets/textures/particle/player/kick_particle_frames.tres" id="kick_frames"]
-[ext_resource type="Texture2D" uid="uid://bh5q4brjmpql0" path="res://assets/textures/entity/enemy/koopa/koopa_walk.png" id="tex_walk"]
-[ext_resource type="Texture2D" uid="uid://d2rb6fcbfwjmo" path="res://assets/textures/entity/enemy/koopa/parakoopa_flap.png" id="tex_fly"]
-[ext_resource type="Texture2D" uid="uid://6xw6a6v37qee" path="res://assets/textures/entity/enemy/koopa/koopa_shell_spin.png" id="tex_shell"]
-[ext_resource type="Texture2D" uid="uid://cg8hsvx10i5eo" path="res://assets/textures/entity/enemy/koopa/parakoopa_wing_0.png" id="tex_wing_front"]
-[ext_resource type="Texture2D" uid="uid://dhalm6vfgheu4" path="res://assets/textures/entity/enemy/koopa/parakoopa_wing_1.png" id="tex_wing_back"]
+[ext_resource type="Script" uid="uid://cfejoho51ig" path="res://util/entity/carryable.gd" id="carryable"]
+[ext_resource type="Material" path="res://util/entity/carry_outline.tres" id="carry_outline"]
+[ext_resource type="Script" uid="uid://cye3eo0tyv6vx" path="res://game/entity_data/components/friction_component.gd" id="friction"]
+[ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="gravity"]
+[ext_resource type="Script" uid="uid://c103bnb5445y3" path="res://util/entity/hit_box.gd" id="hitbox"]
 [ext_resource type="Script" uid="uid://3ara7t8dqmih" path="res://util/entity/hurt_box.gd" id="hurtbox"]
 [ext_resource type="Script" uid="uid://drtqc6at2evph" path="res://util/entity/hurt_box_component.gd" id="hurtbox_component"]
-[ext_resource type="Script" uid="uid://c103bnb5445y3" path="res://util/entity/hit_box.gd" id="hitbox"]
-[ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="gravity"]
-[ext_resource type="Script" uid="uid://cye3eo0tyv6vx" path="res://game/entity_data/components/friction_component.gd" id="friction"]
+[ext_resource type="SpriteFrames" uid="uid://d064swmhhgfwd" path="res://assets/textures/particle/player/kick_particle_frames.tres" id="kick_frames"]
+[ext_resource type="Script" uid="uid://s77sl0w730u" path="res://game/entity/enemy/koopa/koopa.gd" id="koopa"]
 [ext_resource type="Script" uid="uid://c2df6xnsl5aem" path="res://util/2d/particle_emitter.gd" id="particles"]
-[ext_resource type="Script" uid="uid://bhoysiia8munh" path="res://util/2d/water_check_area.gd" id="water_check"]
-[ext_resource type="AudioStream" uid="uid://bepvphyfaeuk5" path="res://assets/sfx/player/kick.ogg" id="sfx_kick"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_machine.gd" id="state_machine"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_effects.gd" id="state_effects"]
-[ext_resource type="Script" uid="uid://bd8l4ri83uu5a" path="res://game/entity/enemy/_shared/states/patrol.gd" id="state_patrol"]
-[ext_resource type="Script" path="res://game/entity/enemy/koopa/states/glide.gd" id="state_glide"]
-[ext_resource type="Script" path="res://game/entity/enemy/koopa/states/shell.gd" id="state_shell"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
+[ext_resource type="AudioStream" uid="uid://bepvphyfaeuk5" path="res://assets/sfx/player/kick.ogg" id="sfx_kick"]
+[ext_resource type="Script" uid="uid://dir75hkr2361s" path="res://game/entity_data/state/state_effects.gd" id="state_effects"]
+[ext_resource type="Script" uid="uid://xu6qukkrj28y" path="res://game/entity/enemy/koopa/states/glide.gd" id="state_glide"]
+[ext_resource type="Script" uid="uid://ckt07dpulg2mq" path="res://game/entity_data/state/state_machine.gd" id="state_machine"]
+[ext_resource type="Script" uid="uid://bd8l4ri83uu5a" path="res://game/entity/enemy/_shared/states/patrol.gd" id="state_patrol"]
+[ext_resource type="Script" uid="uid://djrfsqdq6tyfb" path="res://game/entity/enemy/koopa/states/shell.gd" id="state_shell"]
+[ext_resource type="Texture2D" uid="uid://d2rb6fcbfwjmo" path="res://assets/textures/entity/enemy/koopa/parakoopa_flap.png" id="tex_fly"]
+[ext_resource type="Texture2D" uid="uid://6xw6a6v37qee" path="res://assets/textures/entity/enemy/koopa/koopa_shell_spin.png" id="tex_shell"]
+[ext_resource type="Texture2D" uid="uid://bh5q4brjmpql0" path="res://assets/textures/entity/enemy/koopa/koopa_walk.png" id="tex_walk"]
+[ext_resource type="Texture2D" uid="uid://dhalm6vfgheu4" path="res://assets/textures/entity/enemy/koopa/parakoopa_wing_1.png" id="tex_wing_back"]
+[ext_resource type="Texture2D" uid="uid://cg8hsvx10i5eo" path="res://assets/textures/entity/enemy/koopa/parakoopa_wing_0.png" id="tex_wing_front"]
+[ext_resource type="Script" uid="uid://bhoysiia8munh" path="res://util/2d/water_check_area.gd" id="water_check"]
 
-[ext_resource type="Script" uid="uid://cfejoho51ig" path="res://util/entity/carryable.gd" id="carryable"]
-[ext_resource type="Material" path="res://util/entity/carry_outline.tres" id="carry_outline"]
-[sub_resource type="AtlasTexture" id="Walk_0"]
-atlas = ExtResource("tex_walk")
-region = Rect2(0, 0, 32, 32)
+[sub_resource type="Resource" id="RigClip_Sprite_walk"]
+resource_name = "walk"
+script = ExtResource("rig_clip")
+name = &"walk"
+fps = 8.0
 
-[sub_resource type="AtlasTexture" id="Walk_1"]
-atlas = ExtResource("tex_walk")
-region = Rect2(32, 0, 32, 32)
+[sub_resource type="Resource" id="RigClip_Sprite_fly"]
+resource_name = "fly"
+script = ExtResource("rig_clip")
+name = &"fly"
+fps = 8.0
 
-[sub_resource type="AtlasTexture" id="Walk_2"]
-atlas = ExtResource("tex_walk")
-region = Rect2(64, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_3"]
-atlas = ExtResource("tex_walk")
-region = Rect2(96, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_4"]
-atlas = ExtResource("tex_walk")
-region = Rect2(128, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_5"]
-atlas = ExtResource("tex_walk")
-region = Rect2(160, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_6"]
-atlas = ExtResource("tex_walk")
-region = Rect2(192, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_7"]
-atlas = ExtResource("tex_walk")
-region = Rect2(224, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_8"]
-atlas = ExtResource("tex_walk")
-region = Rect2(256, 0, 32, 32)
-
-[sub_resource type="AtlasTexture" id="Walk_9"]
-atlas = ExtResource("tex_walk")
-region = Rect2(288, 0, 32, 32)
+[sub_resource type="Resource" id="RigClip_Sprite_shell"]
+resource_name = "shell"
+script = ExtResource("rig_clip")
+name = &"shell"
+fps = 10.0
 
 [sub_resource type="AtlasTexture" id="Fly_0"]
 atlas = ExtResource("tex_fly")
@@ -127,43 +105,48 @@ region = Rect2(192, 0, 32, 32)
 atlas = ExtResource("tex_shell")
 region = Rect2(224, 0, 32, 32)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_j3r8u"]
+atlas = ExtResource("tex_walk")
+region = Rect2(0, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_7fwf4"]
+atlas = ExtResource("tex_walk")
+region = Rect2(32, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_yamca"]
+atlas = ExtResource("tex_walk")
+region = Rect2(64, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_nh5ua"]
+atlas = ExtResource("tex_walk")
+region = Rect2(96, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_f5pc6"]
+atlas = ExtResource("tex_walk")
+region = Rect2(128, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_m3uxs"]
+atlas = ExtResource("tex_walk")
+region = Rect2(160, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_cgngc"]
+atlas = ExtResource("tex_walk")
+region = Rect2(192, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3xpx7"]
+atlas = ExtResource("tex_walk")
+region = Rect2(224, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_g3a1s"]
+atlas = ExtResource("tex_walk")
+region = Rect2(256, 0, 32, 35)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_5lg2m"]
+atlas = ExtResource("tex_walk")
+region = Rect2(288, 0, 32, 35)
+
 [sub_resource type="SpriteFrames" id="SpriteFrames_koopa"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("Walk_0")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_1")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_2")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_3")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_4")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_5")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_6")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_7")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_8")
-}, {
-"duration": 1.0,
-"texture": SubResource("Walk_9")
-}],
-"loop": true,
-"name": &"walk",
-"speed": 8.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("Fly_0")
@@ -186,7 +169,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Fly_6")
 }],
-"loop": true,
+"loop": 1,
 "name": &"fly",
 "speed": 8.0
 }, {
@@ -215,9 +198,44 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Shell_7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"shell",
 "speed": 10.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_j3r8u")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_7fwf4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_yamca")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_nh5ua")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_f5pc6")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_m3uxs")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_cgngc")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_3xpx7")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_g3a1s")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_5lg2m")
+}],
+"loop": 1,
+"name": &"walk",
+"speed": 8.0
 }]
 
 [sub_resource type="Resource" id="Component_WalkerStrike"]
@@ -229,11 +247,6 @@ knockback = Vector2(350, 50)
 [sub_resource type="Resource" id="Component_WalkerSquish"]
 script = ExtResource("hurtbox_component")
 accepted_hitbox_ids = PackedStringArray("feet", "ground_pound")
-expression = "entity.is_landed_on_from_above(hitbox, hurtbox)"
-
-[sub_resource type="Resource" id="Component_ShellKick"]
-script = ExtResource("hurtbox_component")
-accepted_hitbox_ids = PackedStringArray("feet", "spin", "dive", "ground_pound", "turbo")
 expression = "entity.is_landed_on_from_above(hitbox, hurtbox)"
 
 [sub_resource type="RectangleShape2D" id="Shape_WalkerHurtTop"]
@@ -248,6 +261,11 @@ size = Vector2(20, 12)
 [sub_resource type="RectangleShape2D" id="Shape_WalkerCollider"]
 size = Vector2(11, 2)
 
+[sub_resource type="Resource" id="Component_ShellKick"]
+script = ExtResource("hurtbox_component")
+accepted_hitbox_ids = PackedStringArray("feet", "spin", "dive", "ground_pound", "turbo")
+expression = "entity.is_landed_on_from_above(hitbox, hurtbox)"
+
 [sub_resource type="RectangleShape2D" id="Shape_ShellHurt"]
 size = Vector2(16, 12)
 
@@ -257,22 +275,10 @@ radius = 9.0
 [sub_resource type="RectangleShape2D" id="Shape_ShellCollider"]
 size = Vector2(10, 8)
 
-[sub_resource type="RectangleShape2D" id="Shape_WaterCheck"]
-resource_local_to_scene = true
-size = Vector2(18, 26)
-
 [sub_resource type="Curve" id="Curve_Patrol"]
 _limits = [-1.0, 1.0, -1.0, 1.0]
 _data = [Vector2(-1, -1), 0.0, 0.0, 0, 0, Vector2(-0.35, -1), 0.0, 0.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 4
-
-[sub_resource type="Curve" id="Curve_Wing"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Gradient" id="Gradient_Wing"]
-offsets = PackedFloat32Array(0, 0.37425148)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.003921569)
 
 [sub_resource type="Resource" id="Effects_Patrol"]
 script = ExtResource("state_effects")
@@ -286,25 +292,19 @@ animation = &"fly"
 script = ExtResource("state_effects")
 animation = &"shell"
 
-[sub_resource type="Resource" id="RigClip_Sprite_walk"]
-script = ExtResource("rig_clip")
-resource_name = "walk"
-name = &"walk"
-fps = 8.0
+[sub_resource type="Curve" id="Curve_Wing"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 2
 
-[sub_resource type="Resource" id="RigClip_Sprite_fly"]
-script = ExtResource("rig_clip")
-resource_name = "fly"
-name = &"fly"
-fps = 8.0
+[sub_resource type="Gradient" id="Gradient_Wing"]
+offsets = PackedFloat32Array(0, 0.37425148)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0.003921569)
 
-[sub_resource type="Resource" id="RigClip_Sprite_shell"]
-script = ExtResource("rig_clip")
-resource_name = "shell"
-name = &"shell"
-fps = 10.0
+[sub_resource type="RectangleShape2D" id="Shape_WaterCheck"]
+resource_local_to_scene = true
+size = Vector2(18, 26)
 
-[node name="Koopa" type="CharacterBody2D" node_paths=PackedStringArray("sfx_player", "wing_emitter", "walker_boxes", "shell_boxes", "carryable", "kick_particles", "sprite", "components_root", "machine", "water_check")]
+[node name="Koopa" type="CharacterBody2D" unique_id=898041110 node_paths=PackedStringArray("sfx_player", "wing_emitter", "walker_boxes", "shell_boxes", "carryable", "kick_particles", "sprite", "components_root", "machine", "water_check")]
 collision_layer = 8
 collision_mask = 514
 script = ExtResource("koopa")
@@ -320,43 +320,46 @@ components_root = NodePath("Components")
 machine = NodePath("StateMachine")
 water_check = NodePath("WaterCheckArea")
 
-[node name="Sprite" type="Node2D" parent="."]
+[node name="Sprite" type="Node2D" parent="." unique_id=293056458]
 script = ExtResource("rig_2d")
 clips = Array[ExtResource("rig_clip")]([SubResource("RigClip_Sprite_walk"), SubResource("RigClip_Sprite_fly"), SubResource("RigClip_Sprite_shell")])
 current_animation = &"walk"
 reset_animation = &"walk"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=1688205482]
 use_parent_material = true
+texture = ExtResource("tex_walk")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 35)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_koopa")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
 
-[node name="Components" type="Node" parent="."]
+[node name="Components" type="Node" parent="." unique_id=1225361289]
 
-[node name="GravityComponent" type="Node" parent="Components"]
+[node name="GravityComponent" type="Node" parent="Components" unique_id=182729454]
 script = ExtResource("gravity")
 
-[node name="FrictionComponent" type="Node" parent="Components"]
+[node name="FrictionComponent" type="Node" parent="Components" unique_id=659078155]
 script = ExtResource("friction")
 
-[node name="WalkerHurtBox" type="Area2D" parent="."]
+[node name="WalkerHurtBox" type="Area2D" parent="." unique_id=448401048]
 position = Vector2(-2, 6)
 script = ExtResource("hurtbox")
 components = Array[ExtResource("hurtbox_component")]([SubResource("Component_WalkerStrike"), SubResource("Component_WalkerSquish")])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WalkerHurtBox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WalkerHurtBox" unique_id=2126349102]
 position = Vector2(0, -5.5)
 shape = SubResource("Shape_WalkerHurtTop")
 debug_color = Color(0.7, 0.68833333, 0, 0.41960785)
 
-[node name="CollisionShape2D2" type="CollisionShape2D" parent="WalkerHurtBox"]
+[node name="CollisionShape2D2" type="CollisionShape2D" parent="WalkerHurtBox" unique_id=1547071338]
 position = Vector2(0, 1.5)
 shape = SubResource("Shape_WalkerHurtBody")
 debug_color = Color(0.7, 0.68833333, 0, 0.41960785)
 
-[node name="WalkerHitBox" type="Area2D" parent="."]
+[node name="WalkerHitBox" type="Area2D" parent="." unique_id=331147942]
 position = Vector2(-2, 7)
 script = ExtResource("hitbox")
 hitbox_ids = Array[String](["enemy", "koopa"])
@@ -364,85 +367,85 @@ damage_amount = 1.0
 damage_type = 1
 has_knockback = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WalkerHitBox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WalkerHitBox" unique_id=1674380100]
 position = Vector2(0, 3)
 shape = SubResource("Shape_WalkerHit")
 debug_color = Color(0.7, 0, 0, 0.41960785)
 
-[node name="WalkerCollider" type="CollisionShape2D" parent="."]
+[node name="WalkerCollider" type="CollisionShape2D" parent="." unique_id=2117969802]
 position = Vector2(-2.5, 15)
 shape = SubResource("Shape_WalkerCollider")
 
-[node name="FloorCheckR" type="RayCast2D" parent="."]
+[node name="FloorCheckR" type="RayCast2D" parent="." unique_id=2117182298]
 position = Vector2(5.5, 4)
 target_position = Vector2(0, 22)
 collision_mask = 2
 
-[node name="FloorCheckL" type="RayCast2D" parent="."]
+[node name="FloorCheckL" type="RayCast2D" parent="." unique_id=672560804]
 position = Vector2(-10.5, 4)
 target_position = Vector2(0, 22)
 collision_mask = 2
 
-[node name="ShellHurtBox" type="Area2D" parent="."]
+[node name="ShellHurtBox" type="Area2D" parent="." unique_id=1822324637]
 script = ExtResource("hurtbox")
 components = Array[ExtResource("hurtbox_component")]([SubResource("Component_ShellKick")])
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ShellHurtBox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShellHurtBox" unique_id=1052790554]
 position = Vector2(0, 3)
 shape = SubResource("Shape_ShellHurt")
 debug_color = Color(0.61833334, 0.7, 0, 0.41960785)
 
-[node name="ShellHitBox" type="Area2D" parent="."]
+[node name="ShellHitBox" type="Area2D" parent="." unique_id=1824071036]
 script = ExtResource("hitbox")
 hitbox_ids = Array[String](["koopa_shell"])
 hit_expression = "abs(velocity.x) > 150"
 damage_type = 1
 has_knockback = true
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ShellHitBox"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ShellHitBox" unique_id=1551089165]
 shape = SubResource("Shape_ShellHit")
 debug_color = Color(0.7, 0, 0, 0.41960785)
 
-[node name="ShellCollider" type="CollisionShape2D" parent="."]
+[node name="ShellCollider" type="CollisionShape2D" parent="." unique_id=301320718]
 position = Vector2(0, 4)
 shape = SubResource("Shape_ShellCollider")
 
-[node name="Carryable" type="Node" parent="." node_paths=PackedStringArray("entity", "visual", "contact_shape")]
+[node name="Carryable" type="Node" parent="." unique_id=2080872389 node_paths=PackedStringArray("entity", "visual", "contact_shape")]
 script = ExtResource("carryable")
 entity = NodePath("..")
 visual = NodePath("../Sprite")
 kick_on_touch = true
 contact_shape = NodePath("../ShellHurtBox/CollisionShape2D")
-drop_velocity = Vector2(40, -60)
 carry_expression = "is_shell()"
 outline_material = ExtResource("carry_outline")
 hold_offset = Vector2(0, -4)
+drop_velocity = Vector2(40, -60)
 
-[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="."]
+[node name="AudioStreamPlayer2D" type="AudioStreamPlayer2D" parent="." unique_id=2031979187]
 stream = ExtResource("sfx_kick")
 bus = &"SFX"
 
-[node name="StateMachine" type="Node" parent="." node_paths=PackedStringArray("entity", "initial_state")]
+[node name="StateMachine" type="Node" parent="." unique_id=525033654 node_paths=PackedStringArray("entity", "initial_state")]
 script = ExtResource("state_machine")
 entity = NodePath("..")
 initial_state = NodePath("Patrol")
 
-[node name="Patrol" type="Node" parent="StateMachine" node_paths=PackedStringArray("floor_check_l", "floor_check_r")]
+[node name="Patrol" type="Node" parent="StateMachine" unique_id=1129322258 node_paths=PackedStringArray("floor_check_l", "floor_check_r")]
 script = ExtResource("state_patrol")
-effects = SubResource("Effects_Patrol")
 displacement = SubResource("Curve_Patrol")
 floor_check_l = NodePath("../../FloorCheckL")
 floor_check_r = NodePath("../../FloorCheckR")
+effects = SubResource("Effects_Patrol")
 
-[node name="Glide" type="Node" parent="StateMachine"]
+[node name="Glide" type="Node" parent="StateMachine" unique_id=1440148998]
 script = ExtResource("state_glide")
 effects = SubResource("Effects_Glide")
 
-[node name="Shell" type="Node" parent="StateMachine"]
+[node name="Shell" type="Node" parent="StateMachine" unique_id=1334170371]
 script = ExtResource("state_shell")
 effects = SubResource("Effects_Shell")
 
-[node name="WingEmitter" type="CPUParticles2D" parent="."]
+[node name="WingEmitter" type="CPUParticles2D" parent="." unique_id=1710449408]
 show_behind_parent = true
 light_mask = 2
 emitting = false
@@ -465,19 +468,20 @@ high_particle_amount = 2
 medium_particle_amount = 1
 free_on_finish = true
 
-[node name="WaterCheckArea" type="Area2D" parent="."]
+[node name="WaterCheckArea" type="Area2D" parent="." unique_id=1010571650]
 script = ExtResource("water_check")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="WaterCheckArea"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WaterCheckArea" unique_id=2069199669]
 position = Vector2(-2, 2)
 shape = SubResource("Shape_WaterCheck")
 
-[node name="KickParticles" type="Node2D" parent="."]
+[node name="KickParticles" type="Node2D" parent="." unique_id=142254185]
 z_index = 1
 script = ExtResource("animated_particles")
 sprite_frames = ExtResource("kick_frames")
 amount = 1
 spread = 0.0
+angles = PackedFloat32Array()
 
 [connection signal="damaged" from="WalkerHurtBox" to="." method="_on_hurt_box_damaged"]
 [connection signal="damaged" from="ShellHurtBox" to="." method="_on_hurt_box_damaged"]
