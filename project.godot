@@ -43,7 +43,7 @@ display_server/driver.linuxbsd="wayland"
 
 [editor_plugins]
 
-enabled=PackedStringArray("res://addons/gdss/plugin.cfg")
+enabled=PackedStringArray("res://addons/gdss/plugin.cfg", "res://addons/redux_dev/plugin.cfg")
 
 [file_customization]
 
@@ -118,6 +118,7 @@ pause={
 [layer_names]
 
 2d_physics/layer_12="Phaseable"
+2d_physics/layer_14="Water Surface"
 
 [physics]
 

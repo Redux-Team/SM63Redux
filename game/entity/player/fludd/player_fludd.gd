@@ -69,6 +69,8 @@ var power_drain_rate: float = 45.0
 	&"GroundPoundStart",
 	&"GroundPoundSlam",
 	&"Glide",
+	&"Sleep",
+	&"ShineGet",
 ]
 @export_group("Launch")
 ## Upward speed set when spraying lifts the player off the ground.
@@ -118,7 +120,11 @@ func _ready() -> void:
 
 func tick(delta: float) -> void:
 	_holding = player.controls.is_held(&"use_fludd")
-	if player.controls.is_just_pressed(&"switch_nozzle") and switch_nozzle():
+	if (
+			player.controls.is_just_pressed(&"switch_nozzle")
+			and not player.carry.is_holding()
+			and switch_nozzle()
+	):
 		SFX.build().set_stream(switch_sfx).set_db(switch_sfx_db).set_bus(&"Player").play()
 	
 	_tick_sfx()
@@ -225,6 +231,18 @@ func is_turbo_active() -> bool:
 	return mode != null and mode.nozzle == Nozzle.TURBO
 
 
+func is_turbo_striking() -> bool:
+	var turbo: TurboMode = get_running_mode() as TurboMode
+	return turbo != null and turbo.is_striking()
+
+
+func collect_nozzle(nozzle: Nozzle) -> void:
+	held_nozzles.set(nozzle, true)
+	fuel = FUEL_MAX
+	if not player.carry.is_holding():
+		equipped_nozzle = nozzle
+
+
 func switch_nozzle() -> bool:
 	var previous: Nozzle = equipped_nozzle
 	var candidate: int = equipped_nozzle
@@ -281,6 +299,7 @@ func _can_spray() -> bool:
 			and mode.has_charge()
 			and fuel > 0.0
 			and not blocked_states.has(player.machine.get_state_name())
+			and not player.carry.is_holding()
 	)
 
 

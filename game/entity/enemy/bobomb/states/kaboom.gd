@@ -10,13 +10,15 @@ const CLEANUP_DELAY: float = 1.0
 
 
 func _enter() -> void:
+	if bobomb.carryable:
+		bobomb.carryable.let_go()
 	sprite.hide()
 	explosion.show()
 	explosion.play()
 	bobomb.disable()
 	hurtbox_shape.set_deferred(&"disabled", true)
 	explosion_shape.set_deferred(&"disabled", false)
-	bobomb.spawn_exit_objects()
+	bobomb.drop()
 
 
 func _tick(_delta: float) -> void:

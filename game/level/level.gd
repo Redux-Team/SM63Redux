@@ -14,6 +14,7 @@ enum Context {
 }
 
 const ATTACH_BATCH: int = 64
+const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
 
 @export var world: Node2D
 @export var culler: LevelCuller
@@ -24,6 +25,8 @@ const ATTACH_BATCH: int = 64
 @export var background: LevelBackground
 @export var context: Context = Context.CAMPAIGN
 
+var spawn_override: StringName = &""
+var pause_locked: bool = false
 var _data: LevelData
 var _area: LevelArea
 var _area_data: AreaData
@@ -33,6 +36,8 @@ var _coins: Dictionary[StringName, Dictionary] = {}
 var _pending: Array[GameObject] = []
 var _pending_layers: Array[LevelLayer] = []
 var _world_frozen: bool = false
+var _soft_paused: bool = false
+var _debug_spawns: Dictionary[StringName, Vector2] = {}
 
 
 static func of(node: Node) -> Level:
@@ -74,8 +79,14 @@ func collect_shine(scenario: int) -> void:
 	shine_collected.emit(scenario)
 
 
-func request_kickout() -> void:
-	kickout_requested.emit()
+func request_kickout() -> bool:
+	if not kickout_requested.get_connections().is_empty():
+		kickout_requested.emit()
+		return true
+	if can_exit():
+		request_exit()
+		return true
+	return false
 
 
 func can_retry() -> bool:
@@ -100,6 +111,16 @@ func set_world_frozen(frozen: bool) -> void:
 		_apply_world_frozen()
 
 
+func set_soft_paused(paused: bool) -> void:
+	_soft_paused = paused
+	if _pending.is_empty():
+		_apply_world_frozen()
+
+
+func is_soft_paused() -> bool:
+	return _soft_paused
+
+
 func is_world_frozen() -> bool:
 	return _world_frozen
 
@@ -118,8 +139,15 @@ func prepare(data: LevelData, area_uuid: StringName = &"") -> void:
 	_area = LevelArea.build(_area_data, GameObject.Context.GAME)
 	_pending.clear()
 	_pending_layers.clear()
+	_debug_spawns.clear()
 	for layer: LevelLayer in _area.get_layers():
 		for object: GameObject in layer.get_objects():
+			if object.id == DEBUG_SPAWN_ID:
+				_debug_spawns[object.uuid] = object.position
+				layer.remove_object(object)
+				object.free()
+				continue
+			
 			layer.get_objects_root().remove_child(object)
 			_pending.append(object)
 			_pending_layers.append(layer)
@@ -144,12 +172,13 @@ func attach(batch: int = ATTACH_BATCH) -> void:
 			_track(object)
 	
 	if _player:
+		_apply_spawn_override()
 		_bind_player()
 	
 	loaded.emit()
 
 
-func respawn(old: GameObject, data: ObjectData, drops_coins: bool = false) -> void:
+func respawn(old: GameObject, data: ObjectData, drops_rewards: bool = false) -> void:
 	var layer: LevelLayer = _area.get_layer_of(old)
 	var object: GameObject = ObjectRegistry.spawn(data, GameObject.Context.GAME) if layer else null
 	if object == null:
@@ -157,7 +186,7 @@ func respawn(old: GameObject, data: ObjectData, drops_coins: bool = false) -> vo
 	
 	var entity: Entity = object.game_root as Entity
 	if entity:
-		entity.drops_coins = drops_coins
+		entity.drops_rewards = drops_rewards
 	var at: int = layer.remove_object(old)
 	old.queue_free()
 	layer.add_object(object, at)
@@ -192,7 +221,14 @@ func get_player() -> Player:
 
 
 func _apply_world_frozen() -> void:
-	world.process_mode = Node.PROCESS_MODE_DISABLED if _world_frozen else Node.PROCESS_MODE_INHERIT
+	var frozen: bool = _world_frozen or _soft_paused
+	world.process_mode = Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+	if _player:
+		_player.object.process_mode = (
+				Node.PROCESS_MODE_ALWAYS
+				if _soft_paused and not _world_frozen
+				else Node.PROCESS_MODE_INHERIT
+		)
 
 
 func _get_counter(kind: StringName, group: StringName) -> Vector2i:
@@ -208,8 +244,12 @@ func _set_counter(kind: StringName, group: StringName, counter: Vector2i) -> voi
 
 
 func _track(object: GameObject) -> void:
+	if not object.cullable:
+		return
+	
+	culler.track_visuals(object)
 	var entity: Entity = object.game_root as Entity
-	if not object.cullable or entity and not entity.cull_when_offscreen:
+	if entity and not entity.cull_when_offscreen:
 		return
 	
 	var layer: LevelLayer = _area.get_layer_of(object)
@@ -218,6 +258,11 @@ func _track(object: GameObject) -> void:
 	
 	if object.game_root is Node2D:
 		culler.track(object.game_root)
+
+
+func _apply_spawn_override() -> void:
+	if _debug_spawns.has(spawn_override):
+		_player.object.position = _debug_spawns[spawn_override]
 
 
 func _bind_player() -> void:
@@ -250,7 +295,6 @@ func _renders_silhouette(layer: LevelLayer) -> bool:
 
 func _attach_silhouette(object: GameObject) -> void:
 	for occluder: CanvasItem in object.get_occluders():
-		occluder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW
 		var view: SilhouetteView = SilhouetteView.new()
 		view.source = silhouette_source
 		view.material = silhouette_material

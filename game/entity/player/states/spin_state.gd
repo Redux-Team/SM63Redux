@@ -32,7 +32,7 @@ var _slowed: bool = false
 func _enter() -> void:
 	_slowed = false
 	_suspended = gravity_suspend_time > 0.0 and not player.is_on_floor()
-	hitbox.enable(fast_time)
+	hitbox.enable()
 	sprite.speed_scale = _get_speed_scale()
 	if player.is_on_floor():
 		return
@@ -48,6 +48,7 @@ func _tick(_delta: float) -> void:
 		sprite.speed_scale = _get_speed_scale()
 		if time >= fast_time:
 			_slowed = true
+			hitbox.disable()
 			_play_slow_spin()
 	
 	if _suspended and time >= gravity_suspend_time:
@@ -62,7 +63,7 @@ func _exit() -> void:
 
 
 func _next() -> StringName:
-	if player.is_on_floor() and controls.is_buffered(&"jump", jump_buffer):
+	if player.is_on_floor() and controls.take_buffered(&"jump", jump_buffer):
 		return &"BaseJump"
 	if not controls.is_held(&"spin") and time >= active_time:
 		if player.has_landed():
@@ -87,8 +88,6 @@ func _get_speed_scale() -> float:
 
 
 func _play_slow_spin() -> void:
-	var sprite_frames: SpriteFrames = sprite.diffuse_frames
-	var fps: float = \
-			sprite.speed_scale * sprite_frames.get_animation_speed(sprite.current_animation)
+	var fps: float = sprite.speed_scale * sprite.get_clip_fps(sprite.current_animation)
 	sprite.play_at_frame(slow_animation, sprite.current_frame)
-	sprite.speed_scale = fps / maxf(sprite_frames.get_animation_speed(slow_animation), 0.001)
+	sprite.speed_scale = fps / maxf(sprite.get_clip_fps(slow_animation), 0.001)

@@ -75,14 +75,14 @@ func _next() -> StringName:
 		return &"Fall"
 	if absf(player.move_input) < stop_input_threshold and absf(player.velocity.x) < stop_speed:
 		return &"Idle"
-	if grounded and controls.is_just_pressed(&"crouch"):
+	if player.can_crouch() and controls.is_just_pressed(&"crouch"):
 		if absf(player.velocity.x) <= crouch_max_speed:
 			return &"Crouch"
 		if player.is_moving_with_facing():
 			return &"Floorslide"
 	if controls.is_held(&"spin"):
 		return &"Spin"
-	if grounded and player.can_jump and controls.is_buffered(&"jump", jump_buffer):
+	if grounded and player.can_jump and controls.take_buffered(&"jump", jump_buffer):
 		return &"BaseJump"
 	return &""
 
@@ -90,7 +90,7 @@ func _next() -> StringName:
 func _update_gait() -> void:
 	var input_strength: float = absf(player.move_input)
 	var animation: StringName = sprite.current_animation
-	if player.is_turbo_striking():
+	if player.fludd.is_turbo_striking():
 		animation = turbo_animation
 	elif input_strength >= walk_input_threshold:
 		animation = _get_stride(input_strength)
@@ -113,7 +113,7 @@ func _get_stride(input_strength: float) -> StringName:
 	if input_strength < run_input_threshold:
 		return player.get_cap_animation(&"walk_loop")
 	if (
-			player.has_top_speed_run()
+			player.has_cap(&"top_speed_run")
 			and absf(player.velocity.x)
 			>= player.get_ground_speed(_grounded.run_speed) * top_speed_ratio
 	):
