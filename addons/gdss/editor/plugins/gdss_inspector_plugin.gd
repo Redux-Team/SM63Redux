@@ -44,7 +44,7 @@ class GdssModeProperty extends EditorProperty:
 		var enabled: bool = GDSS.resolve_mode(node)
 		var text: String = "Effective: %s%s" % ["Enabled" if enabled else "Disabled", _resolve_source(node)]
 		if not GDSS._get_node_types().has(node.get_class()):
-			text += "\n%s has nothing to style, so this only drives its children." % node.get_class()
+			text += "\n%s has nothing to style, so this setting only affects its children." % node.get_class()
 		return text
 	
 	func _resolve_source(node: Node) -> String:
@@ -184,7 +184,7 @@ class GdssClassesProperty extends EditorProperty:
 				selected = option.item_count - 1
 		if option.item_count > 0:
 			option.add_separator()
-		option.add_item("Custom…")
+		option.add_item("Custom...")
 		option.set_item_id(option.item_count - 1, CUSTOM_ID)
 		var is_custom: bool = not value.is_empty() and selected == -1
 		var line: LineEdit = LineEdit.new()
@@ -199,19 +199,19 @@ class GdssClassesProperty extends EditorProperty:
 		row.add_child(option)
 		row.add_child(line)
 		var edit_button: Button = Button.new()
-		_apply_icon(edit_button, &"Edit", "→")
+		_apply_icon(edit_button, &"Edit", "Edit")
 		edit_button.tooltip_text = "Open this class in the GDSS editor"
 		edit_button.disabled = not existing.has(value)
 		edit_button.pressed.connect(_on_edit_in_gdss.bind(value))
 		row.add_child(edit_button)
 		var up_button: Button = Button.new()
-		_apply_icon(up_button, &"MoveUp", "↑")
+		_apply_icon(up_button, &"MoveUp", "Up")
 		up_button.tooltip_text = "Move up"
 		up_button.disabled = index == 0
 		up_button.pressed.connect(_move.bind(index, -1))
 		row.add_child(up_button)
 		var down_button: Button = Button.new()
-		_apply_icon(down_button, &"MoveDown", "↓")
+		_apply_icon(down_button, &"MoveDown", "Down")
 		down_button.tooltip_text = "Move down"
 		down_button.disabled = index == _values.size() - 1
 		down_button.pressed.connect(_move.bind(index, 1))
@@ -227,8 +227,8 @@ class GdssClassesProperty extends EditorProperty:
 		var gdss_editor: GdssEditor = GdssEditor.instance()
 		if gdss_editor != null:
 			gdss_editor.goto_symbol(GdssSymbols.Kind.CLASS, value)
-
-
+	
+	
 	func _on_option_selected(item_index: int, row_index: int, option: OptionButton, line: LineEdit) -> void:
 		if _updating:
 			return
@@ -355,11 +355,11 @@ class GdssOverridesProperty extends EditorProperty:
 		if node_type == null:
 			_status.visible = false
 			return
-		var entry: Dictionary = GdssStylesheet.parse_override_entry(text)
+		var entry: Dictionary = GdssParser.parse_override_entry(text)
 		var props_by_name: Dictionary = node_type.get_props_by_name()
 		var unknown: PackedStringArray = []
 		for state_key: String in entry:
-			if state_key == "_classes" or state_key == "_variations" or state_key == GdssStylesheet.DESCENDANTS_KEY:
+			if state_key == GdssValue.CLASSES_KEY or state_key == GdssValue.VARIATIONS_KEY or state_key == GdssValue.DESCENDANTS_KEY:
 				continue
 			var state_dict: Variant = entry.get(state_key)
 			if not state_dict is Dictionary:
@@ -399,7 +399,7 @@ class GdssPreviewProperty extends EditorProperty:
 	func _init() -> void:
 		_option = OptionButton.new()
 		_option.size_flags_horizontal = SIZE_EXPAND_FILL
-		_option.tooltip_text = "Force a state to preview it in the editor. Live = follow the real state."
+		_option.tooltip_text = "Force a state to preview it in the editor. Live follows the node's real state."
 		add_child(_option)
 		add_focusable(_option)
 		_option.item_selected.connect(_on_selected)
@@ -434,8 +434,6 @@ class GdssPreviewProperty extends EditorProperty:
 			stylebox.current_state = state
 
 
-## Any Control or Window takes part, styleable or not: an unstyleable one still carries a
-## GDSS mode so that the subtree under it can inherit.
 static func handles(object: Object) -> bool:
 	return object is Control or object is Window
 
@@ -466,7 +464,6 @@ func _parse_property(object: Object, type: Variant.Type, name: String, hint_type
 			return true
 	
 	if is_enabled and node_type != null:
-		# theme_type_variation stays visible: GDSS targets it via "/Variation { }" selectors.
 		if name.begins_with("theme_override") and not GDSS.DEBUG_MODE:
 			return true
 	

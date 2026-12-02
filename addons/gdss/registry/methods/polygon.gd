@@ -34,9 +34,6 @@ func get_tweenable_args() -> Array[int]:
 	return [0, 1, 2, 3, 4, 5]
 
 
-## Morphs between two polygons. Equal vertex counts interpolate pairwise; differing counts
-## are resampled along their perimeters to a common count first, so shapes with unrelated
-## vertex counts still tween smoothly instead of snapping.
 func interpolate_args(from_args: Array[Variant], to_args: Array[Variant], t: float) -> Array[Variant]:
 	var from_points: Array = _to_points(from_args)
 	var to_points: Array = _to_points(to_args)

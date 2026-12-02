@@ -29,8 +29,6 @@ func call_method(args: Array[Variant], _node_id: int = -1, _state_key: String = 
 		if tex == null:
 			return null
 		_cache.set(path, tex)
-	# A bare texture("path") keeps returning a plain Texture2D, so everything that already
-	# consumes one (the resource panel's picker, theme icon overrides) is untouched.
 	if args.size() <= 1:
 		return tex
 	var wrapped: GdssTexture = GdssTexture.new()

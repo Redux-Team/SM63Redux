@@ -13,6 +13,10 @@
 	PIXEL_64_FONT: font("uid://c4fspc7t5o2ac")
 }
 
+@config {
+	real_time_animations: true
+}
+
 
 # @chunk Primary
 @global var global_accent: "#6496ed"

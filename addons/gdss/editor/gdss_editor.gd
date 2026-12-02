@@ -12,6 +12,7 @@ static var _auto_checked: bool = false
 @export var code_edit: CodeEdit
 @export var error_label: Label
 @export var title_label: Label
+@export var title_bar: HBoxContainer
 @export var copy_button: Button
 @export var toggle_map_button: Button
 @export var caret_pos_label: Label
@@ -210,7 +211,6 @@ func _on_location_toggled(pressed: bool) -> void:
 
 
 func _setup_version_button() -> void:
-	# Live in the bottom status bar (caret_pos_label's row), pinned to the far right.
 	if caret_pos_label == null:
 		return
 	var status_bar: Node = caret_pos_label.get_parent()
@@ -246,13 +246,13 @@ func _set_update_state(available: bool, version: String, url: String) -> void:
 	var editor_theme: Theme = EditorInterface.get_editor_theme()
 	if available:
 		_version_button.text = "Update to %s" % version
-		_version_button.tooltip_text = "GDSS %s is available, click to update" % version
+		_version_button.tooltip_text = "GDSS %s is available. Click to update." % version
 		_version_button.add_theme_color_override(&"font_color", editor_theme.get_color(&"accent_color", &"Editor"))
 		if editor_theme.has_icon(&"Reload", &"EditorIcons"):
 			_version_button.icon = editor_theme.get_icon(&"Reload", &"EditorIcons")
 	else:
 		_version_button.text = "v%s" % version
-		_version_button.tooltip_text = "GDSS %s, click to check for updates" % version
+		_version_button.tooltip_text = "GDSS %s. Click to check for updates." % version
 		_version_button.remove_theme_color_override(&"font_color")
 		_version_button.icon = null
 
@@ -407,7 +407,7 @@ func _on_chunk_closed(idx: int) -> void:
 		return
 	var dialog: ConfirmationDialog = ConfirmationDialog.new()
 	dialog.title = "Delete Chunk"
-	dialog.dialog_text = "Delete chunk '%s'? Its contents will be removed.\nThe change is only applied once you save (Ctrl+S)." % _chunks.get(idx).get("name")
+	dialog.dialog_text = "Delete chunk '%s' and its contents?\nNothing changes on disk until you save (Ctrl+S)." % _chunks.get(idx).get("name")
 	dialog.ok_button_text = "Delete"
 	dialog.confirmed.connect(_delete_chunk.bind(idx))
 	dialog.confirmed.connect(dialog.queue_free)
@@ -503,9 +503,6 @@ func _unique_chunk_name(base: String) -> String:
 func display_errors(errors: Array) -> void:
 	_all_errors = errors
 	_error_cursor = -1
-	# Clear by inspecting the lines themselves rather than replaying remembered indices:
-	# CodeEdit moves a line's background with the line when text is inserted or removed, so
-	# a remembered index stops naming the line it painted and the highlight would survive.
 	for line_index: int in code_edit.get_line_count():
 		if code_edit.get_line_background_color(line_index).a > 0.0:
 			code_edit.set_line_background_color(line_index, Color.TRANSPARENT)
@@ -524,7 +521,7 @@ func display_errors(errors: Array) -> void:
 	_error_target_chunk = _chunk_for_line(first.get(1))
 	var chunk_start: int = _chunk_offsets.get(_error_target_chunk) if _error_target_chunk < _chunk_offsets.size() else 0
 	_error_target_line = first.get(1) - chunk_start
-	var message: String = str(first.get(0)) if _error_target_chunk == _active_chunk else "[%s] %s" % [_chunks[_error_target_chunk]["name"], first[0]]
+	var message: String = str(first.get(0)) if _error_target_chunk == _active_chunk else "[%s] %s" % [_chunks.get(_error_target_chunk).get("name"), first.get(0)]
 	show_error(message, _error_target_line, errors.size())
 
 
@@ -580,9 +577,7 @@ func _on_error_check_timeout() -> void:
 
 
 func _recheck_errors() -> void:
-	var stylesheet: GdssStylesheet = GdssStylesheet.get_instance()
-	if stylesheet != null:
-		display_errors(stylesheet.check_errors(get_full_source()))
+	display_errors(GdssChecker.new().check_errors(get_full_source()))
 	symbol_index()
 	_refresh_occurrences()
 	if _resource_panel != null and _resource_panel.visible:
@@ -719,29 +714,25 @@ func _set_zoom_percent(percent: int) -> void:
 
 
 func _setup_menu_bar() -> void:
-	var top_bar: Node = title_label.get_node_or_null("HBoxContainer")
-	if top_bar == null:
-		return
 	var menu_bar: MenuBar = MenuBar.new()
 	menu_bar.flat = true
-	# Keep the menu in the editor panel; the native global menu hijacks macOS's menu bar.
 	menu_bar.prefer_global_menu = false
 	_file_menu = PopupMenu.new()
 	_file_menu.name = "File"
-	_file_menu.add_item("New…", MENU_NEW)
-	_file_menu.add_item("Open…", MENU_OPEN)
+	_file_menu.add_item("New...", MENU_NEW)
+	_file_menu.add_item("Open...", MENU_OPEN)
 	_recent_menu = PopupMenu.new()
 	_recent_menu.name = "RecentMenu"
 	_recent_menu.index_pressed.connect(_on_recent_selected)
 	_file_menu.add_submenu_node_item("Open Recent", _recent_menu)
 	_file_menu.add_separator()
 	_file_menu.add_item("Save  (Ctrl+S)", MENU_SAVE)
-	_file_menu.add_item("Save As…", MENU_SAVE_AS)
-	_file_menu.add_item("Rename…", MENU_RENAME)
+	_file_menu.add_item("Save As...", MENU_SAVE_AS)
+	_file_menu.add_item("Rename...", MENU_RENAME)
 	_file_menu.add_separator()
 	_file_menu.add_item("Reveal in FileSystem", MENU_REVEAL)
 	_file_menu.add_separator()
-	_file_menu.add_item("Theme Properties…", MENU_THEME_PROPERTIES)
+	_file_menu.add_item("Theme Properties...", MENU_THEME_PROPERTIES)
 	_file_menu.id_pressed.connect(_on_menu_id_pressed)
 	_file_menu.about_to_popup.connect(_refresh_recent_menu)
 	menu_bar.add_child(_file_menu)
@@ -770,11 +761,11 @@ func _setup_menu_bar() -> void:
 	menu_bar.add_child(edit_menu)
 	var help_menu: PopupMenu = PopupMenu.new()
 	help_menu.name = "Help"
-	help_menu.add_item("Check for Updates…", MENU_CHECK_UPDATE)
+	help_menu.add_item("Check for Updates...", MENU_CHECK_UPDATE)
 	help_menu.id_pressed.connect(_on_menu_id_pressed)
 	menu_bar.add_child(help_menu)
-	top_bar.add_child(menu_bar)
-	top_bar.move_child(menu_bar, 0)
+	title_bar.add_child(menu_bar)
+	title_bar.move_child(menu_bar, 0)
 
 
 func _on_menu_id_pressed(id: int) -> void:
@@ -884,7 +875,7 @@ func _setup_search() -> void:
 	_search_bar.visible = false
 	var find_row: HBoxContainer = HBoxContainer.new()
 	_search_field = LineEdit.new()
-	_search_field.placeholder_text = "Find…"
+	_search_field.placeholder_text = "Find..."
 	_search_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	find_row.add_child(_search_field)
 	_search_label = Label.new()
@@ -904,7 +895,7 @@ func _setup_search() -> void:
 	_replace_row = HBoxContainer.new()
 	_replace_row.visible = false
 	_replace_field = LineEdit.new()
-	_replace_field.placeholder_text = "Replace…"
+	_replace_field.placeholder_text = "Replace..."
 	_replace_field.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_replace_row.add_child(_replace_field)
 	var replace_button: Button = Button.new()
@@ -1179,8 +1170,8 @@ func _on_copy_button_pressed() -> void:
 			var chunk_start: int = _chunk_offsets.get(chunk) if chunk < _chunk_offsets.size() else 0
 			var line_label: String = str(err.get(1) - chunk_start + 1)
 			if _chunks.size() > 1:
-				line_label = "%s:%s" % [_chunks[chunk]["name"], line_label]
-			formatted.append("[%s] %s" % [line_label, err[0]])
+				line_label = "%s:%s" % [_chunks.get(chunk).get("name"), line_label]
+			formatted.append("[%s] %s" % [line_label, err.get(0)])
 		DisplayServer.clipboard_set("\n".join(formatted))
 		return
 	DisplayServer.clipboard_set(error_label.text)
@@ -1222,7 +1213,6 @@ func _ensure_zoom_menu() -> void:
 		_zoom_menu.add_item("%d%%" % level, level)
 	_zoom_menu.id_pressed.connect(_set_zoom_percent)
 	zoom_percentage.add_child(_zoom_menu)
-	
 
 
 func _open_theme_properties() -> void:
@@ -1240,7 +1230,7 @@ func upsert_meta_block(block_text: String) -> void:
 	_sync_active_chunk()
 	var replaced: bool = false
 	for chunk: Dictionary in _chunks:
-		var outcome: Dictionary = stylesheet.replace_meta_block(str(chunk.get("content")), block_text)
+		var outcome: Dictionary = GdssAnnotations.replace_meta_block(str(chunk.get("content")), block_text)
 		if outcome.get("found"):
 			chunk.set("content", outcome.get("source"))
 			replaced = true
@@ -1333,7 +1323,7 @@ func _on_update_checked(result: Dictionary) -> void:
 func _prompt_install() -> void:
 	var confirm: ConfirmationDialog = ConfirmationDialog.new()
 	confirm.title = "Update available"
-	confirm.dialog_text = "GDSS %s is available, you have %s.\n\nUpdating overwrites the files in res://addons/gdss. Reload the project afterward to apply.\n\nUpdate now?" % [_latest_version, _updater.get_current_version()]
+	confirm.dialog_text = "GDSS %s is available (you have %s).\n\nUpdating overwrites the files in res://addons/gdss. Reload the project afterward to apply.\n\nUpdate now?" % [_latest_version, _updater.get_current_version()]
 	confirm.confirmed.connect(_install_update.bind(_latest_version, _latest_url))
 	confirm.confirmed.connect(confirm.queue_free)
 	confirm.canceled.connect(confirm.queue_free)
@@ -1560,13 +1550,12 @@ func _find_colors_in_line(line: String) -> Array[Dictionary]:
 	for m: RegExMatch in _re_hex.search_all(code):
 		if Color.html_is_valid(m.get_string(1)):
 			out.append({"color": Color.html(m.get_string(1)), "from": m.get_start(0), "to": m.get_end(0)})
-	var sentinel: Color = Color(-1, -1, -1, -1)
 	for m: RegExMatch in _re_word.search_all(code):
 		var start: int = m.get_start(0)
 		if not _is_value_position(code, start):
 			continue
-		var col: Color = GdssStylesheet.parse_named_color(m.get_string(0), sentinel)
-		if col != sentinel:
+		var col: Color = GdssColors.named(m.get_string(0), GdssColors.MISSING)
+		if col != GdssColors.MISSING:
 			out.append({"color": col, "from": start, "to": m.get_end(0)})
 	return out
 
@@ -1655,9 +1644,6 @@ static func instance() -> GdssEditor:
 	return _inst
 
 
-## A solid background for the editor's docked panels. The editor theme leaves some panel
-## styleboxes empty, so the first one that actually paints wins, and a flat box built from
-## the editor's own base colour is the last resort.
 static func editor_panel_stylebox() -> StyleBox:
 	var editor_theme: Theme = EditorInterface.get_editor_theme()
 	for type: StringName in [&"Panel", &"Tree", &"ItemList"]:
@@ -1824,8 +1810,8 @@ func imported_paths(source: String) -> Array[String]:
 
 
 func _gather_imports(source: String, base_dir: String, found: Array[String]) -> void:
-	for entry: Dictionary in GdssStylesheet._collect_imports(source):
-		var resolved: String = GdssStylesheet._resolve_import_path(str(entry.get("path")), base_dir).simplify_path()
+	for entry: Dictionary in GdssAnnotations.collect_imports(source):
+		var resolved: String = GdssAnnotations.resolve_import_path(str(entry.get("path")), base_dir).simplify_path()
 		if resolved.is_empty() or found.has(resolved) or not FileAccess.file_exists(resolved):
 			continue
 		found.append(resolved)
@@ -1986,9 +1972,9 @@ func remove_resource(key: String) -> void:
 func _resources_block(lines: PackedStringArray) -> Vector2i:
 	var header: int = -1
 	for line_number: int in lines.size():
-		var stripped: String = GdssSymbols.strip_comment(lines.get(line_number)).strip_edges()
+		var stripped: String = GdssLexer.cut_comment(lines.get(line_number)).strip_edges()
 		if header == -1:
-			if GdssStylesheet._re_resources.search(stripped) != null:
+			if GdssAnnotations.resources_header.search(stripped) != null:
 				header = line_number
 			continue
 		if stripped.begins_with("}"):
@@ -2008,11 +1994,11 @@ func _resource_entries_in(lines: PackedStringArray, bounds: Vector2i) -> Array[D
 
 
 func _resource_at(line: String, line_number: int) -> Dictionary:
-	var stripped: String = GdssSymbols.strip_comment(line).strip_edges()
-	var entry: Dictionary = GdssStylesheet._extract_block_entry(stripped, line_number)
+	var stripped: String = GdssLexer.cut_comment(line).strip_edges()
+	var entry: Dictionary = GdssAnnotations.extract_block_entry(stripped, line_number)
 	if entry.is_empty() or not str(entry.get("key")).is_valid_identifier():
 		return {}
-	var value: RegExMatch = GdssStylesheet._re_resource_value.search(str(entry.get("value_str")).strip_edges())
+	var value: RegExMatch = GdssAnnotations.resource_value.search(str(entry.get("value_str")).strip_edges())
 	return {
 		"key": entry.get("key"),
 		"method": value.get_string(1) if value != null else "",
@@ -2055,8 +2041,6 @@ func _commit_source(source: String) -> void:
 func _apply_full_source(source: String) -> void:
 	var caret_line: int = code_edit.get_caret_line()
 	var caret_column: int = code_edit.get_caret_column()
-	# Replacing the text scrolls the view to the caret, which throws the reader somewhere
-	# else entirely when the edit came from a side panel rather than from typing.
 	var scroll_v: float = code_edit.scroll_vertical
 	var scroll_h: int = code_edit.scroll_horizontal
 	set_full_source(source)
@@ -2256,7 +2240,7 @@ func _open_import_at(position: Vector2) -> bool:
 	var entry: GdssSymbols.Ref = symbol_index().find_at(GdssSymbols.DOC, chunk_offset(_active_chunk) + at.y, at.x)
 	if entry == null or entry.kind != GdssSymbols.Kind.IMPORT:
 		return false
-	var resolved: String = GdssStylesheet._resolve_import_path(entry.name, GdssStorage.get_save_path().get_base_dir()).simplify_path()
+	var resolved: String = GdssAnnotations.resolve_import_path(entry.name, GdssStorage.get_save_path().get_base_dir()).simplify_path()
 	if not FileAccess.file_exists(resolved):
 		return false
 	_confirm_unsaved(func() -> void:

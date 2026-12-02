@@ -52,7 +52,6 @@ var theme_defaults: Dictionary[String, Variant]:
 		pass
 
 var _states: PackedStringArray
-var _pending_updates: Dictionary[Node, bool] = {}
 var _icons: PackedStringArray
 var _font_sizes: PackedStringArray
 var _fonts: PackedStringArray
@@ -70,11 +69,15 @@ var _style_props_dirty: bool = true
 var _props_by_name_cache: Dictionary[String, GdssProp] = {}
 var _props_by_name_dirty: bool = true
 
+var _animatable_cache: Dictionary[String, GdssProp] = {}
+var _animatable_source: Array[GdssProp] = []
+var _color_targets: Dictionary[String, PackedStringArray] = {}
+
 const _NON_STORED: PackedStringArray = [
 	"states", "icons", "font_sizes", "fonts", "constants", "colors", "theme_defaults",
 	"_states", "_icons", "_font_sizes", "_fonts", "_constants", "_colors", "_theme_defaults",
 	"_theme_dirty", "_props_cache", "_props_dirty", "_style_props_cache", "_style_props_dirty",
-	"_props_by_name_cache", "_props_by_name_dirty",
+	"_props_by_name_cache", "_props_by_name_dirty", "_color_targets",
 ]
 
 
@@ -96,8 +99,6 @@ func get_extra_states() -> PackedStringArray:
 	return []
 
 
-# If non-empty, GDSS binds ONLY these stylebox slots. Window-derived nodes use it to
-# target just their background.
 func get_only_states() -> PackedStringArray:
 	return []
 
@@ -136,9 +137,11 @@ func _ensure_theme() -> void:
 
 func invalidate_theme_cache() -> void:
 	_theme_dirty = true
+	_color_targets.clear()
 
 
 func invalidate_props_cache() -> void:
+	_color_targets.clear()
 	_props_dirty = true
 	_props_cache.clear()
 	_style_props_dirty = true
@@ -157,30 +160,76 @@ func get_props_by_name() -> Dictionary[String, GdssProp]:
 	return _props_by_name_cache
 
 
+func color_targets(prop: GdssProp) -> PackedStringArray:
+	var targets: Variant = _color_targets.get(prop.name)
+	if targets != null:
+		return targets
+	var keys: PackedStringArray = []
+	if prop.category_subproperties.is_empty():
+		keys.append(prop.name)
+	else:
+		for key: String in [prop.name] + Array(prop.category_subproperties):
+			if colors.has(key):
+				keys.append(key)
+	_color_targets.set(prop.name, keys)
+	return keys
+
+
 func get_default_events() -> PackedStringArray:
-	return ["item_rect_changed", "visibility_changed"]
+	return []
 
 
 func bind_canvas_item(canvas_item: Node) -> void:
-	var events: PackedStringArray = get_events()
-	events.append_array(get_default_events())
-	for event: String in events:
-		# has_signal guard: Window-derived nodes lack some Control signals (item_rect_changed).
+	if canvas_item is CanvasItem and _has_slots() and not canvas_item.is_connected(&"draw", _end_slot_pass):
+		canvas_item.connect(&"draw", _end_slot_pass, CONNECT_APPEND_SOURCE_OBJECT)
+	if _syncs_on_draw():
+		if not canvas_item.is_connected(&"draw", _sync_state_on_draw):
+			canvas_item.connect(&"draw", _sync_state_on_draw, CONNECT_APPEND_SOURCE_OBJECT)
+		return
+	for event: String in _state_events():
 		if not canvas_item.is_connected(event, _update_state):
 			canvas_item.connect(event, _update_state, CONNECT_APPEND_SOURCE_OBJECT)
 
 
 func unbind_canvas_item(canvas_item: Node) -> void:
-	var events: PackedStringArray = get_events()
-	events.append_array(get_default_events())
-	for event: String in events:
+	if canvas_item is CanvasItem and canvas_item.is_connected(&"draw", _end_slot_pass):
+		canvas_item.disconnect(&"draw", _end_slot_pass)
+	if canvas_item.is_connected(&"draw", _sync_state_on_draw):
+		canvas_item.disconnect(&"draw", _sync_state_on_draw)
+	for event: String in _state_events():
 		if canvas_item.has_signal(event) and canvas_item.is_connected(event, _update_state):
 			canvas_item.disconnect(event, _update_state)
 
 
-# Godot 4.7 Control offset-transform properties, exposed to GDSS under the shorter
-# "transform_" prefix; _apply_theme_prop maps them back to "offset_transform_*".
-# Defaults match Godot's, so a node styling none of them keeps an identity transform.
+func _state_events() -> PackedStringArray:
+	var events: PackedStringArray = get_events()
+	events.append_array(get_default_events())
+	return events
+
+
+func _syncs_on_draw() -> bool:
+	return not is_static and not Engine.is_editor_hint() and not get_events().is_empty()
+
+
+func _has_slots() -> bool:
+	return is_static and states.size() > 1
+
+
+func _end_slot_pass(canvas_item: Node) -> void:
+	for stylebox: GdssStylebox in GdssNodeBinder.get_slots(canvas_item).values():
+		stylebox._end_draw_pass()
+
+
+func _sync_state_on_draw(canvas_item: Node) -> void:
+	var stylebox: GdssStylebox = GdssNodeBinder.get_stylebox(canvas_item)
+	if stylebox == null:
+		return
+	if stylebox._drawn_in_pass:
+		stylebox._drawn_in_pass = false
+		return
+	stylebox.queue_state_sync(self)
+
+
 const _TRANSFORM_PROP_NAMES: PackedStringArray = [
 	"transform_enabled", "transform_position", "transform_position_ratio",
 	"transform_scale", "transform_rotation", "transform_pivot",
@@ -280,6 +329,20 @@ func get_enabled_props() -> Array[GdssProp]:
 	return _props_cache
 
 
+func get_animatable_props() -> Dictionary[String, GdssProp]:
+	var props: Array[GdssProp] = get_enabled_props()
+	if is_same(props, _animatable_source):
+		return _animatable_cache
+	_animatable_source = props
+	_animatable_cache = {}
+	for prop: GdssProp in props:
+		match prop.type:
+			GDSS.Type.CLIP_PATH, GDSS.Type.COLOR, GDSS.Type.COMPOSITE4, GDSS.Type.FLOAT, GDSS.Type.INT, GDSS.Type.VECTOR2:
+				if not prop.name.begins_with("transition_"):
+					_animatable_cache.set(prop.name, prop)
+	return _animatable_cache
+
+
 func get_style_props() -> Array[GdssProp]:
 	if not _style_props_dirty:
 		return _style_props_cache
@@ -292,31 +355,13 @@ func get_style_props() -> Array[GdssProp]:
 
 
 func _update_state(...a: Array) -> void:
-	var canvas_item: Node = a.get(a.size() - 1)
-	if canvas_item is CanvasItem and canvas_item.is_inside_tree() and not (canvas_item as CanvasItem).is_visible_in_tree():
-		return
-	if _pending_updates.is_empty():
-		_flush_updates.call_deferred()
-	_pending_updates.set(canvas_item, true)
-
-
-func _flush_updates() -> void:
-	var nodes: Array[Node] = _pending_updates.keys()
-	_pending_updates.clear()
-	for node: Node in nodes:
-		if is_instance_valid(node):
-			update_state(node)
+	update_state(a.get(a.size() - 1))
 
 
 func update_state(canvas_item: Node) -> void:
 	if not canvas_item:
 		return
 	if is_static:
-		if canvas_item is Control:
-			var applied_key: Array = [(canvas_item as Control).get_rect(), (canvas_item as Control).visible]
-			if canvas_item.get_meta(&"_gdss_applied", []) == applied_key:
-				return
-			canvas_item.set_meta(&"_gdss_applied", applied_key)
 		var slots: Dictionary = GdssNodeBinder.get_slots(canvas_item)
 		var applied: bool = false
 		for state: String in slots:

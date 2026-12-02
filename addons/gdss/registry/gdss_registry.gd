@@ -37,7 +37,7 @@ func _make_prop(n: String, t: GDSS.Type, d: Variant, c: GdssProp.Category, comp:
 	p.default_value = d
 	p.category = c
 	if not comp.is_empty():
-		p.composite_of = comp # set after type so it overrides the auto _left/_right pattern
+		p.composite_of = comp
 	p.category_subproperties = sub
 	property_list.set(n, p)
 
@@ -65,9 +65,6 @@ func _build_properties_code() -> void:
 	_make_prop("sfx", GDSS.Type.AUDIO, null, GdssProp.Category.STYLE)
 	_make_prop("shadow_blur", GDSS.Type.FLOAT, -1.0, GdssProp.Category.STYLE)
 	_make_prop("shadow_color", GDSS.Type.COLOR, Color(0, 0, 0, 1), GdssProp.Category.STYLE)
-	# _h/_v rather than the usual _x/_y: Label's theme already defines shadow_offset_x and
-	# shadow_offset_y for its text shadow, and a composite component wins over a theme
-	# constant of the same name, which would make the text shadow unreachable.
 	_make_prop("shadow_offset", GDSS.Type.VECTOR2, Vector2.ZERO, GdssProp.Category.STYLE, PackedStringArray(["shadow_offset_h", "shadow_offset_v"]))
 	_make_prop("skew_x", GDSS.Type.FLOAT, 0.0, GdssProp.Category.STYLE)
 	_make_prop("skew_y", GDSS.Type.FLOAT, 0.0, GdssProp.Category.STYLE)
@@ -80,7 +77,7 @@ func _build_properties_code() -> void:
 	_make_prop("transform_scale", GDSS.Type.VECTOR2, Vector2.ONE, GdssProp.Category.NODE_PROPERTY)
 	_make_prop("transform_visual_only", GDSS.Type.BOOLEAN, true, GdssProp.Category.NODE_PROPERTY)
 	_make_prop("transition_func", GDSS.Type.TRANSITION_FUNC, 0, GdssProp.Category.STYLE)
-	_make_prop("transition_time", GDSS.Type.FLOAT, 0.0, GdssProp.Category.STYLE)
+	_make_prop("transition_time", GDSS.Type.TIME, 0.0, GdssProp.Category.STYLE)
 	_make_prop("transition_type", GDSS.Type.TRANSITION_TYPE, 1, GdssProp.Category.STYLE)
 
 

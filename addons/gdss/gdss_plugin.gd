@@ -2,8 +2,15 @@
 extends EditorPlugin
 
 
-const GdssInspector = preload("uid://bhvd3stvftya8")
-const GDSS_EDITOR = preload("uid://bh4sv3ta53fmk")
+const GDSS_EDITOR: PackedScene = preload("uid://bh4sv3ta53fmk")
+const ADDON_ROOT: String = "res://addons/gdss"
+const LEGACY_PATHS: PackedStringArray = [
+	"core", "db", "plugins", "editor/handlers", "documentation.gd", "runtime.gd", "issues.txt",
+	"editor/ActionCopy.svg", "editor/Doc.svg", "editor/Map.svg",
+	"editor/gdss_completion_provider.gd", "editor/gdss_highlight_provider.gd", "editor/gdss_outline.gd",
+	"editor/gdss_references_panel.gd", "editor/gdss_rename_dialog.gd", "editor/gdss_resource_panel.gd",
+	"editor/gdss_symbols.gd", "editor/gdss_theme_properties.gd", "editor/gdss_theme_properties_dialog.gd",
+]
 
 static var _inst: EditorPlugin
 
@@ -22,6 +29,9 @@ var _loading_scene: bool = false
 
 func _enter_tree() -> void:
 	_inst = self
+	if _remove_legacy_files():
+		_prompt_reload.call_deferred("GDSS removed files left over from an older version.\nReload the project to finish updating.")
+		return
 	var registry: GdssRegistry = GDSS.get_registry()
 	if registry != null and registry.node_list.is_empty():
 		registry.repopulate()
@@ -36,8 +46,8 @@ func _enter_tree() -> void:
 	_setup_editor()
 
 
-func _process(_delta: float) -> void:
-	GDSS.update_time()
+func _process(delta: float) -> void:
+	GDSS.advance_clock(delta, false)
 
 
 func _exit_tree() -> void:
@@ -113,10 +123,6 @@ func _setup_settings() -> void:
 			"hint": PROPERTY_HINT_ENUM,
 			"hint_string": "Disable,Enable"
 		})
-	var time_setting: String = "shader_globals/%s" % GDSS.TIME_PARAM
-	if not ProjectSettings.has_setting(time_setting):
-		ProjectSettings.set_setting(time_setting, {"type": "float", "value": 0.0})
-	GDSS.ensure_time_param()
 	ProjectSettings.save()
 
 
@@ -140,7 +146,7 @@ func _setup_editor() -> void:
 	import_plugin = GdssImportPlugin.new()
 	add_import_plugin(import_plugin)
 	if not ProjectSettings.has_setting("autoload/GdssRuntime"):
-		add_autoload_singleton("GdssRuntime", "res://addons/gdss/core/gdss_runtime.gd")
+		add_autoload_singleton("GdssRuntime", "res://addons/gdss/runtime/gdss_runtime.gd")
 	if not scene_changed.is_connected(_on_scene_changed):
 		scene_changed.connect(_on_scene_changed)
 	if not get_tree().node_added.is_connected(_on_editor_node_added):
@@ -172,22 +178,16 @@ func _on_editor_node_added(node: Node) -> void:
 	GdssNodeBinder.apply_mode.call_deferred(node as CanvasItem)
 
 
-# Fires right before a scene is packed and again before the project runs. Flush the
-# editor buffer, then strip the live overrides so they are never baked into the .tscn,
-# restoring them on the next idle frame.
 func _apply_changes() -> void:
 	_flush_editor_source()
 	GdssNodeBinder.strip_overrides()
 	_reapply_overrides_deferred.call_deferred()
 
 
-# The only autosave hook that fires with no scene open (EditorNode::try_autosave).
 func _save_external_data() -> void:
 	_flush_editor_source()
 
 
-# The editor holds edits in memory until Ctrl+S and the runtime reads the stylesheet off
-# disk, so without this the game would start on the last written source.
 func _flush_editor_source() -> void:
 	if not is_instance_valid(gdss_editor) or not gdss_editor.has_unsaved_changes():
 		return
@@ -201,10 +201,30 @@ func _reapply_overrides_deferred() -> void:
 	GdssNodeBinder.reapply_overrides()
 
 
-func _prompt_reload() -> void:
+func _remove_legacy_files() -> bool:
+	var removed: bool = false
+	for legacy: String in LEGACY_PATHS:
+		for path: String in [legacy, legacy + ".uid", legacy + ".import"]:
+			var full: String = ADDON_ROOT.path_join(path)
+			if FileAccess.file_exists(full) or DirAccess.dir_exists_absolute(full):
+				_remove_path(full)
+				removed = removed or not path.ends_with(".uid")
+	return removed
+
+
+func _remove_path(path: String) -> void:
+	if DirAccess.dir_exists_absolute(path):
+		for child: String in DirAccess.get_directories_at(path):
+			_remove_path(path.path_join(child))
+		for file: String in DirAccess.get_files_at(path):
+			DirAccess.remove_absolute(path.path_join(file))
+	DirAccess.remove_absolute(path)
+
+
+func _prompt_reload(message: String = "GDSS is enabled for the first time.\nReload the project to start using it.\n(You may need to enable the plugin again.)") -> void:
 	var dialog: ConfirmationDialog = ConfirmationDialog.new()
 	dialog.title = "GDSS Reload Recommended"
-	dialog.dialog_text = "GDSS has been enabled for the first time,\nplease reload the project to use it.\n(You may have to enable the plugin again)"
+	dialog.dialog_text = message
 	dialog.ok_button_text = "Reload Now"
 	dialog.cancel_button_text = "Later"
 	dialog.exclusive = false
