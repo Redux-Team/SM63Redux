@@ -17,8 +17,10 @@ icon = SubResource("IconAtlas")
 category = &"Entity"
 group = &"Player"
 order = 900
+browsable = false
 unique = true
 flags = 21
+bounds_override = Rect2(-6, -21, 16, 30)
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 

@@ -110,17 +110,28 @@ func nudge(offset: Vector2) -> void:
 
 
 func _drag_to(world_position: Vector2) -> void:
-	var delta: Vector2 = world_position - _start
+	if _objects.is_empty():
+		return
+	
+	var delta: Vector2 = _snapped_delta(world_position - _start)
 	for i: int in _objects.size():
 		var object: GameObject = _objects[i]
 		var parent_inverse: Transform2D = \
 				(object.get_parent() as Node2D).get_global_transform().affine_inverse()
-		var local_delta: Vector2 = parent_inverse.basis_xform(delta)
-		if _tiles[i]:
-			object.position = \
-					_before[i].origin + local_delta.snapped(Vector2.ONE * TileGrid.CELL_SIZE)
-		else:
-			object.position = editor.viewport_handler.snap(_before[i].origin + local_delta)
+		object.position = _before[i].origin + parent_inverse.basis_xform(delta)
+
+
+func _snapped_delta(delta: Vector2) -> Vector2:
+	var anchor: int = maxi(_tiles.find(true), 0)
+	var parent: Transform2D = (_objects[anchor].get_parent() as Node2D).get_global_transform()
+	var local_delta: Vector2 = parent.affine_inverse().basis_xform(delta)
+	var origin: Vector2 = _before[anchor].origin
+	var moved: Vector2 = (
+			local_delta.snapped(Vector2.ONE * TileGrid.CELL_SIZE)
+			if _tiles[anchor]
+			else editor.viewport_handler.snap(origin + local_delta) - origin
+	)
+	return parent.basis_xform(moved)
 
 
 func _end_drag() -> void:

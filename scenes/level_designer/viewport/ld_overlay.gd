@@ -84,7 +84,8 @@ func _draw_highlight(object: GameObject, selected: bool) -> void:
 	elif object.shape is PolygonShape:
 		_draw_polygon_highlight(object)
 	elif not LDHighlight.has_texture_visuals(object):
-		draw_object_outline(object, selection_color)
+		var tag: Color = editor.level_handler.get_object_tag_color(object)
+		draw_object_outline(object, tag if tag.a > 0.0 else selection_color)
 
 
 func _draw_hover_tint(object: GameObject) -> void:
@@ -105,7 +106,9 @@ func _draw_polygon_highlight(object: GameObject) -> void:
 	var to_screen: Transform2D = editor.world.get_canvas_transform() * object.get_global_transform()
 	var pulse: float = \
 			lerpf(PULSE_MIN, 1.0, sin(Time.get_ticks_msec() / 1000.0 * PULSE_SPEED) * 0.5 + 0.5)
-	var outline: Color = Color(polygon_selected_outline, polygon_selected_outline.a * pulse)
+	var tag: Color = editor.level_handler.get_object_tag_color(object)
+	var base: Color = tag if tag.a > 0.0 else polygon_selected_outline
+	var outline: Color = Color(base, base.a * pulse)
 	var fill: Color = Color(polygon_selected_fill, polygon_selected_fill.a * pulse)
 	var outer: PackedVector2Array = to_screen * shape.outer
 	if (

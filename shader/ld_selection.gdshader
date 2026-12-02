@@ -3,6 +3,7 @@ shader_type canvas_item;
 uniform int state : hint_range(0, 2) = 0;
 uniform bool overlay = false;
 instance uniform int palette_index : hint_range(0, 16) = 0;
+instance uniform vec4 frame_uv = vec4(0.0, 0.0, 1.0, 1.0);
 uniform sampler2D palette_texture : filter_nearest, repeat_disable;
 uniform float outline_width : hint_range(0.0, 10.0) = 1.0;
 uniform vec4 selected_outline : source_color = vec4(1.0, 1.0, 1.0, 1.0);
@@ -43,6 +44,10 @@ vec3 swap_palette(vec3 rgb) {
 	return result;
 }
 
+float in_frame(vec2 uv) {
+	return any(lessThan(uv, frame_uv.xy)) || any(greaterThan(uv, frame_uv.zw)) ? 0.0 : 1.0;
+}
+
 vec4 tint(vec4 color, vec3 rgb, float amount, float fade) {
 	if (overlay) {
 		return vec4(rgb, amount * fade);
@@ -52,7 +57,7 @@ vec4 tint(vec4 color, vec3 rgb, float amount, float fade) {
 }
 
 void fragment() {
-	vec4 tex = texture(TEXTURE, UV);
+	vec4 tex = texture(TEXTURE, UV) * in_frame(UV);
 	vec4 color = overlay ? vec4(0.0) : vec4(swap_palette(tex.rgb), tex.a) * vertex_color;
 	if (state == 1) {
 		if (tex.a > 0.1) {
@@ -70,16 +75,18 @@ void fragment() {
 		float around = 0.0;
 		for (float x = -1.0; x <= 1.0; x += 1.0) {
 			for (float y = -1.0; y <= 1.0; y += 1.0) {
-				around = max(
-					around,
-					texture(TEXTURE, UV + vec2(x, y) * texel).a
-				);
+				vec2 at = UV + vec2(x, y) * texel;
+				around = max(around, texture(TEXTURE, at).a * in_frame(at));
 			}
 		}
-		bool enclosed = texture(TEXTURE, UV + vec2(-texel.x, 0.0)).a > 0.1
-			&& texture(TEXTURE, UV + vec2(texel.x, 0.0)).a > 0.1
-			&& texture(TEXTURE, UV + vec2(0.0, texel.y)).a > 0.1
-			&& texture(TEXTURE, UV + vec2(0.0, -texel.y)).a > 0.1;
+		vec2 left = UV - vec2(texel.x, 0.0);
+		vec2 right = UV + vec2(texel.x, 0.0);
+		vec2 up = UV - vec2(0.0, texel.y);
+		vec2 down = UV + vec2(0.0, texel.y);
+		bool enclosed = texture(TEXTURE, left).a * in_frame(left) > 0.1
+			&& texture(TEXTURE, right).a * in_frame(right) > 0.1
+			&& texture(TEXTURE, up).a * in_frame(up) > 0.1
+			&& texture(TEXTURE, down).a * in_frame(down) > 0.1;
 		bool outline = !inside && around > 0.1 && !enclosed;
 		float pulse = (
 			pulse_min

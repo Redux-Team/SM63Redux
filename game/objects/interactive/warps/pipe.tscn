@@ -18,13 +18,14 @@ shader_parameter/palette_texture = ExtResource("4")
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("5")
 key = &"palette"
-label = "Palette"
+label = "Pipe Color"
 group = &"Appearance"
-type = 1
+type = 8
 default_value = 0
 min_value = 0.0
 max_value = 7.0
 step = 1.0
+palette_texture = ExtResource("4")
 targets = Array[NodePath]([NodePath("Shape/Patch")])
 member = &":instance_shader_parameters/palette_index"
 
@@ -33,7 +34,7 @@ resource_local_to_scene = true
 size = Vector2(28, 16)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
-size = Vector2(32, 14)
+size = Vector2(32, 12)
 
 [node name="Pipe" type="Node2D" node_paths=PackedStringArray("shape", "game_root")]
 script = ExtResource("1")
@@ -84,4 +85,5 @@ collision_layer = 2
 collision_mask = 0
 
 [node name="Collision" type="CollisionShape2D" parent="Game/Cap"]
+position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_4")

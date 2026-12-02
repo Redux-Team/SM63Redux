@@ -54,7 +54,6 @@ prefer_icon = false
 
 [node name="Badge" type="Node2D" parent="Editor"]
 z_index = 5
-position = Vector2(0, -24)
 script = ExtResource("6")
 key = &"coin_amount"
 format = "x%d"

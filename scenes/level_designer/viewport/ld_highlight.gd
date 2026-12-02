@@ -7,6 +7,7 @@ enum HighlightState {
 	SELECTED,
 }
 
+const OUTLINE_PAD: float = 2.0
 const SHADER: Shader = preload("res://shader/ld_selection.gdshader")
 const ORIGINAL: StringName = &"ld_original_material"
 const IS_OVERLAY: StringName = &"ld_is_highlight_overlay"
@@ -16,6 +17,7 @@ var _states: Dictionary = {}
 var _materials: Dictionary[HighlightState, ShaderMaterial] = {}
 var _overlay_materials: Dictionary[HighlightState, ShaderMaterial] = {}
 var _overlays: Dictionary = {}
+var _tagged: Dictionary[String, ShaderMaterial] = {}
 var _hover_dirty: bool = true
 
 
@@ -71,6 +73,7 @@ func _setup() -> void:
 		_overlay_materials[state] = _make_material(state, null, true)
 	editor.object_handler.selection.changed.connect(_sync)
 	editor.object_handler.objects_changed.connect(_on_objects_changed)
+	editor.level_handler.structure_changed.connect(_on_objects_changed)
 	editor.tool_handler.tool_changed.connect(_mark_hover.unbind(1))
 	editor.viewport_handler.input_surface.gui_input.connect(_on_gui_input)
 	editor.viewport_handler.input_surface.mouse_exited.connect(_mark_hover)
@@ -152,10 +155,36 @@ func _apply(object: GameObject, state: HighlightState) -> void:
 		if not item.has_meta(ORIGINAL):
 			item.set_meta(ORIGINAL, item.material)
 		var original: ShaderMaterial = item.get_meta(ORIGINAL) as ShaderMaterial
+		var tag: Color = _tag_of(object, state)
 		if original and original.get_shader_parameter(&"palette_texture") != null:
-			item.material = _make_material(state, original)
+			item.material = _make_material(state, original, false, tag)
+		elif tag.a > 0.0:
+			item.material = _tagged_material(state, tag, false)
 		else:
 			item.material = _materials[state]
+
+
+func _owning_object(node: Node) -> GameObject:
+	var current: Node = node
+	while current and not current is GameObject:
+		current = current.get_parent()
+	
+	return current as GameObject
+
+
+func _tag_of(object: GameObject, state: HighlightState) -> Color:
+	if state != HighlightState.SELECTED or object == null:
+		return Color(0, 0, 0, 0)
+	
+	return editor.level_handler.get_object_tag_color(object)
+
+
+func _tagged_material(state: HighlightState, tag: Color, overlay: bool) -> ShaderMaterial:
+	var key: String = "%d:%s:%s" % [state, tag.to_html(), overlay]
+	if not _tagged.has(key):
+		_tagged.set(key, _make_material(state, null, overlay, tag))
+	
+	return _tagged.get(key)
 
 
 func _apply_overlay(sprite: Sprite2D, state: HighlightState) -> void:
@@ -172,7 +201,13 @@ func _apply_overlay(sprite: Sprite2D, state: HighlightState) -> void:
 		_copy_frame(sprite, overlay)
 		sprite.add_child(overlay)
 		_overlays[sprite] = overlay
-	overlay.material = _overlay_materials[state]
+	
+	var tag: Color = _tag_of(_owning_object(sprite), state)
+	overlay.material = (
+			_tagged_material(state, tag, true)
+			if tag.a > 0.0
+			else _overlay_materials[state]
+	)
 
 
 func _sync_overlays() -> void:
@@ -184,27 +219,55 @@ func _sync_overlays() -> void:
 
 
 func _copy_frame(sprite: Sprite2D, overlay: Sprite2D) -> void:
+	var texture_size: Vector2 = sprite.texture.get_size() if sprite.texture else Vector2.ONE
+	var frame: Rect2 = _frame_rect(sprite, texture_size)
 	overlay.texture = sprite.texture
 	overlay.centered = sprite.centered
-	overlay.offset = sprite.offset
+	var shift: Vector2 = Vector2.ZERO if sprite.centered else Vector2.ONE * OUTLINE_PAD
+	overlay.offset = sprite.offset - shift
 	overlay.flip_h = sprite.flip_h
 	overlay.flip_v = sprite.flip_v
-	overlay.hframes = sprite.hframes
-	overlay.vframes = sprite.vframes
-	overlay.frame = sprite.frame
-	overlay.region_enabled = sprite.region_enabled
-	overlay.region_rect = sprite.region_rect
+	overlay.hframes = 1
+	overlay.vframes = 1
+	overlay.frame = 0
+	overlay.region_enabled = true
+	overlay.region_rect = frame.grow(OUTLINE_PAD)
+	overlay.set_instance_shader_parameter(
+			&"frame_uv",
+			Vector4(
+					frame.position.x / texture_size.x,
+					frame.position.y / texture_size.y,
+					frame.end.x / texture_size.x,
+					frame.end.y / texture_size.y,
+			),
+	)
+
+
+func _frame_rect(sprite: Sprite2D, texture_size: Vector2) -> Rect2:
+	var area: Rect2 = (
+			sprite.region_rect
+			if sprite.region_enabled
+			else Rect2(Vector2.ZERO, texture_size)
+	)
+	var cell: Vector2 = area.size / Vector2(maxi(sprite.hframes, 1), maxi(sprite.vframes, 1))
+	var column: int = sprite.frame % maxi(sprite.hframes, 1)
+	var row: int = sprite.frame / maxi(sprite.hframes, 1)
+	return Rect2(area.position + cell * Vector2(column, row), cell)
 
 
 func _make_material(
 		state: HighlightState,
 		palette_source: ShaderMaterial,
 		overlay: bool = false,
+		tag: Color = Color(0, 0, 0, 0),
 ) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"state", state)
 	material.set_shader_parameter(&"overlay", overlay)
+	if tag.a > 0.0:
+		material.set_shader_parameter(&"selected_outline", tag)
+		material.set_shader_parameter(&"selected_fill", Color(tag, 0.25))
 	if palette_source:
 		material.set_shader_parameter(
 				&"palette_texture",

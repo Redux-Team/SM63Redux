@@ -23,6 +23,7 @@ func _activate() -> void:
 func _deactivate() -> void:
 	_region.clear()
 	_rings.clear()
+	tile_tool.clear_preview()
 
 
 func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
@@ -46,7 +47,9 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 	if _region.is_empty():
 		SFX.play(SFX.LD_ERROR)
 	else:
+		tile_tool.clear_preview()
 		tile_tool.apply(_region.duplicate(), false, "Fill Tiles")
+		_refresh()
 	return true
 
 
@@ -86,6 +89,7 @@ func _refresh() -> void:
 		outline[_hover] = true
 	for shape: TileGrid.Shape in TileGrid.trace(outline):
 		_rings.append_array(shape.get_rings())
+	tile_tool.preview(_region, false)
 
 
 func _cell_at_cursor() -> Vector2i:

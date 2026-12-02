@@ -2,6 +2,12 @@ shader_type canvas_item;
 instance uniform int palette_index: hint_range(0, 16) = 0;
 uniform sampler2D palette_texture: filter_nearest, repeat_disable;
 
+varying vec4 vertex_color;
+
+void vertex() {
+	vertex_color = COLOR;
+}
+
 vec3 swap_palette(sampler2D pal, vec3 rgb, vec2 pal_size) {
 	if (palette_index <= 0) {
 		return rgb;
@@ -35,5 +41,5 @@ void fragment() {
 		swap_palette(palette_texture, tex.rgb, pal_size),
 		tex.a
 	);
-	COLOR = tex_swapped;
+	COLOR = tex_swapped * vertex_color;
 }

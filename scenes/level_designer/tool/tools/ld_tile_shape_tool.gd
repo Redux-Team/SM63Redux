@@ -25,6 +25,7 @@ func _activate() -> void:
 func _deactivate() -> void:
 	_stroke_button = MOUSE_BUTTON_NONE
 	_rings.clear()
+	tile_tool.clear_preview()
 
 
 func _cancel() -> void:
@@ -56,6 +57,7 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 		var erasing: bool = _stroke_button == MOUSE_BUTTON_RIGHT
 		var cells: Dictionary[Vector2i, bool] = get_cells()
 		_stroke_button = MOUSE_BUTTON_NONE
+		tile_tool.clear_preview()
 		tile_tool.apply(
 				cells,
 				erasing,
@@ -113,8 +115,10 @@ func _track_cursor() -> void:
 
 func _refresh() -> void:
 	_rings.clear()
-	for shape: TileGrid.Shape in TileGrid.trace(get_cells()):
+	var cells: Dictionary[Vector2i, bool] = get_cells()
+	for shape: TileGrid.Shape in TileGrid.trace(cells):
 		_rings.append_array(shape.get_rings())
+	tile_tool.preview(cells, _stroke_button == MOUSE_BUTTON_RIGHT)
 
 
 func _cell_at_cursor() -> Vector2i:

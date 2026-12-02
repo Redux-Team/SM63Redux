@@ -56,7 +56,7 @@ func _activate() -> void:
 
 func _deactivate() -> void:
 	_reset_stroke()
-	_clear_preview()
+	clear_preview()
 
 
 func _cancel() -> void:
@@ -130,6 +130,45 @@ func apply(brush: Dictionary[Vector2i, bool], erasing: bool, action_name: String
 	history.commit()
 
 
+func preview(brush: Dictionary[Vector2i, bool], erasing: bool) -> void:
+	_restore_hidden()
+	var layer: LevelLayer = editor.level_handler.active_layer
+	if (
+			brush.is_empty()
+			or layer == null
+			or editor.tool_handler.armed == null
+			or not shape_kinds.has(editor.tool_handler.armed.get_shape_kind())
+	):
+		_park_previews(0)
+		return
+	
+	preview_root.global_transform = layer.get_objects_root().get_global_transform()
+	var used: int = 0
+	for plan: Plan in _plan(brush, erasing):
+		if plan.is_noop():
+			continue
+		
+		for target: GameObject in plan.targets:
+			target.visible = false
+			_hidden.append(target)
+		for shape: TileGrid.Shape in TileGrid.trace(plan.cells):
+			var ghost: GameObject = _take_preview(used, plan)
+			var origin: Vector2 = _origin(shape)
+			ghost.position = origin
+			(ghost.shape as PolygonShape).set_rings(_localize(shape, origin), [])
+			used += 1
+	
+	_park_previews(used)
+
+
+func clear_preview() -> void:
+	for preview: GameObject in _previews:
+		preview.free()
+	_previews.clear()
+	_brush_rings.clear()
+	_restore_hidden()
+
+
 func get_layer_cells() -> Dictionary[Vector2i, bool]:
 	var cells: Dictionary[Vector2i, bool] = {}
 	var everywhere: Rect2i = Rect2i(Vector2i.ONE * -LAYER_REACH, Vector2i.ONE * LAYER_REACH * 2)
@@ -155,7 +194,7 @@ func _commit() -> void:
 	var brush: Dictionary[Vector2i, bool] = _cells.duplicate()
 	var erasing: bool = is_erasing()
 	_reset_stroke()
-	_clear_preview()
+	clear_preview()
 	apply(brush, erasing, "Erase Tiles" if erasing else "Paint Tiles")
 	_refresh_preview()
 
@@ -248,15 +287,9 @@ func _spawn(plan: Plan, shape: TileGrid.Shape) -> GameObject:
 
 
 func _refresh_preview() -> void:
-	_restore_hidden()
 	_brush_rings.clear()
-	var layer: LevelLayer = editor.level_handler.active_layer
-	if (
-			not is_active()
-			or layer == null
-			or editor.tool_handler.armed == null
-			or not shape_kinds.has(editor.tool_handler.armed.get_shape_kind())
-	):
+	if not is_active():
+		_restore_hidden()
 		_park_previews(0)
 		return
 	
@@ -266,23 +299,7 @@ func _refresh_preview() -> void:
 	for shape: TileGrid.Shape in TileGrid.trace(brush):
 		_brush_rings.append_array(shape.get_rings())
 	
-	preview_root.global_transform = layer.get_objects_root().get_global_transform()
-	var used: int = 0
-	for plan: Plan in _plan(brush, is_erasing()):
-		if plan.is_noop():
-			continue
-		
-		for target: GameObject in plan.targets:
-			target.visible = false
-			_hidden.append(target)
-		for shape: TileGrid.Shape in TileGrid.trace(plan.cells):
-			var preview: GameObject = _take_preview(used, plan)
-			var origin: Vector2 = _origin(shape)
-			preview.position = origin
-			(preview.shape as PolygonShape).set_rings(_localize(shape, origin), [])
-			used += 1
-	
-	_park_previews(used)
+	preview(brush, is_erasing())
 
 
 func _take_preview(index: int, plan: Plan) -> GameObject:
@@ -314,14 +331,6 @@ func _park_previews(used: int) -> void:
 		_previews[i].visible = false
 
 
-func _clear_preview() -> void:
-	for preview: GameObject in _previews:
-		preview.free()
-	_previews.clear()
-	_brush_rings.clear()
-	_restore_hidden()
-
-
 func _restore_hidden() -> void:
 	for object: GameObject in _hidden:
 		if is_instance_valid(object):
@@ -343,7 +352,7 @@ func _cell_at_cursor() -> Vector2i:
 func _on_armed_changed() -> void:
 	if is_active():
 		_reset_stroke()
-		_clear_preview()
+		clear_preview()
 		_refresh_preview()
 
 
