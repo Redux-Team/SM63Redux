@@ -5,6 +5,7 @@
 [ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
 [ext_resource type="PackedScene" path="res://game/entity/passive/butterfly/butterfly.tscn" id="4"]
 [ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
+[ext_resource type="Texture2D" uid="uid://yr1mio7ywj4n" path="res://assets/textures/entity/passive/butterfly_palette.png" id="palette_tex"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -15,11 +16,12 @@ script = ExtResource("3")
 key = &"palette"
 label = "Palette"
 group = &"Appearance"
-type = 1
+type = 8
 default_value = 0
 min_value = 0.0
 max_value = 6.0
 step = 1.0
+palette_texture = ExtResource("palette_tex")
 targets = Array[NodePath]([NodePath("Game/Path2D/PathFollow2D/Sprite")])
 member = &":instance_shader_parameters/palette_index"
 

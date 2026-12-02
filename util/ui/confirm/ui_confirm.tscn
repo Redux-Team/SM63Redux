@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://util/ui/confirm/ui_confirm.gd" id="1_script"]
+
+[node name="UIConfirm" type="CanvasLayer" node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "message_label", "cancel_button", "confirm_button")]
+layer = 100
+script = ExtResource("1_script")
+root = NodePath("Root")
+backdrop = NodePath("Root/Backdrop")
+frame = NodePath("Root/Frame")
+title_label = NodePath("Root/Frame/Margin/Body/Title")
+message_label = NodePath("Root/Frame/Margin/Body/Message")
+cancel_button = NodePath("Root/Frame/Margin/Body/Buttons/Cancel")
+confirm_button = NodePath("Root/Frame/Margin/Body/Buttons/Confirm")
+
+[node name="Root" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/gdss_classes = PackedStringArray("PickerRoot")
+metadata/gdss_mode = 1
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 120.0
+metadata/gdss_classes = PackedStringArray("Window")
+
+[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+text = "Confirm"
+metadata/gdss_classes = PackedStringArray("PickerTitle")
+
+[node name="Message" type="Label" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+autowrap_mode = 3
+metadata/gdss_classes = PackedStringArray("FieldValue")
+
+[node name="Buttons" type="HBoxContainer" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Cancel" type="Button" parent="Root/Frame/Margin/Body/Buttons"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "Cancel"
+metadata/gdss_classes = PackedStringArray("EditorButton", "Action")
+
+[node name="Confirm" type="Button" parent="Root/Frame/Margin/Body/Buttons"]
+custom_minimum_size = Vector2(0, 28)
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+text = "OK"
+metadata/gdss_classes = PackedStringArray("Primary", "Destructive")

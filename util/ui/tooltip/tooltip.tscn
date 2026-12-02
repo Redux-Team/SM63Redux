@@ -3,7 +3,7 @@
 [ext_resource type="Script" path="res://util/ui/tooltip/tooltip.gd" id="1_script"]
 
 [node name="Tooltip" type="CanvasLayer" node_paths=PackedStringArray("root", "bubble", "label", "arrow")]
-layer = 100
+layer = 120
 script = ExtResource("1_script")
 root = NodePath("Root")
 bubble = NodePath("Root/Bubble")

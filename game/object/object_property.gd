@@ -16,7 +16,10 @@ enum Type {
 	COLOR,
 	ENUM,
 	PACKED_VECTOR2,
+	PALETTE,
 }
+
+const PALETTE_TILE: Vector2 = Vector2(88.0, 80.0)
 
 const VARIANT_TYPES: Dictionary[Type, Variant.Type] = {
 	Type.BOOL: TYPE_BOOL,
@@ -27,6 +30,7 @@ const VARIANT_TYPES: Dictionary[Type, Variant.Type] = {
 	Type.COLOR: TYPE_COLOR,
 	Type.ENUM: TYPE_INT,
 	Type.PACKED_VECTOR2: TYPE_PACKED_VECTOR2_ARRAY,
+	Type.PALETTE: TYPE_INT,
 }
 
 @export var key: StringName
@@ -44,6 +48,9 @@ const VARIANT_TYPES: Dictionary[Type, Variant.Type] = {
 @export var randomize_on_place: bool = false
 @export_group("Enum")
 @export var options: PackedStringArray
+@export var option_icons: Array[Texture2D]
+@export_group("Palette")
+@export var palette_texture: Texture2D
 @export_group("String")
 @export var multiline: bool = false
 @export var bbcode: bool = false
@@ -51,6 +58,8 @@ const VARIANT_TYPES: Dictionary[Type, Variant.Type] = {
 @export var targets: Array[NodePath] = [^"."]
 @export var member: StringName
 @export var method: StringName
+
+var _picker_options: Dictionary[Texture2D, Array] = {}
 
 
 func get_variant_type() -> Variant.Type:
@@ -77,6 +86,8 @@ func clamp_value(value: Variant) -> Variant:
 			return type_convert(number, get_variant_type())
 		Type.ENUM:
 			return clampi(value, 0, maxi(options.size() - 1, 0))
+		Type.PALETTE:
+			return clampi(value, _first_palette_row(), _last_palette_row())
 	
 	return value
 
@@ -93,6 +104,8 @@ func random_value() -> Variant:
 				return coerce(number)
 		Type.ENUM:
 			return randi() % maxi(options.size(), 1)
+		Type.PALETTE:
+			return randi_range(_first_palette_row(), _last_palette_row())
 	
 	return coerce(null)
 
@@ -112,9 +125,14 @@ func apply(object: GameObject, value: Variant) -> void:
 			target.call(method, value)
 
 
-func to_info() -> Dictionary:
+func to_info(preview: Texture2D = null) -> Dictionary:
 	var info: Dictionary = { "type": get_variant_type() }
 	match type:
+		Type.PALETTE:
+			info["widget"] = &"picker"
+			info["tile_size"] = PALETTE_TILE
+			info["options"] = _cached_options(preview, _palette_options)
+			return info
 		Type.STRING:
 			if multiline:
 				info["widget"] = &"text"
@@ -123,6 +141,9 @@ func to_info() -> Dictionary:
 		Type.ENUM:
 			info["hint"] = PROPERTY_HINT_ENUM
 			info["hint_string"] = ",".join(options)
+			if not option_icons.is_empty():
+				info["widget"] = &"picker"
+				info["options"] = _cached_options(preview, _enum_options)
 		Type.INT, Type.FLOAT:
 			if is_finite(min_value) and is_finite(max_value):
 				info["hint"] = PROPERTY_HINT_RANGE
@@ -133,3 +154,66 @@ func to_info() -> Dictionary:
 				info["step"] = step
 	
 	return info
+
+
+func _cached_options(preview: Texture2D, build: Callable) -> Array[PickerOption]:
+	if not _picker_options.has(preview):
+		_picker_options[preview] = build.call(preview)
+	
+	var cached: Array[PickerOption] = []
+	cached.assign(_picker_options[preview])
+	return cached
+
+
+func _enum_options(_preview: Texture2D) -> Array[PickerOption]:
+	var built: Array[PickerOption] = []
+	for i: int in options.size():
+		var icon: Texture2D = option_icons[i] if i < option_icons.size() else null
+		built.append(PickerOption.new(i, options[i], icon))
+	return built
+
+
+func _palette_options(preview: Texture2D) -> Array[PickerOption]:
+	var built: Array[PickerOption] = []
+	if palette_texture == null:
+		return built
+	
+	var palette: Image = _decompressed(palette_texture.get_image())
+	var source: Image = _decompressed(preview.get_image()) if preview else null
+	for row: int in range(_first_palette_row(), _last_palette_row() + 1):
+		var label: String = "Default" if row == 0 else "Palette %d" % row
+		var texture: Texture2D = _swap_palette(source, palette, row) if source else null
+		built.append(PickerOption.new(row, label, texture))
+	
+	return built
+
+
+func _swap_palette(source: Image, palette: Image, row: int) -> Texture2D:
+	var swaps: Dictionary[Color, Color] = {}
+	for x: int in palette.get_width():
+		swaps[palette.get_pixel(x, 0)] = palette.get_pixel(x, row)
+	
+	var image: Image = source.duplicate() as Image
+	image.convert(Image.FORMAT_RGBA8)
+	for y: int in image.get_height():
+		for x: int in image.get_width():
+			var pixel: Color = image.get_pixel(x, y)
+			var opaque: Color = Color(pixel, 1.0)
+			if pixel.a > 0.0 and swaps.has(opaque):
+				image.set_pixel(x, y, Color(swaps[opaque], pixel.a))
+	return ImageTexture.create_from_image(image)
+
+
+func _decompressed(image: Image) -> Image:
+	if image.is_compressed():
+		image.decompress()
+	return image
+
+
+func _first_palette_row() -> int:
+	return maxi(int(min_value), 0) if is_finite(min_value) else 0
+
+
+func _last_palette_row() -> int:
+	var rows: int = palette_texture.get_height() - 1 if palette_texture else 0
+	return mini(rows, int(max_value)) if is_finite(max_value) else rows

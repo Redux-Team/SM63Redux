@@ -1,0 +1,167 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://util/ui/picker/ui_picker.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://b2mhv8xfkj2ge" path="res://assets/textures/level_designer/ui_icons/close.svg" id="2_close"]
+[ext_resource type="PackedScene" uid="uid://bqi8fj4vx0u0a" path="res://util/ui/ui_slider/ui_slider.tscn" id="3_slider"]
+
+[node name="UIPicker" type="CanvasLayer" node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "close_button", "search", "scroll", "sections", "empty_label", "color_pane", "color_picker", "opacity_row", "opacity_slider", "opacity_label", "swatches")]
+layer = 100
+script = ExtResource("1_script")
+root = NodePath("Root")
+backdrop = NodePath("Root/Backdrop")
+frame = NodePath("Root/Frame")
+title_label = NodePath("Root/Frame/Margin/Body/Header/Title")
+close_button = NodePath("Root/Frame/CloseLayer/Close")
+search = NodePath("Root/Frame/Margin/Body/Search")
+scroll = NodePath("Root/Frame/Margin/Body/Scroll")
+sections = NodePath("Root/Frame/Margin/Body/Scroll/Inset/Sections")
+empty_label = NodePath("Root/Frame/Margin/Body/Empty")
+color_pane = NodePath("Root/Frame/Margin/Body/ColorPane")
+color_picker = NodePath("Root/Frame/Margin/Body/ColorPane/ColorPicker")
+opacity_row = NodePath("Root/Frame/Margin/Body/ColorPane/OpacityRow")
+opacity_slider = NodePath("Root/Frame/Margin/Body/ColorPane/OpacityRow/UISlider")
+opacity_label = NodePath("Root/Frame/Margin/Body/ColorPane/OpacityRow/Value")
+swatches = NodePath("Root/Frame/Margin/Body/ColorPane/Swatches")
+
+[node name="Root" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/gdss_classes = PackedStringArray("PickerRoot")
+metadata/gdss_mode = 1
+
+[node name="Backdrop" type="ColorRect" parent="Root"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0, 0, 0, 0.35)
+
+[node name="Frame" type="PanelContainer" parent="Root"]
+layout_mode = 0
+offset_right = 240.0
+offset_bottom = 160.0
+metadata/gdss_classes = PackedStringArray("Window")
+
+[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Header" type="HBoxContainer" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+
+[node name="Title" type="Label" parent="Root/Frame/Margin/Body/Header"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Pick"
+metadata/gdss_classes = PackedStringArray("PickerTitle")
+
+[node name="Search" type="LineEdit" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+placeholder_text = "Search..."
+clear_button_enabled = true
+metadata/gdss_classes = PackedStringArray("InputField")
+
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/Body"]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Inset" type="MarginContainer" parent="Root/Frame/Margin/Body/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 4
+theme_override_constants/margin_bottom = 4
+
+[node name="Sections" type="VBoxContainer" parent="Root/Frame/Margin/Body/Scroll/Inset"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 6
+
+[node name="Empty" type="Label" parent="Root/Frame/Margin/Body"]
+visible = false
+layout_mode = 2
+text = "Nothing matches"
+horizontal_alignment = 1
+metadata/gdss_classes = PackedStringArray("Mute")
+
+[node name="ColorPane" type="VBoxContainer" parent="Root/Frame/Margin/Body"]
+visible = false
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ColorPicker" type="ColorPicker" parent="Root/Frame/Margin/Body/ColorPane"]
+layout_mode = 2
+theme_override_constants/sv_width = 160
+theme_override_constants/sv_height = 120
+theme_override_constants/h_width = 16
+theme_override_constants/margin = 0
+deferred_mode = false
+sampler_visible = false
+color_modes_visible = false
+sliders_visible = false
+presets_visible = false
+can_add_swatches = false
+hex_visible = true
+
+[node name="OpacityRow" type="HBoxContainer" parent="Root/Frame/Margin/Body/ColorPane"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="Label" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow"]
+layout_mode = 2
+text = "Opacity"
+
+[node name="UISlider" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow" instance=ExtResource("3_slider")]
+layout_mode = 2
+size_flags_horizontal = 3
+max_value = 1.0
+step = 0.01
+
+[node name="Value" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow"]
+custom_minimum_size = Vector2(36, 0)
+layout_mode = 2
+text = "100%"
+horizontal_alignment = 2
+metadata/gdss_classes = PackedStringArray("Dim")
+
+[node name="Swatches" type="GridContainer" parent="Root/Frame/Margin/Body/ColorPane"]
+layout_mode = 2
+theme_override_constants/h_separation = 4
+theme_override_constants/v_separation = 4
+columns = 10
+
+[node name="CloseLayer" type="Control" parent="Root/Frame"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Close" type="Button" parent="Root/Frame/CloseLayer"]
+custom_minimum_size = Vector2(26, 26)
+layout_mode = 1
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -16.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = 16.0
+grow_horizontal = 0
+pivot_offset = Vector2(13, 13)
+focus_mode = 0
+icon = ExtResource("2_close")
+expand_icon = true
+metadata/tooltip = "Close (Esc)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("Close")
