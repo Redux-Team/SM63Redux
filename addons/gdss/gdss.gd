@@ -190,6 +190,7 @@ static var gpu_panels: bool:
 static var _clock: float = 0.0
 static var _clock_registered: bool = false
 static var _clock_usec: int = -1
+static var _clock_users: Dictionary[int, bool] = {}
 static var _db: GdssRegistry
 static var _global_flush_scheduled: bool = false
 static var _gpu_panels: int = -1
@@ -859,6 +860,18 @@ static func register_clock() -> void:
 	)
 
 
+## Marks the object with [param id] as drawing with the clock, such as a panel whose fill
+## scrolls. The clock only reaches the shaders while at least one user exists, because
+## every [RenderingServer] write requests a redraw and would keep the editor from idling.
+static func set_clock_user(id: int, uses: bool) -> void:
+	if not uses:
+		_clock_users.erase(id)
+		return
+	_clock_users.set(id, true)
+	if _clock_registered:
+		RenderingServer.global_shader_parameter_set(CLOCK_PARAM, _clock)
+
+
 ## Advances the animation clock by one frame. [param delta] is the frame's scaled delta;
 ## with [member real_time_animations] on, wall-clock time is used instead.
 static func advance_clock(delta: float, paused: bool) -> void:
@@ -870,7 +883,7 @@ static func advance_clock(delta: float, paused: bool) -> void:
 		_clock += delta
 	_clock_usec = now
 	_clock = fmod(_clock, CLOCK_ROLLOVER)
-	if _clock_registered:
+	if _clock_registered and not _clock_users.is_empty():
 		RenderingServer.global_shader_parameter_set(CLOCK_PARAM, _clock)
 
 

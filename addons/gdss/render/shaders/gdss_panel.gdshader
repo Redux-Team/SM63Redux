@@ -46,11 +46,13 @@ const int CLIP_MAX = 32;
 uniform vec2 u_clip[CLIP_MAX];
 uniform int u_clip_count = 0;
 
+varying vec4 v_modulate;
 varying vec2 v_local;
 varying vec2 v_quad_half;
 
 
 void vertex() {
+	v_modulate = COLOR;
 	v_local = UV;
 	v_quad_half = abs(UV);
 }
@@ -227,5 +229,5 @@ void fragment() {
 		col.a *= 1.0 - smoothstep(-aa, aa, clip_sd(p, full));
 	}
 	
-	COLOR = col;
+	COLOR = col * v_modulate;
 }

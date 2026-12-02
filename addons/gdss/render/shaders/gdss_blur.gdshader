@@ -63,11 +63,13 @@ const int BLUR_TAPS = 24;
 const float GOLDEN_ANGLE = 2.39996323;
 
 varying float v_canvas_scale;
+varying vec4 v_modulate;
 varying vec2 v_local;
 varying vec2 v_quad_half;
 
 
 void vertex() {
+	v_modulate = COLOR;
 	v_local = UV;
 	v_quad_half = abs(UV);
 	v_canvas_scale = length(vec2(CANVAS_MATRIX[0].x, CANVAS_MATRIX[0].y));
@@ -103,6 +105,14 @@ float glow_sweep(vec2 uv) {
 }
 
 
+vec2 blur_tap(int i, float radius, float jitter, vec2 px) {
+	float fi = float(i);
+	float r = radius * sqrt((fi + 0.5) / float(BLUR_TAPS));
+	float a = (fi + jitter) * GOLDEN_ANGLE;
+	return vec2(cos(a), sin(a)) * r * px;
+}
+
+
 vec4 glass(vec2 screen_uv, vec2 uv, vec2 p, vec2 b, float d, vec4 tint, vec4 g, vec2 px) {
 	float reach = max(min(b.x, b.y), EPS);
 	float dist = clamp(-d / reach, 0.0, 1.0);
@@ -114,14 +124,18 @@ vec4 glass(vec2 screen_uv, vec2 uv, vec2 p, vec2 b, float d, vec4 tint, vec4 g, 
 	vec2 frag = screen_uv / px;
 	float jitter = fract(52.9829189 * fract(0.06711056 * frag.x + 0.00583715 * frag.y));
 	vec3 backdrop = vec3(0.0);
-	for (int i = 0; i < BLUR_TAPS; i++) {
-		float fi = float(i);
-		float r = radius * sqrt((fi + 0.5) / float(BLUR_TAPS));
-		float a = (fi + jitter) * GOLDEN_ANGLE;
-		vec2 off = vec2(cos(a), sin(a)) * r * px;
-		backdrop.r += texture(u_screen, base + off - disp).r;
-		backdrop.g += texture(u_screen, base + off).g;
-		backdrop.b += texture(u_screen, base + off + disp).b;
+	if (g.y > 0.0) {
+		for (int i = 0; i < BLUR_TAPS; i++) {
+			vec2 off = blur_tap(i, radius, jitter, px);
+			backdrop.r += texture(u_screen, base + off - disp).r;
+			backdrop.g += texture(u_screen, base + off).g;
+			backdrop.b += texture(u_screen, base + off + disp).b;
+		}
+	} else {
+		// Without refraction there is no dispersion, so one fetch per tap covers all three channels.
+		for (int i = 0; i < BLUR_TAPS; i++) {
+			backdrop += texture(u_screen, base + blur_tap(i, radius, jitter, px)).rgb;
+		}
 	}
 	backdrop /= float(BLUR_TAPS);
 	
@@ -175,6 +189,15 @@ void fragment() {
 	vec3 q_outer = box_q(p, half_size, ordered_radius);
 	float d_outer = sd_box(q_outer);
 	float aa = max(u_aa * 0.5 * (fwidth(p.x) + fwidth(p.y)), EPS);
+	// The clip scales the whole result, shadow included, so clipped-away pixels can stop
+	// here instead of paying for the backdrop blur.
+	float clip_alpha = 1.0;
+	if (u_clip_count >= 3) {
+		clip_alpha = 1.0 - smoothstep(-aa, aa, clip_sd(p, full));
+		if (clip_alpha <= 0.0) {
+			discard;
+		}
+	}
 	
 	vec2 inner_center = vec2((u_border_widths.x - u_border_widths.y) * 0.5,
 							 (u_border_widths.z - u_border_widths.w) * 0.5);
@@ -301,9 +324,7 @@ void fragment() {
 			: col.rgb, out_a);
 	}
 	
-	if (u_clip_count >= 3) {
-		col.a *= 1.0 - smoothstep(-aa, aa, clip_sd(p, full));
-	}
+	col.a *= clip_alpha;
 	
-	COLOR = col;
+	COLOR = col * v_modulate;
 }

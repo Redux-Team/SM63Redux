@@ -7,6 +7,8 @@ const _NONE: Dictionary = {}
 static var _shader: Shader = null
 static var _blur_shader: Shader = null
 static var _shared_materials: Dictionary[int, SharedMaterial] = {}
+static var _warm_items: Array[RID] = []
+static var _warm_materials: Array[ShaderMaterial] = []
 static var _memo_vals: Dictionary = {}
 static var _memo_params: Dictionary = {}
 static var _memo_key: int = 0
@@ -34,6 +36,8 @@ var _gpu_xform: Transform2D = Transform2D.IDENTITY
 var _gpu_emitted: bool = false
 var _gpu_visible: bool = true
 var _gpu_fade: GdssTextureFade = null
+var _gpu_scrolling: bool = false
+var _clock_id: int = 0
 var _gpu_revision: int = -1
 var _gpu_rect: Rect2 = Rect2()
 var _gpu_generation: int = -1
@@ -72,6 +76,8 @@ func _notification(what: int) -> void:
 		return
 	if _gpu_item.is_valid():
 		RenderingServer.free_rid(_gpu_item)
+	if _gpu_scrolling:
+		GDSS.set_clock_user(_clock_id, false)
 	if _gpu_own != null:
 		_gpu_own.users -= 1
 	if _gpu_shared != null:
@@ -92,6 +98,34 @@ func gpu_params() -> Dictionary:
 
 func _safe_redraw() -> void:
 	emit_changed()
+
+
+## Draws one transparent pixel with each panel shader under [param parent], so the driver
+## compiles them now rather than on the frame a styled node first appears, which otherwise
+## stalls that frame. Call [method release_warm_shaders] once they have been drawn.
+static func warm_shaders(parent: RID) -> void:
+	for blur: bool in [false, true]:
+		var material: ShaderMaterial = ShaderMaterial.new()
+		material.shader = _get_blur_shader() if blur else _get_shared_shader()
+		material.set_shader_parameter(&"u_fill_a", Color.TRANSPARENT)
+		var item: RID = RenderingServer.canvas_item_create()
+		RenderingServer.canvas_item_set_parent(item, parent)
+		RenderingServer.canvas_item_set_copy_to_backbuffer(item, blur, Rect2())
+		RenderingServer.canvas_item_set_material(item, material.get_rid())
+		RenderingServer.canvas_item_add_primitive(item,
+			PackedVector2Array([Vector2.ZERO, Vector2.RIGHT, Vector2.ONE, Vector2.DOWN]),
+			PackedColorArray([Color.WHITE]),
+			PackedVector2Array([Vector2(-0.5, -0.5), Vector2(0.5, -0.5), Vector2(0.5, 0.5), Vector2(-0.5, 0.5)]),
+			RID())
+		_warm_items.append(item)
+		_warm_materials.append(material)
+
+
+static func release_warm_shaders() -> void:
+	for item: RID in _warm_items:
+		RenderingServer.free_rid(item)
+	_warm_items.clear()
+	_warm_materials.clear()
 
 
 static func _get_shared_shader() -> Shader:
@@ -305,6 +339,7 @@ func _gpu_draw(to_canvas_item: RID, rect: Rect2, vals: Dictionary, node: Node, f
 		content_hash = hash(vals)
 		var hit: Array = _content_memo.get(content_hash, [])
 		if not hit.is_empty() and hit.get(0) == vals:
+			_gpu_set_scrolling(false)
 			_gpu_ensure_item(to_canvas_item, false)
 			_params = hit.get(1)
 			if _gpu_use_shared_key(hit.get(2)):
@@ -450,6 +485,7 @@ func _gpu_push_texture_fill(vals: Dictionary, bg: Variant, duration: Variant, no
 	_gpu_set_param(&"u_fill_fade", _gpu_fade.value)
 	_gpu_set_param(&"u_fill_tint", tint if tint is Color else Color.WHITE)
 	_gpu_set_param(&"u_fill_scroll", scroll)
+	_gpu_set_scrolling(scroll != Vector2.ZERO)
 	_gpu_set_param(&"u_fill_scale", scale)
 	_gpu_set_param(&"u_fill_aspect", 1.0 if aspect else 0.0)
 	_gpu_set_param(&"u_fill_a", bg if bg is Color else Color.TRANSPARENT)
@@ -469,7 +505,17 @@ func _gpu_fade_to(target: Texture2D, duration: Variant, node: Node) -> Texture2D
 	return texture
 
 
+func _gpu_set_scrolling(scrolling: bool) -> void:
+	if _gpu_scrolling == scrolling:
+		return
+	_gpu_scrolling = scrolling
+	if scrolling:
+		_clock_id = get_instance_id()
+	GDSS.set_clock_user(_clock_id, scrolling)
+
+
 func _gpu_push_fill(bg: Variant) -> void:
+	_gpu_set_scrolling(false)
 	if bg is GdssGradient:
 		var grad: GdssGradient = bg as GdssGradient
 		_gpu_set_param(&"u_fill_a", grad.color_a)

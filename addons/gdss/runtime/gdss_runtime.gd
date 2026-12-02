@@ -43,10 +43,20 @@ func _ready() -> void:
 	get_tree().node_added.connect(_on_node_added)
 	get_tree().node_removed.connect(_on_node_removed)
 	_bind_tree.bind(get_tree().root).call_deferred()
+	_warm_gpu_shaders()
 	if Engine.is_editor_hint() and OS.is_debug_build() and Engine.has_singleton(&"EditorInterface"):
 		var fs: Object = Engine.get_singleton(&"EditorInterface").call(&"get_resource_filesystem")
 		if fs != null and not fs.is_connected(&"filesystem_changed", _on_editor_saved):
 			fs.connect(&"filesystem_changed", _on_editor_saved)
+
+
+func _warm_gpu_shaders() -> void:
+	if Engine.is_editor_hint() or DisplayServer.get_name() == "headless" or not GDSS.gpu_panels_enabled():
+		return
+	GdssGpuRenderer.warm_shaders(get_viewport().find_world_2d().canvas)
+	for i: int in 2:
+		await get_tree().process_frame
+	GdssGpuRenderer.release_warm_shaders()
 
 
 func _notification(what: int) -> void:
