@@ -2,6 +2,8 @@
 class_name SettingsCategoryAudio
 extends SettingsCategory
 
+const SILENT_DB: float = -80.0
+
 @export var output_device: SettingsTypeList
 @export var master_volume: SettingsTypeFloat
 @export var music_volume: SettingsTypeFloat
@@ -35,5 +37,6 @@ func _apply_setting(setting: SettingsType) -> void:
 
 func _apply_bus(bus: StringName, volume: SettingsTypeFloat) -> void:
 	var index: int = AudioServer.get_bus_index(bus)
-	AudioServer.set_bus_volume_db(index, lerpf(-60, 0, volume.current_value / 100.0))
+	var gain: float = volume.current_value / 100.0
+	AudioServer.set_bus_volume_db(index, maxf(linear_to_db(gain * gain), SILENT_DB))
 	AudioServer.set_bus_mute(index, is_zero_approx(volume.current_value))
