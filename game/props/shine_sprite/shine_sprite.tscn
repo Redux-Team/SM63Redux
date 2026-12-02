@@ -10,9 +10,9 @@
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_gcfvk"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_ejroc"]
 atlas = ExtResource("5_ejroc")
-region = Rect2(42, 0, 7, 11)
+region = Rect2(35, 0, 7, 11)
 
 [sub_resource type="Curve" id="Curve_hwq0t"]
 _data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.529703, 0.9938154), 0.44092438, 0.44092438, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
@@ -34,9 +34,9 @@ region = Rect2(21, 0, 7, 11)
 atlas = ExtResource("5_ejroc")
 region = Rect2(28, 0, 7, 11)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_ejroc"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_gcfvk"]
 atlas = ExtResource("5_ejroc")
-region = Rect2(35, 0, 7, 11)
+region = Rect2(42, 0, 7, 11)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_3nptm"]
 animations = [{
@@ -56,17 +56,28 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_gcfvk")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 3.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_pj2iy"]
-atlas = ExtResource("3_rtor7")
-region = Rect2(0, 0, 28, 31)
+[sub_resource type="Resource" id="RigClip_Sprite_idle"]
+resource_name = "idle"
+script = ExtResource("rig_clip")
+name = &"idle"
+
+[sub_resource type="Resource" id="RigClip_Sprite_spin"]
+resource_name = "spin"
+script = ExtResource("rig_clip")
+name = &"spin"
+fps = 8.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_604nk"]
 atlas = ExtResource("5_hwq0t")
+region = Rect2(0, 0, 28, 31)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_pj2iy"]
+atlas = ExtResource("3_rtor7")
 region = Rect2(0, 0, 28, 31)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_rbtpv"]
@@ -119,7 +130,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_604nk")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -160,7 +171,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_bdbqc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"spin",
 "speed": 8.0
 }]
@@ -178,17 +189,6 @@ fill_to = Vector2(0.82478637, 0.13675214)
 
 [sub_resource type="CircleShape2D" id="CircleShape2D_rtor7"]
 
-[sub_resource type="Resource" id="RigClip_Sprite_idle"]
-script = ExtResource("rig_clip")
-resource_name = "idle"
-name = &"idle"
-
-[sub_resource type="Resource" id="RigClip_Sprite_spin"]
-script = ExtResource("rig_clip")
-resource_name = "spin"
-name = &"spin"
-fps = 8.0
-
 [node name="ShineSprite" type="Node2D" unique_id=1870793460 node_paths=PackedStringArray("sprite", "sfx_player", "particle_emitter", "light")]
 script = ExtResource("1_22unf")
 sprite = NodePath("Sprite")
@@ -200,7 +200,7 @@ light = NodePath("Sprite/PointLight2D")
 show_behind_parent = true
 light_mask = 2
 amount = 32
-texture = SubResource("AtlasTexture_gcfvk")
+texture = SubResource("AtlasTexture_ejroc")
 lifetime = 3.0
 preprocess = 2.0
 randomness = 1.0
@@ -223,9 +223,12 @@ current_animation = &"spin"
 reset_animation = &"spin"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=1847135944]
 light_mask = 0
 use_parent_material = true
+texture = ExtResource("3_rtor7")
+region_enabled = true
+region_rect = Rect2(0, 0, 28, 31)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_vtnyd")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

@@ -10,12 +10,19 @@ const EXPLODE_STRENGTH: float = 200.0
 @export var gravity_component: GravityComponent
 @export var explode_on_spawn: bool
 
+var spawn_direction: float = NAN
+
 
 func _on_init() -> void:
 	scale = Vector2.ONE
 	sprite.play(&"default")
 	if explode_on_spawn:
-		explode(randf_range(-EXPLODE_SPREAD, EXPLODE_SPREAD), EXPLODE_STRENGTH)
+		var spread: float = (
+				randf_range(-EXPLODE_SPREAD, EXPLODE_SPREAD)
+				if is_nan(spawn_direction)
+				else spawn_direction * EXPLODE_SPREAD
+		)
+		explode(spread, EXPLODE_STRENGTH)
 
 
 func explode(strength_x: float = 0.0, strength_y: float = 0.0) -> void:

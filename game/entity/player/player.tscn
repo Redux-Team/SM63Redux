@@ -1,6 +1,5 @@
 [gd_scene format=3 uid="uid://c0hjv83unhj0w"]
 
-[ext_resource type="Script" uid="uid://ch1kj3j78ghqq" path="res://game/entity/player/player_water.gd" id="player_water"]
 [ext_resource type="Script" uid="uid://c0jtt8j5mk6sr" path="res://game/entity/player/player.gd" id="1_b7m82"]
 [ext_resource type="Texture2D" uid="uid://d0ybvaiwv7bs6" path="res://assets/textures/entity/player/mario/run.png" id="2_lh4k8"]
 [ext_resource type="Texture2D" uid="uid://bvpu1uexfy52t" path="res://assets/textures/entity/player/mario/bonk.png" id="4_ria7k"]
@@ -205,6 +204,7 @@
 [ext_resource type="AudioStream" uid="uid://dtk0ay1sfqhd1" path="res://assets/music/vanish_cap.ogg" id="music_vanish"]
 [ext_resource type="AudioStream" uid="uid://drvjidvud508p" path="res://assets/music/wing_cap.ogg" id="music_wing"]
 [ext_resource type="Script" uid="uid://dtokthm7asbha" path="res://game/entity/player/player_carry.gd" id="player_carry"]
+[ext_resource type="Script" uid="uid://ch1kj3j78ghqq" path="res://game/entity/player/player_water.gd" id="player_water"]
 [ext_resource type="AudioStream" uid="uid://bk01cygcl3fi5" path="res://assets/sfx/player/ground_pound/ground_pound_cloud.wav" id="pound_cloud"]
 [ext_resource type="AudioStream" uid="uid://cq81bua8fjxv7" path="res://assets/sfx/player/ground_pound/ground_pound_grass.wav" id="pound_grass"]
 [ext_resource type="AudioStream" uid="uid://bpig1nynumifi" path="res://assets/sfx/player/ground_pound/ground_pound_sand.wav" id="pound_sand"]
@@ -264,9 +264,6 @@
 [ext_resource type="PackedScene" path="res://util/2d/water_splash/water_splash.tscn" id="water_splash"]
 [ext_resource type="Script" uid="uid://buutpx71ehkax" path="res://game/entity/player/caps/wing_cap.gd" id="wing_cap"]
 
-[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_3h1ly"]
-cutoff_hz = 2500.0
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_afterimage"]
 shader = ExtResource("afterimage_shader")
 shader_parameter/tint_strength = 0.999999977648
@@ -298,6 +295,11 @@ shader_parameter/invisible_fringe_warm = Color(1, 0.35, 0.7, 1)
 shader_parameter/invisible_fringe_cool = Color(0.3, 0.7, 1, 1)
 shader_parameter/invisible_fringe_alpha = 0.35
 shader_parameter/invisible_fringe_offset = 1.0
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_metal_mark"]
+shader = ExtResource("metal_mark_shader")
+shader_parameter/exempt = false
+shader_parameter/held = false
 
 [sub_resource type="Resource" id="RigClip_Visuals_Doll_bonk"]
 resource_name = "bonk"
@@ -5123,6 +5125,11 @@ axis = &"hold"
 value = &"heavy"
 frames = SubResource("SpriteFrames_body_hold_heavy")
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_held_mark"]
+shader = ExtResource("metal_mark_shader")
+shader_parameter/exempt = false
+shader_parameter/held = true
+
 [sub_resource type="Resource" id="RigKey_hold_crouch_0"]
 script = ExtResource("rig_key")
 position = Vector2(-1, -17)
@@ -7113,17 +7120,10 @@ gravity = Vector2(0, 150)
 lifetime = 0.5
 max_length = 320.0
 
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_metal_mark"]
-shader = ExtResource("metal_mark_shader")
-shader_parameter/exempt = false
-
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_metal_exempt"]
 shader = ExtResource("metal_mark_shader")
 shader_parameter/exempt = true
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_held_mark"]
-shader = ExtResource("metal_mark_shader")
-shader_parameter/held = true
+shader_parameter/held = false
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_rainbow"]
 shader = ExtResource("rainbow_shader")
@@ -7134,6 +7134,9 @@ shader_parameter/rainbow_border_lightness = 0.0
 shader_parameter/thickness = 1
 shader_parameter/brightness = 1.0
 shader_parameter/fill_alpha = 0.0
+
+[sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_3h1ly"]
+cutoff_hz = 2500.0
 
 [node name="Player" type="CharacterBody2D" unique_id=1740348366 node_paths=PackedStringArray("floor_raycast", "fludd", "carry", "water", "caps", "silhouette_targets", "base_collision", "jumps", "ground_pound", "stomp", "shine_get", "sprite", "components_root", "collision_shapes", "machine", "water_check")]
 collision_mask = 2050
@@ -8009,9 +8012,10 @@ leave_jingle = ExtResource("music_shine_get_leave")
 celebration_zoom_time = 2.4
 celebration_zoom_curve = SubResource("Curve_shine_zoom")
 
-[node name="DeathHit" type="Node" parent="StateMachine" unique_id=1901661710 node_paths=PackedStringArray("hurt_box")]
+[node name="DeathHit" type="Node" parent="StateMachine" unique_id=1901661710 node_paths=PackedStringArray("hurt_box", "cap_music")]
 script = ExtResource("117_3nfkn")
 hurt_box = NodePath("../../Hitboxes/HurtBox")
+cap_music = NodePath("../../CapMusic")
 effects = SubResource("Resource_2olra")
 
 [node name="DeathFall" type="Node" parent="StateMachine" unique_id=1836648557]
@@ -8106,7 +8110,6 @@ host = NodePath("..")
 
 [node name="Metal" type="Node" parent="Caps" unique_id=1036229886 node_paths=PackedStringArray("effect_target", "effect_exempt")]
 script = ExtResource("metal_cap")
-traits = Array[StringName]([&"ignores_water"])
 animation_overrides = Dictionary[StringName, StringName]({
 &"run_fast": &"walk_loop",
 &"run_loop": &"walk_loop"
@@ -8124,6 +8127,7 @@ knockback_scale = 0.5
 recovery_scale = 0.4
 duration = 20.0
 music = ExtResource("music_metal")
+traits = Array[StringName]([&"ignores_water"])
 effect_target = NodePath("../../Visuals")
 effect_parameter = &"metal_amount"
 effect_exempt = [NodePath("../../Visuals/Doll/WingBack"), NodePath("../../Visuals/Doll/Fludd"), NodePath("../../Visuals/Doll/WingFront")]
@@ -8131,16 +8135,15 @@ exempt_material = SubResource("ShaderMaterial_metal_exempt")
 
 [node name="Invisible" type="Node" parent="Caps" unique_id=129888118 node_paths=PackedStringArray("effect_target")]
 script = ExtResource("invisible_cap")
-traits = Array[StringName]([&"undetectable", &"intangible", &"harmless"])
 passable_layers = 2048
 duration = 20.0
 music = ExtResource("music_vanish")
+traits = Array[StringName]([&"undetectable", &"intangible", &"harmless"])
 effect_target = NodePath("../../Visuals")
 effect_parameter = &"invisible_amount"
 
 [node name="Invincible" type="Node" parent="Caps" unique_id=555000642 node_paths=PackedStringArray("silhouette_parts", "hitbox", "trail")]
 script = ExtResource("invincible_cap")
-traits = Array[StringName]([&"top_speed_run", &"intangible", &"lethal"])
 silhouette_material = SubResource("ShaderMaterial_rainbow")
 silhouette_parts = [NodePath("../../Visuals/Doll/WingBack"), NodePath("../../Visuals/Doll/BodyBack"), NodePath("../../Visuals/Doll/Legs"), NodePath("../../Visuals/Doll/Body"), NodePath("../../Visuals/Doll/WingFront"), NodePath("../../Visuals/Doll/FrontArm")]
 hitbox = NodePath("../../Hitboxes/Invincible")
@@ -8149,16 +8152,17 @@ ground_speed_scale = 1.6
 trail_min_scale = 0.1
 duration = 15.0
 music = ExtResource("music_star")
+traits = Array[StringName]([&"top_speed_run", &"intangible", &"lethal"])
 
 [node name="Wing" type="Node" parent="Caps" unique_id=24034737 node_paths=PackedStringArray("wings")]
 script = ExtResource("wing_cap")
-traits = Array[StringName]([&"glide", &"free_jump_chain", &"dive_keeps_fall_speed"])
 state_redirects = Dictionary[String, StringName]({
 "TripleJump>Fall": &"Glide"
 })
 wings = [NodePath("../../Visuals/Doll/WingBack"), NodePath("../../Visuals/Doll/WingFront")]
 duration = 40.0
 music = ExtResource("music_wing")
+traits = Array[StringName]([&"glide", &"free_jump_chain", &"dive_keeps_fall_speed"])
 
 [node name="CapMusic" type="AudioStreamPlayer" parent="." unique_id=1558942556 node_paths=PackedStringArray("caps")]
 bus = &"Music"
@@ -8169,7 +8173,7 @@ base = ExtResource("192_37lcl")
 [node name="ShineJingle" type="AudioStreamPlayer" parent="." unique_id=1558942557]
 bus = &"Music"
 
-[node name="Water" type="Node" parent="." node_paths=PackedStringArray("player")]
+[node name="Water" type="Node" parent="." unique_id=12077507 node_paths=PackedStringArray("player")]
 script = ExtResource("player_water")
 player = NodePath("..")
 bus_effects = Array[AudioEffect]([SubResource("AudioEffectLowPassFilter_3h1ly")])

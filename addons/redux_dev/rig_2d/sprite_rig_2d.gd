@@ -246,6 +246,8 @@ func _advance(step: float) -> void:
 	
 	var length: int = get_clip_length(current_animation)
 	_time += step
+	if _time < 0.0:
+		_time = fposmod(_time, float(length) / clip.fps) if looping and clip.loop else 0.0
 	var next: int = int(_time * clip.fps)
 	if next < length:
 		current_frame = next

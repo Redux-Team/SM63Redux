@@ -138,6 +138,7 @@ random_flip = true
 script = ExtResource("drop")
 scene = ExtResource("2_4xhut")
 count = 5
-spread = 12.0
+spread = 18.0
+vertical_spread = 6.0
 
 [connection signal="damaged" from="HurtBox" to="." method="_on_hurt_box_damaged"]

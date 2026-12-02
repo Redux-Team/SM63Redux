@@ -99,6 +99,15 @@ func is_on_anything() -> bool:
 	return is_on_floor() or is_on_wall() or is_on_ceiling()
 
 
+func is_dead() -> bool:
+	if not has_component(HealthComponent):
+		push_warning("is_dead() checked against entity without health component!")
+		return false
+	else:
+		var health: HealthComponent = get_component(HealthComponent) as HealthComponent
+		return health.get_hp() <= 0
+
+
 func is_path_blocked(direction: float, ledge_l: RayCast2D, ledge_r: RayCast2D) -> bool:
 	if is_zero_approx(direction):
 		return false

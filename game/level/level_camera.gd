@@ -40,6 +40,7 @@ var fall_threshold: float = 250.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var stopper_inset: float = 1.0
 
 var controls_locked: bool = false
+var frozen: bool = false
 
 var _previous: Vector2
 var _current: Vector2
@@ -61,6 +62,9 @@ var _zoom_tween: Tween
 var _shake_strength: float = 0.0
 var _shake_duration: float = 0.0
 var _shake_elapsed: float = 0.0
+var _shake_ease_out: float = 0.0
+var _shake_ease_in: float = 0.0
+var _locked: bool = false
 
 
 func _ready() -> void:
@@ -85,6 +89,10 @@ func _process(delta: float) -> void:
 	if not is_instance_valid(target):
 		return
 	
+	offset = _shake_offset(delta) + _pan
+	if _locked:
+		return
+	
 	var followed: Vector2 = _previous.lerp(_current, Engine.get_physics_interpolation_fraction())
 	_focus = Vector2(
 			Motion.damp(_focus.x, followed.x, follow_halflife, delta),
@@ -107,7 +115,6 @@ func _process(delta: float) -> void:
 			resolved.y if _blocked.y > 0.0 else _desired.y,
 	)
 	global_position = free.clamp(_limit_min, _limit_max)
-	offset = _shake_offset(delta) + _pan
 
 
 func _physics_process(_delta: float) -> void:
@@ -116,6 +123,9 @@ func _physics_process(_delta: float) -> void:
 	
 	_previous = _current
 	_current = target.global_position
+	if frozen:
+		return
+	
 	_resolved_previous = _resolved_current
 	_resolved_current = _resolve(_desired)
 	var correction: Vector2 = _resolved_current - _desired
@@ -157,6 +167,14 @@ func follow(body: CharacterBody2D) -> void:
 	reset_smoothing()
 
 
+func lock() -> void:
+	_locked = true
+
+
+func unlock() -> void:
+	_locked = false
+
+
 func tween_view(view_scale: float, pan: Vector2, duration: float, curve: Curve = null) -> void:
 	if _zoom_tween:
 		_zoom_tween.kill()
@@ -169,13 +187,15 @@ func tween_view(view_scale: float, pan: Vector2, duration: float, curve: Curve =
 	)
 
 
-func shake(strength: float, duration: float) -> void:
+func shake(strength: float, duration: float, ease_out: float = INF, ease_in: float = 0.0) -> void:
 	if not Settings.gameplay.screen_shake.current_value:
 		return
 	
 	_shake_strength = strength
 	_shake_duration = duration
 	_shake_elapsed = 0.0
+	_shake_ease_out = minf(ease_out, duration)
+	_shake_ease_in = minf(ease_in, duration)
 
 
 func _resolve(desired: Vector2) -> Vector2:
@@ -237,7 +257,12 @@ func _shake_offset(delta: float) -> Vector2:
 		return Vector2.ZERO
 	
 	_shake_elapsed += delta
-	var progress: float = minf(_shake_elapsed / _shake_duration, 1.0)
-	var decay: float = 1.0 - progress * progress
+	var in_left: float = 1.0 - _fraction(_shake_elapsed, _shake_ease_in)
+	var out_done: float = 1.0 - _fraction(_shake_duration - _shake_elapsed, _shake_ease_out)
+	var decay: float = (1.0 - in_left * in_left) * (1.0 - out_done * out_done)
 	var angle: float = _shake_elapsed * 60.0
 	return Vector2(cos(angle * 1.3), sin(angle)) * _shake_strength * decay
+
+
+func _fraction(time: float, window: float) -> float:
+	return clampf(time / window, 0.0, 1.0) if window > 0.0 else 1.0

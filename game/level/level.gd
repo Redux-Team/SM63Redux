@@ -223,6 +223,7 @@ func get_player() -> Player:
 func _apply_world_frozen() -> void:
 	var frozen: bool = _world_frozen or _soft_paused
 	world.process_mode = Node.PROCESS_MODE_DISABLED if frozen else Node.PROCESS_MODE_INHERIT
+	camera.frozen = frozen
 	if _player:
 		_player.object.process_mode = (
 				Node.PROCESS_MODE_ALWAYS
@@ -237,6 +238,10 @@ func _get_counter(kind: StringName, group: StringName) -> Vector2i:
 
 func _set_counter(kind: StringName, group: StringName, counter: Vector2i) -> void:
 	_coins.get_or_add(kind, {}).set(group, counter)
+	_emit_counter(kind)
+
+
+func _emit_counter(kind: StringName) -> void:
 	var total: Vector2i = Vector2i.ZERO
 	for each: Vector2i in _coins[kind].values():
 		total += each
@@ -270,6 +275,8 @@ func _bind_player() -> void:
 	hud.bind(_player)
 	if not coins_changed.is_connected(hud.set_coins):
 		coins_changed.connect(hud.set_coins)
+	for kind: StringName in _coins:
+		_emit_counter(kind)
 	silhouette_source.anchor = _player
 	silhouette_source.targets = _player.silhouette_targets
 	silhouette_source.reset_anchor()

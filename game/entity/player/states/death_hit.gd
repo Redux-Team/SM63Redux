@@ -2,6 +2,7 @@ extends PlayerState
 
 ## Hurtbox removed when the player dies.
 @export var hurt_box: HurtBox
+@export var cap_music: CapMusic
 ## Draw order given to the player so the death plays above the level.
 @export var z_index: int = 10
 ## Time frozen on the hit before falling.
@@ -15,6 +16,12 @@ func _enter() -> void:
 	player.disable()
 	hurt_box.stop_blink()
 	hurt_box.queue_free()
+	cap_music.process_mode = Node.PROCESS_MODE_DISABLED
+	cap_music.stop()
+	var cam: LevelCamera = Level.of(player).camera
+	cam.lock()
+	cam._target_zoom = 2.5
+	cam.shake(2, 0.2)
 
 
 func _next() -> StringName:

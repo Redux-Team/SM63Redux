@@ -4,6 +4,7 @@ extends Marker2D
 @export var scene: PackedScene
 @export var count: int = 1
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var spread: float = 0.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var vertical_spread: float = 0.0
 @export var reward: bool = false
 @export var behind: bool = false
 
@@ -21,8 +22,14 @@ func release(rewards: bool = true) -> void:
 	
 	for i: int in count:
 		var offset: Vector2 = (
-				Vector2(randf_range(-spread, spread), 0.0)
+				Vector2(
+						randf_range(-spread, spread),
+						randf_range(-vertical_spread, vertical_spread),
+				)
 				if count > 1
 				else Vector2.ZERO
 		)
-		Spawner.spawn_near(self, scene.instantiate(), offset, behind)
+		var node: Node = scene.instantiate()
+		if spread > 0.0 and &"spawn_direction" in node:
+			node.set(&"spawn_direction", offset.x / spread)
+		Spawner.spawn_near(self, node, offset, behind)

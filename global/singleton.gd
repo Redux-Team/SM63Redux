@@ -37,6 +37,7 @@ func _ready() -> void:
 	add_child(_screen_transition)
 	add_child(TOOLTIP.instantiate())
 	add_child(debug_time)
+	add_child(SFXLimiter.new())
 	get_tree().node_added.connect(_on_node_added)
 
 
