@@ -48,13 +48,25 @@ func _setup() -> void:
 		button.visible = false
 	editor.tool_handler.armed_changed.connect(_on_armed_changed)
 	editor.object_handler.selection.changed.connect(_on_selection_changed)
-	clip.custom_minimum_size.y = _bar_length()
+	refresh_axis()
 	clip.clip_contents = false
 	flyout.visible = false
 	placement_button.mouse_entered.connect(_on_placement_hovered)
 	editor.tool_handler.tool_changed.connect(_on_tool_changed.unbind(1))
 	_on_armed_changed(null)
 	_on_selection_changed()
+
+
+func refresh_axis() -> void:
+	var across: float = 0.0
+	for child: Node in bar.get_children():
+		var item: Control = child as Control
+		if item:
+			across = maxf(across, item.get_combined_minimum_size()[1 - _axis()])
+	
+	clip.custom_minimum_size = Vector2.ZERO
+	clip.custom_minimum_size[_axis()] = _bar_length()
+	clip.custom_minimum_size[1 - _axis()] = across if not bar.vertical else 0.0
 
 
 func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
@@ -69,6 +81,7 @@ func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
 					else Tooltip.get_text(placement_button)
 			),
 	)
+	_set_shown(placement_button, entry != null)
 	_refresh_flyout()
 	_on_tool_changed()
 
@@ -194,7 +207,7 @@ func _animate_flyout(target_scale: Vector2, target_alpha: float) -> Tween:
 		_flyout_tween.kill()
 	
 	if target_alpha > 0.0 and flyout.modulate.a <= 0.01:
-		flyout.scale = Vector2(0.6, 1.0)
+		flyout.scale = Vector2(0.6, 1.0) if bar.vertical else Vector2(1.0, 0.6)
 	var duration: float = FLYOUT_DURATION if Settings.ui.animations.current_value else 0.0
 	_flyout_tween = \
 			create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
@@ -203,13 +216,26 @@ func _animate_flyout(target_scale: Vector2, target_alpha: float) -> Tween:
 	return _flyout_tween
 
 
+func _axis() -> int:
+	return 1 if bar.vertical else 0
+
+
 func _place_flyout() -> void:
 	var button_rect: Rect2 = placement_button.get_global_rect()
-	var rail_right: float = bar.get_global_rect().end.x
-	flyout.pivot_offset = Vector2(0.0, flyout.size.y * 0.5)
+	var rail: Rect2 = bar.get_global_rect()
+	var flyout_size: Vector2 = flyout.get_global_rect().size
+	if bar.vertical:
+		flyout.pivot_offset = Vector2(0.0, flyout.size.y * 0.5)
+		flyout.global_position = Vector2(
+				rail.end.x + FLYOUT_GAP * 2.0,
+				button_rect.get_center().y - flyout_size.y * 0.5,
+		)
+		return
+	
+	flyout.pivot_offset = Vector2(flyout.size.x * 0.5, flyout.size.y)
 	flyout.global_position = Vector2(
-			rail_right + FLYOUT_GAP * 2.0,
-			button_rect.get_center().y - flyout.get_global_rect().size.y * 0.5,
+			button_rect.get_center().x - flyout_size.x * 0.5,
+			rail.position.y - FLYOUT_GAP * 2.0 - flyout_size.y,
 	)
 
 
@@ -225,7 +251,12 @@ func _animate() -> void:
 	clip.clip_contents = true
 	var duration: float = ANIM_DURATION if Settings.ui.animations.current_value else 0.0
 	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
-	_tween.tween_property(clip, ^"custom_minimum_size:y", _bar_length(), duration)
+	_tween.tween_property(
+			clip,
+			^"custom_minimum_size:y" if bar.vertical else ^"custom_minimum_size:x",
+			_bar_length(),
+			duration,
+	)
 	_tween.finished.connect(_settle)
 
 
@@ -245,7 +276,7 @@ func _bar_length() -> float:
 	for child: Node in bar.get_children():
 		var item: Control = child as Control
 		if item and _shown.get(item, item.visible):
-			total += item.get_combined_minimum_size().y
+			total += item.get_combined_minimum_size()[_axis()]
 			count += 1
 	
 	return total + bar.get_theme_constant(&"separation") * maxi(count - 1, 0)

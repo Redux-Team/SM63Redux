@@ -41,6 +41,7 @@
 [ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_cut.svg" id="33_r"]
 [ext_resource type="Texture2D" uid="uid://cnmqrty555op" path="res://assets/textures/level_designer/ui_icons/topline.svg" id="34_r"]
 [ext_resource type="Texture2D" uid="uid://btl2agxeb00f0" path="res://assets/textures/level_designer/ui_icons/layers.svg" id="35_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/move_to_layer.svg" id="move_layer_icon"]
 [ext_resource type="Texture2D" uid="uid://bg3fpaudox0nq" path="res://assets/textures/level_designer/ui_icons/areas.svg" id="36_r"]
 [ext_resource type="Texture2D" uid="uid://biiwxx0evmvuj" path="res://assets/textures/level_designer/ui_icons/tags.svg" id="37_r"]
 [ext_resource type="Texture2D" uid="uid://c6so00y5lshit" path="res://assets/textures/level_designer/ui_icons/stamps.svg" id="38_r"]
@@ -48,6 +49,7 @@
 [ext_resource type="Texture2D" uid="uid://bt8u6qrpfh11r" path="res://assets/textures/level_designer/ui_icons/background.svg" id="40_r"]
 [ext_resource type="Texture2D" uid="uid://dcgs3ybhnoflf" path="res://assets/textures/level_designer/ui_icons/music.svg" id="41_r"]
 [ext_resource type="Texture2D" uid="uid://dt8c6fyko40cw" path="res://assets/textures/level_designer/ui_icons/grid.svg" id="grid_r"]
+[ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="up_icon"]
 
 [node name="HUD" type="Panel" unique_id=2092673143]
 anchors_preset = 15
@@ -63,9 +65,9 @@ metadata/gdss_classes = PackedStringArray("LDRoot")
 texture_filter = 4
 layout_mode = 0
 offset_left = 12.0
-offset_top = 10.0
+offset_top = 12.0
 offset_right = 12.0
-offset_bottom = 46.0
+offset_bottom = 48.0
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
@@ -151,17 +153,21 @@ metadata/tooltip = "Redo (Ctrl+Shift+Z)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
+[node name="PasteButton" type="Button" parent="TopBarL/Row/FileGroup" unique_id=1947804291]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("10_r")
+expand_icon = true
+metadata/tooltip = "Paste (Ctrl+V)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
 [node name="TopBarR" type="PanelContainer" parent="." unique_id=314761335]
 texture_filter = 4
 layout_mode = 0
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -276.0
-offset_top = 10.0
-offset_right = -16.0
-offset_bottom = 46.0
-grow_horizontal = 0
-size_flags_horizontal = 8
+offset_right = 260.0
+offset_bottom = 36.0
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
@@ -186,16 +192,6 @@ focus_mode = 0
 icon = ExtResource("9_r")
 expand_icon = true
 metadata/tooltip = "Copy (Ctrl+C)"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="PasteButton" type="Button" parent="TopBarR/EditGroup" unique_id=1947804291]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("10_r")
-expand_icon = true
-metadata/tooltip = "Paste (Ctrl+V)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
@@ -242,6 +238,16 @@ metadata/tooltip = "Send to Back"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
+[node name="MoveLayerButton" type="Button" parent="TopBarR/EditGroup" unique_id=1520331706]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("move_layer_icon")
+expand_icon = true
+metadata/tooltip = "Move to Layer (Shift+Page Up/Down)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
 [node name="Sep2" type="VSeparator" parent="TopBarR/EditGroup" unique_id=1493249349]
 layout_mode = 2
 
@@ -260,96 +266,28 @@ texture_filter = 4
 layout_mode = 0
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -19.0
-offset_top = 52.0
-offset_right = -19.0
-offset_bottom = 80.0
+offset_left = -16.0
+offset_top = 12.0
+offset_right = -16.0
+offset_bottom = 48.0
 grow_horizontal = 0
 alignment = 2
-
-[node name="SpawnBar" type="PanelContainer" parent="LayerVisualsHBox" unique_id=830720101]
-layout_mode = 2
-mouse_filter = 1
-metadata/gdss_classes = PackedStringArray("Bar")
-
-[node name="SpawnNav" type="HBoxContainer" parent="LayerVisualsHBox/SpawnBar" unique_id=830720102]
-layout_mode = 2
-
-[node name="PrevSpawn" type="Button" parent="LayerVisualsHBox/SpawnBar/SpawnNav" unique_id=830720103]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("16_r")
-expand_icon = true
-metadata/tooltip = "Previous Debug Spawn"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="SpawnName" type="Label" parent="LayerVisualsHBox/SpawnBar/SpawnNav" unique_id=830720104]
-custom_minimum_size = Vector2(70, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("22_jqau8")
-text = "Player Start"
-horizontal_alignment = 1
-
-[node name="NextSpawn" type="Button" parent="LayerVisualsHBox/SpawnBar/SpawnNav" unique_id=830720105]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("17_r")
-expand_icon = true
-metadata/tooltip = "Next Debug Spawn"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="LayerBar" type="PanelContainer" parent="LayerVisualsHBox" unique_id=830720014]
-layout_mode = 2
-mouse_filter = 1
-metadata/gdss_classes = PackedStringArray("Bar")
-
-[node name="LayerNav" type="HBoxContainer" parent="LayerVisualsHBox/LayerBar" unique_id=1496329144]
-layout_mode = 2
-
-[node name="PrevLayer" type="Button" parent="LayerVisualsHBox/LayerBar/LayerNav" unique_id=360705723]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("16_r")
-expand_icon = true
-metadata/tooltip = "Layer Behind (Page Down)"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="LayerName" type="Label" parent="LayerVisualsHBox/LayerBar/LayerNav" unique_id=1669675165]
-custom_minimum_size = Vector2(46, 0)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("22_jqau8")
-text = "Layer 0"
-horizontal_alignment = 1
-
-[node name="NextLayer" type="Button" parent="LayerVisualsHBox/LayerBar/LayerNav" unique_id=1276151884]
-custom_minimum_size = Vector2(20, 20)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("17_r")
-expand_icon = true
-metadata/tooltip = "Layer in Front (Page Up)"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
 
 [node name="ResetCamButton" type="Button" parent="LayerVisualsHBox" unique_id=24388996]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("18_r")
 expand_icon = true
-metadata/tooltip = "Reset Camera (0)"
+metadata/tooltip = "Reset Camera (Home)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("ViewportToggle")
 
 [node name="FocusButton" type="Button" parent="LayerVisualsHBox" unique_id=1875819110]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 toggle_mode = true
 icon = ExtResource("19_r")
@@ -361,6 +299,7 @@ metadata/gdss_classes = PackedStringArray("ViewportToggle")
 [node name="ModulationButton" type="Button" parent="LayerVisualsHBox" unique_id=1771605591]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 toggle_mode = true
 button_pressed = true
@@ -373,6 +312,7 @@ metadata/gdss_classes = PackedStringArray("ViewportToggle")
 [node name="GridButton" type="Button" parent="LayerVisualsHBox" unique_id=685225945]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 toggle_mode = true
 button_pressed = true
@@ -385,6 +325,7 @@ metadata/gdss_classes = PackedStringArray("ViewportToggle")
 [node name="GhostButton" type="Button" parent="LayerVisualsHBox" unique_id=685225946]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
+size_flags_vertical = 4
 focus_mode = 0
 toggle_mode = true
 icon = ExtResource("ghost_r")
@@ -393,27 +334,161 @@ metadata/tooltip = "Show Player Ghost"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("ViewportToggle")
 
+[node name="LayerBar" type="PanelContainer" parent="." unique_id=830720014]
+texture_filter = 4
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -12.0
+offset_top = 52.0
+offset_right = -12.0
+offset_bottom = 52.0
+grow_horizontal = 0
+mouse_filter = 1
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="LayerNav" type="HBoxContainer" parent="LayerBar" unique_id=1496329144]
+layout_mode = 2
+
+[node name="PrevLayer" type="Button" parent="LayerBar/LayerNav" unique_id=360705723]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("16_r")
+expand_icon = true
+metadata/tooltip = "Layer Behind (Page Down)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="LayerName" type="Label" parent="LayerBar/LayerNav" unique_id=1669675165]
+custom_minimum_size = Vector2(44, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_jqau8")
+text = "Layer 0"
+horizontal_alignment = 1
+
+[node name="NextLayer" type="Button" parent="LayerBar/LayerNav" unique_id=1276151884]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("17_r")
+expand_icon = true
+metadata/tooltip = "Layer in Front (Page Up)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="SpawnBar" type="PanelContainer" parent="." unique_id=830720101]
+texture_filter = 4
+layout_mode = 1
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -12.0
+offset_top = -74.0
+offset_right = -12.0
+offset_bottom = -74.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 1
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="SpawnNav" type="HBoxContainer" parent="SpawnBar" unique_id=830720102]
+layout_mode = 2
+
+[node name="PrevSpawn" type="Button" parent="SpawnBar/SpawnNav" unique_id=830720103]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("16_r")
+expand_icon = true
+metadata/tooltip = "Previous Debug Spawn"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="SpawnName" type="Label" parent="SpawnBar/SpawnNav" unique_id=830720104]
+custom_minimum_size = Vector2(58, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("22_jqau8")
+text = "Player Start"
+horizontal_alignment = 1
+
+[node name="NextSpawn" type="Button" parent="SpawnBar/SpawnNav" unique_id=830720105]
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("17_r")
+expand_icon = true
+metadata/tooltip = "Next Debug Spawn"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="SongPanel" type="PanelContainer" parent="."]
+visible = false
+texture_filter = 4
+layout_mode = 0
+mouse_filter = 2
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="Row" type="HBoxContainer" parent="SongPanel"]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Icon" type="TextureRect" parent="SongPanel/Row"]
+texture_filter = 4
+custom_minimum_size = Vector2(16, 16)
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+texture = ExtResource("41_r")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Clip" type="Control" parent="SongPanel/Row"]
+clip_contents = true
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+
+[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip"]
+layout_mode = 0
+theme_override_fonts/font = ExtResource("22_jqau8")
+
 [node name="BottomBar" type="PanelContainer" parent="." unique_id=1720514383]
 layout_mode = 0
 anchor_top = 1.0
 anchor_bottom = 1.0
 offset_left = 12.0
-offset_top = -50.0
+offset_top = -55.0
 offset_right = 12.0
-offset_bottom = -7.0
+offset_bottom = -12.0
 grow_vertical = 0
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar", "Bottom")
 
-[node name="Row" type="HBoxContainer" parent="BottomBar" unique_id=1404258565]
+[node name="Stack" type="VBoxContainer" parent="BottomBar" unique_id=1404258570]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="Shelf" type="Control" parent="BottomBar/Stack" unique_id=1404258571]
+visible = false
+clip_contents = true
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Rows" type="VBoxContainer" parent="BottomBar/Stack/Shelf" unique_id=1404258572]
+layout_mode = 0
+theme_override_constants/separation = 2
+
+[node name="Row" type="HBoxContainer" parent="BottomBar/Stack" unique_id=1404258565]
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="Hotbar" type="HBoxContainer" parent="BottomBar/Row" unique_id=2012393110]
+[node name="Hotbar" type="HBoxContainer" parent="BottomBar/Stack/Row" unique_id=2012393110]
 layout_mode = 2
 size_flags_vertical = 4
 
-[node name="HotbarButton" type="Button" parent="BottomBar/Row/Hotbar" unique_id=816686893]
+[node name="HotbarButton" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=816686893]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -424,7 +499,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton2" type="Button" parent="BottomBar/Row/Hotbar" unique_id=1492395935]
+[node name="HotbarButton2" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=1492395935]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -435,7 +510,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton3" type="Button" parent="BottomBar/Row/Hotbar" unique_id=572780064]
+[node name="HotbarButton3" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=572780064]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -446,7 +521,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton4" type="Button" parent="BottomBar/Row/Hotbar" unique_id=2039971000]
+[node name="HotbarButton4" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=2039971000]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -457,7 +532,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton5" type="Button" parent="BottomBar/Row/Hotbar" unique_id=308385712]
+[node name="HotbarButton5" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=308385712]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -468,7 +543,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton6" type="Button" parent="BottomBar/Row/Hotbar" unique_id=1196923518]
+[node name="HotbarButton6" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=1196923518]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -479,7 +554,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton7" type="Button" parent="BottomBar/Row/Hotbar" unique_id=497008755]
+[node name="HotbarButton7" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=497008755]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -490,7 +565,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton8" type="Button" parent="BottomBar/Row/Hotbar" unique_id=509822897]
+[node name="HotbarButton8" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=509822897]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -501,7 +576,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton9" type="Button" parent="BottomBar/Row/Hotbar" unique_id=1770274892]
+[node name="HotbarButton9" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=1770274892]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -512,7 +587,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="HotbarButton10" type="Button" parent="BottomBar/Row/Hotbar" unique_id=1770274893]
+[node name="HotbarButton10" type="Button" parent="BottomBar/Stack/Row/Hotbar" unique_id=1770274893]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_horizontal = 0
@@ -522,6 +597,18 @@ icon_alignment = 1
 expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
+
+[node name="ExpandButton" type="Button" parent="BottomBar/Stack/Row"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+size_flags_vertical = 4
+focus_mode = 0
+icon = ExtResource("up_icon")
+icon_alignment = 1
+expand_icon = true
+metadata/tooltip = "More Hotbars"
+metadata/tooltip_mode = 4
+metadata/gdss_classes = PackedStringArray("EditorButton", "IconButton")
 
 [node name="ToolRail" type="PanelContainer" parent="." unique_id=1564315177]
 texture_filter = 4
@@ -645,16 +732,16 @@ layout_mode = 2
 [node name="PanelRail" type="PanelContainer" parent="." unique_id=1641423110]
 texture_filter = 4
 layout_mode = 0
-anchor_left = 1.0
-anchor_top = 0.5
-anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -52.0
-offset_top = -81.5
-offset_right = -16.0
-offset_bottom = 109.5
-grow_horizontal = 0
 grow_vertical = 2
+anchor_bottom = 0.5
+anchor_top = 0.5
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -48.0
+offset_top = 0.0
+offset_right = -12.0
+offset_bottom = 0.0
+grow_horizontal = 0
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
@@ -736,6 +823,57 @@ metadata/tooltip = "Music (coming soon)"
 metadata/tooltip_mode = 1
 metadata/gdss_classes = PackedStringArray("IconButton")
 
+[node name="HistoryBar" type="PanelContainer" parent="." unique_id=1520331703]
+visible = false
+texture_filter = 4
+layout_mode = 0
+mouse_filter = 1
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="History" type="BoxContainer" parent="HistoryBar" unique_id=1520331704]
+layout_mode = 2
+
+[node name="Dock" type="HBoxContainer" parent="." unique_id=1520331705]
+visible = false
+layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 8
+
+[node name="SheetArea" type="Control" parent="." unique_id=1520331701]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -396.0
+offset_top = 48.0
+offset_right = -60.0
+offset_bottom = -64.0
+grow_horizontal = 0
+mouse_filter = 2
+
+[node name="SheetAreaBottom" type="Control" parent="." unique_id=1520331702]
+layout_mode = 1
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_right = -12.0
+offset_bottom = -58.0
+mouse_filter = 2
+
+[node name="DockArea" type="Control" parent="." unique_id=1520331709]
+layout_mode = 1
+anchor_left = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -580.0
+offset_top = 58.0
+offset_right = -150.0
+offset_bottom = -74.0
+grow_horizontal = 0
+grow_vertical = 2
+mouse_filter = 2
+
 [node name="TestButton" type="Button" parent="." unique_id=985695470]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 1
@@ -744,10 +882,10 @@ anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
-offset_left = -139.0
-offset_top = -57.0
-offset_right = -13.0
-offset_bottom = -13.0
+offset_left = -138.0
+offset_top = -56.0
+offset_right = -12.0
+offset_bottom = -12.0
 grow_horizontal = 0
 grow_vertical = 0
 focus_mode = 0
@@ -851,33 +989,29 @@ metadata/tooltip = "Cut Shape"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="SongPanel" type="PanelContainer" parent="."]
+[node name="LayerPicker" type="PanelContainer" parent="." unique_id=1520331707]
 visible = false
 texture_filter = 4
 layout_mode = 0
-mouse_filter = 2
+mouse_filter = 0
 metadata/gdss_classes = PackedStringArray("Bar")
 
-[node name="Row" type="HBoxContainer" parent="SongPanel"]
+[node name="Rows" type="VBoxContainer" parent="LayerPicker" unique_id=1520331708]
 layout_mode = 2
-mouse_filter = 2
+theme_override_constants/separation = 2
 
-[node name="Icon" type="TextureRect" parent="SongPanel/Row"]
+[node name="LayerRail" type="PanelContainer" parent="." unique_id=1520332001]
+visible = false
 texture_filter = 4
-custom_minimum_size = Vector2(16, 16)
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-texture = ExtResource("41_r")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="Clip" type="Control" parent="SongPanel/Row"]
-clip_contents = true
-layout_mode = 2
-size_flags_vertical = 4
-mouse_filter = 2
-
-[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip"]
 layout_mode = 0
-theme_override_fonts/font = ExtResource("22_jqau8")
+mouse_filter = 0
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="Scroll" type="ScrollContainer" parent="LayerRail" unique_id=1520332003]
+layout_mode = 2
+horizontal_scroll_mode = 0
+
+[node name="Chips" type="VBoxContainer" parent="LayerRail/Scroll" unique_id=1520332002]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2

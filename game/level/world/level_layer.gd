@@ -23,6 +23,12 @@ var group_visible: bool = true:
 	set(value):
 		group_visible = value
 		_apply_visibility()
+var soloed_out: bool = false:
+	set(value):
+		soloed_out = value
+		_apply_visibility()
+var locked: bool = false
+var color_tag: int = 0
 var enabled: bool = true:
 	set(value):
 		enabled = value
@@ -111,6 +117,8 @@ func apply_data(data: LayerData) -> void:
 	silhouette = data.silhouette
 	enabled = data.enabled
 	editor_visible = data.editor_visible
+	locked = data.locked
+	color_tag = data.color_tag
 	group = data.group
 	name = "Layer%d" % index
 
@@ -126,6 +134,8 @@ func to_data() -> LayerData:
 	data.silhouette = silhouette
 	data.enabled = enabled
 	data.editor_visible = editor_visible
+	data.locked = locked
+	data.color_tag = color_tag
 	data.group = group
 	return data
 
@@ -180,7 +190,7 @@ func inherit(group_data: Dictionary) -> void:
 
 
 func is_effective_visible() -> bool:
-	return editor_visible and group_visible
+	return editor_visible and group_visible and not soloed_out
 
 
 func is_effective_enabled() -> bool:

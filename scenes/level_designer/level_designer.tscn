@@ -33,6 +33,16 @@
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_object_handler.gd" id="16_r"]
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_selection.gd" id="17_r"]
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_clipboard.gd" id="18_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/object/ld_selection_bar.gd" id="selbar_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/interface/ld_layout.gd" id="layout_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/interface/ld_layer_picker.gd" id="picker_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/level/ld_layer_rail.gd" id="rail_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/add.svg" id="add_icon_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/parallax.svg" id="parallax_icon_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/unlock.svg" id="unlock_icon_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/select.svg" id="select_icon_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/duplicate.svg" id="duplicate_icon_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/down.svg" id="down_icon_r"]
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_arrange.gd" id="19_r"]
 [ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_object_group.tscn" id="20_r"]
 [ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_object_entry.tscn" id="21_r"]
@@ -92,6 +102,7 @@
 
 [ext_resource type="Script" path="res://scenes/level_designer/music/ld_music_handler.gd" id="music_r"]
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_text_editor.gd" id="text_r"]
+[ext_resource type="Texture2D" uid="uid://bwd6bcr2ijrg8" path="res://assets/textures/level_designer/ui_icons/pin.svg" id="pin_icon"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_inline"]
 bg_color = Color(0.105882, 0.164706, 0.254902, 0.6)
@@ -168,7 +179,10 @@ layer = 2
 [node name="Windows" type="CanvasLayer" parent="."]
 layer = 3
 
-[node name="Window" parent="Windows" instance=ExtResource("4_r")]
+[node name="Window" parent="Windows" node_paths=PackedStringArray("side_area", "dock_area", "bottom_area") instance=ExtResource("4_r")]
+side_area = NodePath("../../Interface/HUD/SheetArea")
+dock_area = NodePath("../../Interface/HUD/DockArea")
+bottom_area = NodePath("../../Interface/HUD/SheetAreaBottom")
 
 [node name="Panels" type="Control" parent="Windows"]
 visible = false
@@ -203,9 +217,6 @@ file_mode = 4
 access = 2
 use_native_dialog = true
 
-[node name="ConfirmDialog" type="ConfirmationDialog" parent="Windows"]
-title = "Level Designer"
-
 [node name="Cursor" type="CanvasLayer" parent="."]
 layer = 10
 
@@ -226,47 +237,60 @@ redo_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/RedoButton")
 script = ExtResource("11_r")
 background = NodePath("../Background")
 
-[node name="LayerPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("view", "toggle_button", "row_container", "count_label", "add_button", "group_button", "move_up_button", "move_down_button", "remove_button", "detail_container")]
+[node name="LayerPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("view", "toggle_button", "count_label", "add_button", "group_button", "move_up_button", "move_down_button", "remove_button", "detail_container")]
 script = ExtResource("13_r")
+section_scene = ExtResource("63_r")
+presentation = 2
 title = "Layers"
 action = &"ld_panel_layers"
 lock_icon = ExtResource("12_r")
-folder_icon = ExtResource("64_r")
-folder_open_icon = ExtResource("65_r")
+unlock_icon = ExtResource("unlock_icon_r")
+select_icon = ExtResource("select_icon_r")
+duplicate_icon = ExtResource("duplicate_icon_r")
+merge_icon = ExtResource("down_icon_r")
 visible_icon = ExtResource("76_r")
 hidden_icon = ExtResource("77_r")
 view = NodePath("../../Windows/Panels/LayersView")
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/LayerProperties")
-row_container = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/ListInset/ListScroll/RowList")
-count_label = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/CountLabel")
-add_button = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/Toolbar/AddButton")
-group_button = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/Toolbar/GroupButton")
-move_up_button = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/Toolbar/MoveUpButton")
-move_down_button = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/Toolbar/MoveDownButton")
-remove_button = NodePath("../../Windows/Panels/LayersView/Columns/ListColumn/Toolbar/RemoveButton")
-detail_container = NodePath("../../Windows/Panels/LayersView/Columns/Detail/DetailInset/Rows")
+count_label = NodePath("../../Windows/Panels/LayersView/Body/CountLabel")
+add_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/AddButton")
+group_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/GroupButton")
+move_up_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/MoveUpButton")
+move_down_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/MoveDownButton")
+remove_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/RemoveButton")
+detail_container = NodePath("../../Windows/Panels/LayersView/Body/DetailInset/Rows")
 
-[node name="AreaPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("view", "toggle_button", "row_container", "count_label", "add_button", "move_up_button", "move_down_button", "remove_button", "detail_container", "switch_button")]
+[node name="AreaPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("columns", "stacked_list", "view", "toggle_button", "row_container", "count_label", "add_button", "move_up_button", "move_down_button", "remove_button", "detail_container", "switch_button", "preview", "edit_background_button", "background_panel")]
 script = ExtResource("14_r")
+max_size = Vector2(680, inf)
+shrink_vertically = true
+columns = NodePath("../../Windows/Panels/AreasView/Columns")
+stacked_list = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/ListInset/ListScroll")
 title = "Areas"
 view = NodePath("../../Windows/Panels/AreasView")
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/AreasButton")
 row_container = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/ListInset/ListScroll/RowList")
-count_label = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/CountLabel")
+count_label = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows/CountLabel")
 add_button = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/Toolbar/AddButton")
 move_up_button = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/Toolbar/MoveUpButton")
 move_down_button = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/Toolbar/MoveDownButton")
 remove_button = NodePath("../../Windows/Panels/AreasView/Columns/ListColumn/Toolbar/RemoveButton")
 detail_container = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows")
-switch_button = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows/SwitchButton")
+switch_button = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows/Buttons/SwitchButton")
+preview = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows/Preview")
+edit_background_button = NodePath("../../Windows/Panels/AreasView/Columns/Detail/DetailInset/Rows/Buttons/EditBackgroundButton")
+background_panel = NodePath("../BackgroundPanel")
 
-[node name="BackgroundPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("view", "toggle_button", "preset_option", "row_container", "add_button", "add_group_button", "duplicate_button", "move_up_button", "move_down_button", "remove_button", "detail_container")]
+[node name="BackgroundPanel" type="Node" parent="LevelHandler" node_paths=PackedStringArray("columns", "stacked_list", "view", "toggle_button", "preset_button", "row_container", "add_button", "add_group_button", "duplicate_button", "move_up_button", "move_down_button", "remove_button", "detail_container")]
 script = ExtResource("61_r")
+max_size = Vector2(720, inf)
+columns = NodePath("../../Windows/Panels/BackgroundView/Columns")
+stacked_list = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/ListInset/ListScroll")
 title = "Background"
 dim_backdrop = false
 view = NodePath("../../Windows/Panels/BackgroundView")
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/BackgroundButton")
-preset_option = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/PresetOption")
+preset_button = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/PresetButton")
 row_container = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/ListInset/ListScroll/RowList")
 add_button = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/Toolbar/AddButton")
 add_group_button = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/Toolbar/AddGroupButton")
@@ -279,17 +303,28 @@ move_down_button = NodePath("../../Windows/Panels/BackgroundView/Columns/ListCol
 remove_button = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/Toolbar/RemoveButton")
 detail_container = NodePath("../../Windows/Panels/BackgroundView/Columns/Detail/DetailInset/DetailScroll/Rows")
 
-[node name="LayerNavigation" type="Node" parent="LevelHandler" node_paths=PackedStringArray("previous_button", "next_button", "layer_label")]
+[node name="LayerRail" type="Node" parent="LevelHandler" node_paths=PackedStringArray("rail", "scroll", "chips", "panel_rail", "dock_area", "panel")]
+script = ExtResource("rail_r")
+rail = NodePath("../../Interface/HUD/LayerRail")
+scroll = NodePath("../../Interface/HUD/LayerRail/Scroll")
+chips = NodePath("../../Interface/HUD/LayerRail/Scroll/Chips")
+panel_rail = NodePath("../../Interface/HUD/PanelRail")
+dock_area = NodePath("../../Interface/HUD/DockArea")
+panel = NodePath("../LayerPanel")
+add_icon = ExtResource("add_icon_r")
+
+[node name="LayerNavigation" type="Node" parent="LevelHandler" node_paths=PackedStringArray("previous_button", "next_button", "layer_label", "picker")]
 script = ExtResource("15_r")
-previous_button = NodePath("../../Interface/HUD/LayerVisualsHBox/LayerBar/LayerNav/PrevLayer")
-next_button = NodePath("../../Interface/HUD/LayerVisualsHBox/LayerBar/LayerNav/NextLayer")
-layer_label = NodePath("../../Interface/HUD/LayerVisualsHBox/LayerBar/LayerNav/LayerName")
+previous_button = NodePath("../../Interface/HUD/LayerBar/LayerNav/PrevLayer")
+next_button = NodePath("../../Interface/HUD/LayerBar/LayerNav/NextLayer")
+layer_label = NodePath("../../Interface/HUD/LayerBar/LayerNav/LayerName")
+picker = NodePath("../../InterfaceHandler/LayerPicker")
 
 [node name="SpawnNavigation" type="Node" parent="LevelHandler" node_paths=PackedStringArray("previous_button", "next_button", "spawn_label")]
 script = ExtResource("spawn_nav")
-previous_button = NodePath("../../Interface/HUD/LayerVisualsHBox/SpawnBar/SpawnNav/PrevSpawn")
-next_button = NodePath("../../Interface/HUD/LayerVisualsHBox/SpawnBar/SpawnNav/NextSpawn")
-spawn_label = NodePath("../../Interface/HUD/LayerVisualsHBox/SpawnBar/SpawnNav/SpawnName")
+previous_button = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/PrevSpawn")
+next_button = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/NextSpawn")
+spawn_label = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/SpawnName")
 
 [node name="ObjectHandler" type="Node" parent="." node_paths=PackedStringArray("selection", "clipboard", "browser", "inspector", "text_editor")]
 script = ExtResource("16_r")
@@ -308,8 +343,15 @@ delete_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DeleteButton")
 script = ExtResource("18_r")
 cut_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/CutButton")
 copy_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/CopyButton")
-paste_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/PasteButton")
+paste_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/PasteButton")
 duplicate_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DuplicateButton")
+
+[node name="SelectionBar" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("bar", "avoid", "move_button", "picker")]
+script = ExtResource("selbar_r")
+bar = NodePath("../../Interface/HUD/TopBarR")
+avoid = [NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail")]
+move_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveLayerButton")
+picker = NodePath("../../InterfaceHandler/LayerPicker")
 
 [node name="Arrange" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("front_button", "back_button")]
 script = ExtResource("19_r")
@@ -332,9 +374,9 @@ groups = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxCo
 script = ExtResource("24_r")
 title = "Properties"
 action = &"ld_panel_properties"
+max_size = Vector2(400, inf)
 shrink_vertically = true
-max_size = Vector2(240, inf)
-section_scene = ExtResource("23_r")
+section_scene = ExtResource("63_r")
 view = NodePath("../../Windows/Panels/InspectorView")
 toggle_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PropertiesButton")
 container = NodePath("../../Windows/Panels/InspectorView/VBoxContainer/Fields")
@@ -519,18 +561,24 @@ subtools = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools")
 [node name="PlacementPanel" type="Node" parent="ToolHandler" node_paths=PackedStringArray("view", "container", "empty_label")]
 script = ExtResource("x22")
 title = "Placement"
+max_size = Vector2(400, inf)
 shrink_vertically = true
-max_size = Vector2(240, inf)
 section_scene = ExtResource("23_r")
 reset_icon = ExtResource("x19")
 view = NodePath("../../Windows/Panels/PlacementView")
 container = NodePath("../../Windows/Panels/PlacementView/VBoxContainer/Fields")
 empty_label = NodePath("../../Windows/Panels/PlacementView/VBoxContainer/EmptyLabel")
 
-[node name="Hotbar" type="Node" parent="ToolHandler" node_paths=PackedStringArray("slots", "placement_panel")]
+[node name="Hotbar" type="Node" parent="ToolHandler" node_paths=PackedStringArray("slots", "placement_panel", "expand_button", "bar", "tool_rail", "shelf", "shelf_rows")]
 script = ExtResource("36_r")
 placement_panel = NodePath("../PlacementPanel")
-slots = [NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton2"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton3"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton4"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton5"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton6"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton7"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton8"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton9"), NodePath("../../Interface/HUD/BottomBar/Row/Hotbar/HotbarButton10")]
+pin_icon = ExtResource("pin_icon")
+expand_button = NodePath("../../Interface/HUD/BottomBar/Stack/Row/ExpandButton")
+bar = NodePath("../../Interface/HUD/BottomBar")
+tool_rail = NodePath("../../Interface/HUD/ToolRail")
+shelf = NodePath("../../Interface/HUD/BottomBar/Stack/Shelf")
+shelf_rows = NodePath("../../Interface/HUD/BottomBar/Stack/Shelf/Rows")
+slots = [NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton2"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton3"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton4"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton5"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton6"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton7"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton8"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton9"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton10")]
 
 [node name="ViewportHandler" type="Node" parent="." node_paths=PackedStringArray("input_surface", "camera_control", "overlay", "touch_input")]
 script = ExtResource("37_r")
@@ -571,7 +619,7 @@ script = ExtResource("43_r")
 script = ExtResource("44_r")
 canvas = NodePath("../../Cursor/CursorCanvas")
 
-[node name="FileHandler" type="Node" parent="." node_paths=PackedStringArray("autosave", "new_button", "open_button", "save_button", "save_as_button", "open_dialog", "save_dialog", "confirm_dialog")]
+[node name="FileHandler" type="Node" parent="." node_paths=PackedStringArray("autosave", "new_button", "open_button", "save_button", "save_as_button", "open_dialog", "save_dialog")]
 script = ExtResource("45_r")
 autosave = NodePath("Autosave")
 new_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/ResetButton")
@@ -580,7 +628,6 @@ save_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/SaveButton")
 save_as_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/SaveNewButton")
 open_dialog = NodePath("../Windows/OpenDialog")
 save_dialog = NodePath("../Windows/SaveDialog")
-confirm_dialog = NodePath("../Windows/ConfirmDialog")
 
 [node name="Autosave" type="Node" parent="FileHandler" node_paths=PackedStringArray("timer")]
 script = ExtResource("46_r")
@@ -603,6 +650,28 @@ script = ExtResource("48_r")
 hud = NodePath("../Interface/HUD")
 window = NodePath("../Windows/Window")
 
+[node name="LayerPicker" type="Node" parent="InterfaceHandler" node_paths=PackedStringArray("panel", "rows")]
+script = ExtResource("picker_r")
+panel = NodePath("../../Interface/HUD/LayerPicker")
+rows = NodePath("../../Interface/HUD/LayerPicker/Rows")
+decoration_icon = ExtResource("parallax_icon_r")
+
+[node name="Layout" type="Node" parent="InterfaceHandler" node_paths=PackedStringArray("placed", "history_buttons", "dock", "history_separator", "history_bar", "history_box", "tool_rail", "tools", "panel_rail", "bottom_bar", "test_button", "side_area", "bottom_area")]
+script = ExtResource("layout_r")
+placed = [NodePath("../../Interface/HUD/Dock"), NodePath("../../Interface/HUD/HistoryBar"), NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail"), NodePath("../../Interface/HUD/BottomBar"), NodePath("../../Interface/HUD/TestButton"), NodePath("../../Interface/HUD/SheetArea"), NodePath("../../Interface/HUD/SheetAreaBottom")]
+history_buttons = [NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/UndoButton"), NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/RedoButton"), NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/PasteButton")]
+history_separator = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/Sep")
+dock = NodePath("../../Interface/HUD/Dock")
+history_bar = NodePath("../../Interface/HUD/HistoryBar")
+history_box = NodePath("../../Interface/HUD/HistoryBar/History")
+tool_rail = NodePath("../../Interface/HUD/ToolRail")
+tools = NodePath("../../ToolHandler/ToolRail")
+panel_rail = NodePath("../../Interface/HUD/PanelRail")
+bottom_bar = NodePath("../../Interface/HUD/BottomBar")
+test_button = NodePath("../../Interface/HUD/TestButton")
+side_area = NodePath("../../Interface/HUD/SheetArea")
+bottom_area = NodePath("../../Interface/HUD/SheetAreaBottom")
+
 [node name="SettingsPanel" type="Node" parent="InterfaceHandler" node_paths=PackedStringArray("view", "toggle_button", "screen", "exit_button", "action_row", "layout")]
 script = ExtResource("49_r")
 view = NodePath("../../Windows/Panels/SettingsView")
@@ -612,7 +681,7 @@ exit_button = NodePath("../../Windows/Panels/SettingsView/ExitButton")
 action_row = NodePath("../../Windows/Panels/SettingsView/SettingsScreen/MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer")
 layout = NodePath("../../Windows/Panels/SettingsView/SettingsScreen/MarginContainer")
 
-[node name="MusicHandler" type="Node" parent="." node_paths=PackedStringArray("player", "song_panel", "song_row", "song_icon", "song_clip", "song_label", "left_bar", "right_bar")]
+[node name="MusicHandler" type="Node" parent="." node_paths=PackedStringArray("player", "song_panel", "song_row", "song_icon", "song_clip", "song_label", "anchor_bar")]
 script = ExtResource("music_r")
 player = NodePath("Player")
 song_panel = NodePath("../Interface/HUD/SongPanel")
@@ -620,8 +689,7 @@ song_row = NodePath("../Interface/HUD/SongPanel/Row")
 song_icon = NodePath("../Interface/HUD/SongPanel/Row/Icon")
 song_clip = NodePath("../Interface/HUD/SongPanel/Row/Clip")
 song_label = NodePath("../Interface/HUD/SongPanel/Row/Clip/SongLabel")
-left_bar = NodePath("../Interface/HUD/TopBarL")
-right_bar = NodePath("../Interface/HUD/TopBarR")
+anchor_bar = NodePath("../Interface/HUD/BottomBar")
 
 [node name="Player" type="AudioStreamPlayer" parent="MusicHandler"]
 volume_db = -5.0

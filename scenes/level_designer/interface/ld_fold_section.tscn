@@ -26,7 +26,7 @@ toggle_mode = true
 button_pressed = true
 text = "Section"
 alignment = 0
-metadata/gdss_classes = PackedStringArray("Flat")
+metadata/gdss_classes = PackedStringArray("EditorButton", "SectionToggle")
 
 [node name="Line" type="HSeparator" parent="Header"]
 layout_mode = 2

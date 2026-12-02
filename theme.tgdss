@@ -207,24 +207,31 @@ OptionButton {
 	transition_time: 0.1
 	font: $BUTTON_FONT
 	font_size: 8
-	font_color: $base_shadow_col
-	bg_color: WHITE
-	border: 2
-	border_color: $base_shadow_col
-	corner_radius: 8
-	padding: 12 12 8 8
-	arrow_margin: 10
+	font_color: WHITE
+	bg_color: alpha(WHITE, 0.1)
+	border: 1
+	border_color: alpha(WHITE, 0.16)
+	corner_radius: 6
+	padding: 9 9 8 8
+	arrow_margin: 9
 	modulate_arrow: 1
 	
 	:hover, :focus {
-		bg_color: $global_accent
 		font_color: WHITE
+		bg_color: alpha(WHITE, 0.15)
+		border_color: alpha(WHITE, 0.2)
+	}
+	
+	:pressed, :hover_pressed {
+		font_color: WHITE
+		bg_color: alpha(WHITE, 0.15)
+		border_color: $global_accent
 	}
 	
 	:disabled {
-		bg_color: mix(WHITE, $base_shadow_col, 0.35)
-		font_color: alpha($base_shadow_col, 0.5)
-		border_color: alpha($base_shadow_col, 0.5)
+		bg_color: alpha(WHITE, 0.03)
+		font_color: alpha(WHITE, 0.35)
+		border_color: alpha(WHITE, 0.03)
 	}
 }
 
@@ -249,14 +256,18 @@ OptionButton {
 PopupMenu {
 	font: $BUTTON_FONT
 	font_size: 8
-	font_color: $base_shadow_col
-	bg_color: WHITE
-	border: 2
-	border_color: $base_shadow_col
+	font_color: WHITE
+	bg_color: $base_shadow_col
+	border: 1
+	border_color: alpha(WHITE, 0.16)
 	corner_radius: 8
+	padding: 4 4 4 4
 	
 	:hover {
-		bg_color: $global_accent
+		font_color: WHITE
+		bg_color: alpha($global_accent, 0.5)
+		border: 0
+		corner_radius: 6
 	}
 }
 
@@ -266,6 +277,75 @@ PopupPanel {
 	border_color: $base_shadow_col
 	corner_radius: 8
 	padding: 6 6 6 6
+}
+
+Panel {
+	PickerThumb {
+		bg_color: BLACK
+		corner_radius: 5
+	}
+	
+	PickerRoot {
+		bg_color: TRANSPARENT
+		
+		>> Label {
+			font: $MAIN_FONT
+			font_size: 16
+			font_color: WHITE
+		}
+		
+		>> ScrollContainer {
+			bg_color: TRANSPARENT
+		}
+	}
+}
+
+Label {
+	PickerTitle {
+		font_size: 24
+	}
+	
+	PickerTileLabel {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: alpha(WHITE, 0.85)
+	}
+}
+
+Button {
+	PickerField {
+		cursor: POINTING
+		transition_time: 0.1
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: WHITE
+		icon_max_width: 12
+		bg_color: alpha(WHITE, 0.1)
+		border: 1
+		border_color: alpha(WHITE, 0.16)
+		corner_radius: 6
+		padding: 9 9 8 8
+		
+		:hover, :focus {
+			font_color: WHITE
+			bg_color: alpha(WHITE, 0.15)
+			border_color: alpha(WHITE, 0.2)
+			transform_scale: 1
+		}
+		
+		:pressed, :hover_pressed {
+			font_color: WHITE
+			bg_color: alpha(WHITE, 0.15)
+			border_color: $global_accent
+			transform_scale: 1
+		}
+		
+		:disabled {
+			font_color: alpha(WHITE, 0.35)
+			bg_color: alpha(WHITE, 0.03)
+			border_color: alpha(WHITE, 0.03)
+		}
+	}
 }
 
 
@@ -527,6 +607,23 @@ Button {
 			padding: 5 5 5 5
 		}
 		
+		MiniIcon {
+			icon_color: alpha(WHITE, 0.7)
+			corner_radius: 5
+			padding: 4 4 4 4
+			
+			:hover, :focus {
+				icon_color: WHITE
+				bg_color: alpha(WHITE, 0.15)
+				transform_scale: 1
+			}
+			
+			:pressed, :hover_pressed {
+				bg_color: alpha(WHITE, 0.25)
+				transform_scale: 1
+			}
+		}
+		
 		ToolButton {
 			padding: 5 5 5 5
 		}
@@ -542,6 +639,31 @@ Button {
 		ListRow {
 			corner_radius: 6
 			padding: 10 10 6 6
+			
+			:hover, :focus, :pressed, :hover_pressed {
+				transform_scale: 1
+			}
+		}
+		
+		GroupRow {
+			font_color: alpha(WHITE, 0.7)
+			icon_color: alpha(WHITE, 0.7)
+			icon_max_width: 10
+			corner_radius: 6
+			padding: 8 8 5 5
+			
+			:hover, :focus {
+				font_color: WHITE
+				icon_color: WHITE
+				transform_scale: 1
+			}
+			
+			:pressed, :hover_pressed {
+				font_color: WHITE
+				icon_color: WHITE
+				bg_color: $global_accent
+				transform_scale: 1
+			}
 		}
 		
 		Chip {
@@ -560,6 +682,55 @@ Button {
 			icon_max_width: 10
 			corner_radius: 4
 			padding: 2 6 2 2
+			
+			:hover, :focus {
+				font_color: WHITE
+				icon_color: WHITE
+				bg_color: TRANSPARENT
+				transform_scale: 1
+			}
+			
+			:pressed, :hover_pressed {
+				font_color: alpha(WHITE, 0.6)
+				icon_color: alpha(WHITE, 0.6)
+				bg_color: TRANSPARENT
+				transform_scale: 1
+			}
+		}
+		
+		Action {
+			font_color: WHITE
+			icon_color: WHITE
+			icon_max_width: 12
+			bg_color: alpha(WHITE, 0.08)
+			corner_radius: 6
+			padding: 8 8 6 6
+			
+			:hover, :focus {
+				bg_color: alpha(WHITE, 0.18)
+				transform_scale: 1
+			}
+			
+			:pressed, :hover_pressed {
+				bg_color: $global_accent
+				transform_scale: 1
+			}
+			
+			:disabled {
+				font_color: alpha(WHITE, 0.3)
+				icon_color: alpha(WHITE, 0.3)
+				bg_color: alpha(WHITE, 0.04)
+			}
+		}
+		
+		SectionToggle {
+			font: $MAIN_FONT
+			font_size: 16
+			font_color: alpha(WHITE, 0.6)
+			icon_color: alpha(WHITE, 0.6)
+			icon_max_width: 10
+			bg_color: TRANSPARENT
+			padding: 0 4 2 2
 			
 			:hover, :focus {
 				font_color: WHITE
@@ -695,6 +866,7 @@ Button {
 				font_color: WHITE
 				bg_color: darken($accent, 0.3)
 				transform_rotation: 0
+				transform_scale: 0.94
 			}
 			
 			:disabled {
@@ -702,6 +874,21 @@ Button {
 				bg_color: alpha(WHITE, 0.5)
 				transform_rotation: 0
 				transform_scale: 1
+			}
+			
+			Destructive {
+				font_color: WHITE
+				bg_color: "#E85A5A"
+				
+				:hover, :focus {
+					font_color: WHITE
+					bg_color: lighten("#E85A5A", 0.1)
+				}
+				
+				:pressed, :hover_pressed {
+					font_color: WHITE
+					bg_color: darken("#E85A5A", 0.3)
+				}
 			}
 			
 			PauseButton {
@@ -771,6 +958,22 @@ PanelContainer {
 		padding: 8
 	}
 	
+	HotbarRow {
+		bg_color: TRANSPARENT
+		corner_radius: 8
+		padding: 2 2 2 2
+	}
+	
+	HotbarRowActive {
+		bg_color: alpha(WHITE, 0.1)
+		corner_radius: 8
+		padding: 2 2 2 2
+	}
+	
+	BarExpanded {
+		bg_color: liquid_blur(14, $base_shadow_col, 0.6, 0.15, 0.2)
+	}
+	
 	Window {
 		bg_color: blur($blur_amount, $base_shadow_col, 0.92)
 		border: 2
@@ -807,6 +1010,20 @@ PanelContainer {
 		padding: 10 10 10 10
 	}
 	
+	Expand {
+		bg_color: alpha(WHITE, 0.06)
+		corner_radius: 6
+		padding: 8 8 6 6
+	}
+	
+	CardSelected {
+		bg_color: alpha($global_accent, 0.35)
+		border: 1
+		border_color: $global_accent
+		corner_radius: 6
+		padding: 8 8 6 6
+	}
+	
 	Inset {
 		bg_color: alpha(BLACK, 0.25)
 		corner_radius: 8
@@ -835,6 +1052,18 @@ Label {
 	SectionHeader {
 		font_color: alpha(WHITE, 0.6)
 	}
+	
+	FieldLabel {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: alpha(WHITE, 0.75)
+	}
+	
+	FieldValue {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: WHITE
+	}
 }
 
 LineEdit {
@@ -842,24 +1071,25 @@ LineEdit {
 		cursor: IBEAM
 		font: $BUTTON_FONT
 		font_size: 8
-		font_color: $base_shadow_col
-		font_placeholder_color: alpha($base_shadow_col, 0.5)
+		font_color: WHITE
+		font_placeholder_color: alpha(WHITE, 0.35)
 		caret_color: $global_accent
 		selection_color: alpha($global_accent, 0.45)
-		bg_color: WHITE
-		border: 2
-		border_color: $base_shadow_col
-		corner_radius: 8
-		padding: 8 8 10 10
+		bg_color: alpha(WHITE, 0.1)
+		border: 1
+		border_color: alpha(WHITE, 0.16)
+		corner_radius: 6
+		padding: 9 9 8 8
 		
 		:focus {
+			bg_color: alpha(WHITE, 0.15)
 			border_color: $global_accent
 		}
 		
 		:read_only {
-			bg_color: mix(WHITE, $base_shadow_col, 0.35)
-			font_color: alpha($base_shadow_col, 0.5)
-			border_color: alpha($base_shadow_col, 0.5)
+			bg_color: alpha(WHITE, 0.03)
+			font_color: alpha(WHITE, 0.35)
+			border_color: alpha(WHITE, 0.03)
 		}
 	}
 }
@@ -869,48 +1099,28 @@ TextEdit {
 		cursor: IBEAM
 		font: $BUTTON_FONT
 		font_size: 8
-		font_color: $base_shadow_col
-		font_placeholder_color: alpha($base_shadow_col, 0.5)
+		font_color: WHITE
+		font_placeholder_color: alpha(WHITE, 0.35)
 		caret_color: $global_accent
 		selection_color: alpha($global_accent, 0.45)
-		bg_color: WHITE
-		border: 2
-		border_color: $base_shadow_col
-		corner_radius: 8
-		padding: 8 8 10 10
+		bg_color: alpha(WHITE, 0.1)
+		border: 1
+		border_color: alpha(WHITE, 0.16)
+		corner_radius: 6
+		padding: 9 9 8 8
 		
 		:focus {
+			bg_color: alpha(WHITE, 0.15)
 			border_color: $global_accent
 		}
 		
 		:read_only {
-			bg_color: mix(WHITE, $base_shadow_col, 0.35)
-			font_color: alpha($base_shadow_col, 0.5)
-			border_color: alpha($base_shadow_col, 0.5)
+			bg_color: alpha(WHITE, 0.03)
+			font_color: alpha(WHITE, 0.35)
+			border_color: alpha(WHITE, 0.03)
 		}
 	}
 }
-
-ColorPickerButton {
-	InputField {
-		cursor: POINTING
-		bg_color: WHITE
-		border: 2
-		border_color: $base_shadow_col
-		corner_radius: 0
-		padding: 4 4 4 4
-		
-		:hover, :focus {
-			border_color: $global_accent
-		}
-		
-		:disabled {
-			bg_color: mix(WHITE, $base_shadow_col, 0.35)
-			border_color: alpha($base_shadow_col, 0.5)
-		}
-	}
-}
-
 
 # @chunk Tooltip
 

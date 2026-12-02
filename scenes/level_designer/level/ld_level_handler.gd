@@ -19,6 +19,17 @@ const LAYER_PROPERTIES: Array[StringName] = [
 	&"silhouette",
 	&"enabled",
 	&"editor_visible",
+	&"locked",
+	&"color_tag",
+]
+const TAG_COLORS: Array[Color] = [
+	Color(0.0, 0.0, 0.0, 0.0),
+	Color("#ff6b6b"),
+	Color("#ffa94d"),
+	Color("#ffd43b"),
+	Color("#69db7c"),
+	Color("#4dabf7"),
+	Color("#b197fc"),
 ]
 
 @export var background: LevelBackground
@@ -41,6 +52,8 @@ var modulation_enabled: bool = true:
 		modulation_enabled = value
 		refresh_layer_visuals()
 
+var solo_layer: LevelLayer = null
+
 var _visual_tween: Tween
 var _focus_distance: float = 0.0
 
@@ -51,6 +64,10 @@ static func build_areas(data: LevelData) -> Array[LevelArea]:
 		built.append(LevelArea.build(area_data, GameObject.Context.EDITOR))
 	
 	return built
+
+
+static func tag_color(tag: int) -> Color:
+	return TAG_COLORS.get(tag) if tag > 0 and tag < TAG_COLORS.size() else Color(0, 0, 0, 0)
 
 
 func _notification(what: int) -> void:
@@ -67,6 +84,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	
 	get_viewport().set_input_as_handled()
+
+
+func _setup() -> void:
+	editor.object_handler.selection.changed.connect(_follow_selection)
 
 
 func new_level() -> void:
@@ -110,6 +131,7 @@ func set_active_area(area: LevelArea) -> void:
 		return
 	
 	if active_area:
+		_apply_solo(null)
 		editor.viewport_handler.store_view(active_area)
 		editor.world.remove_child(active_area)
 	
@@ -178,32 +200,97 @@ func refresh_layer_visuals(animate: bool = false) -> void:
 
 
 func add_layer(behind: LevelLayer) -> void:
-	var layer: LevelLayer = LevelLayer.new()
-	layer.apply_data(LayerData.create(behind.index))
+	_add_layer_at(behind.index)
+
+
+func add_layer_in_front(layer: LevelLayer) -> void:
+	_add_layer_at(layer.index + 1)
+
+
+func get_neighbour(layer: LevelLayer, direction: int) -> LevelLayer:
+	var layers: Array[LevelLayer] = active_area.get_layers()
+	var at: int = layers.find(layer) + direction
+	return layers[at] if at >= 0 and at < layers.size() else null
+
+
+func get_object_tag_color(object: GameObject) -> Color:
+	var layer: LevelLayer = active_area.get_layer_of(object) if active_area else null
+	return tag_color(layer.color_tag) if layer else Color(0, 0, 0, 0)
+
+
+func can_merge_down(layer: LevelLayer) -> bool:
+	var target: LevelLayer = get_neighbour(layer, -1)
+	return (
+			target != null
+			and layer != get_anchor_layer()
+			and not target.locked
+			and layer.group == target.group
+	)
+
+
+func merge_down(layer: LevelLayer) -> void:
+	if not can_merge_down(layer):
+		return
+	
+	var target: LevelLayer = get_neighbour(layer, -1)
+	var objects: LDObjectHandler = editor.object_handler
+	var action: LDHistoryHandler.Action = editor.history_handler.create(
+			"Merge %s into %s" % [get_layer_label(layer), get_layer_label(target)]
+	)
+	for object: GameObject in layer.get_objects():
+		action.do(objects.move_object_to.bind(object, target, -1)).undo(
+				objects.move_object_to.bind(object, layer, object.get_index())
+		)
+	
+	action.do(_detach_layer.bind(active_area, layer)).undo(
+			_attach_layer.bind(active_area, layer)
+	).keep_on_undo(layer).commit()
+	set_active_layer(target)
+
+
+func duplicate_layer(layer: LevelLayer) -> void:
+	var data: LayerData = layer.to_data()
+	data.uuid = StringName(Packer.generate_uuid())
+	data.index = layer.index + 1
+	if not data.layer_name.is_empty():
+		data.layer_name += " Copy"
+	
+	for object: GameObject in layer.get_objects():
+		if not object.unique:
+			data.objects.append(object.to_data().duplicate_with_new_uuid())
+	
+	var copy: LevelLayer = LevelLayer.build(data, GameObject.Context.EDITOR)
 	var shifted: Array[LevelLayer] = active_area.get_layers().filter(
-			func(each: LevelLayer) -> bool: return each.index >= behind.index
+			func(each: LevelLayer) -> bool: return each.index >= data.index
 	)
 	(
-			editor.history_handler.create("Add Layer")
+			editor.history_handler.create("Duplicate Layer")
 			.do(_shift_layers.bind(active_area, shifted, 1))
-			.do(_attach_layer.bind(active_area, layer))
-			.undo(_detach_layer.bind(active_area, layer))
+			.do(_attach_layer.bind(active_area, copy))
+			.undo(_detach_layer.bind(active_area, copy))
 			.undo(_shift_layers.bind(active_area, shifted, -1))
-			.keep_on_do(layer)
+			.keep_on_do(copy)
 			.commit()
 	)
+
+
+func toggle_solo(layer: LevelLayer) -> void:
+	_apply_solo(null if solo_layer == layer else layer)
+	if solo_layer:
+		set_active_layer(layer)
 
 
 func get_selectable_objects() -> Array[GameObject]:
 	if focus_enabled:
 		var own: Array[GameObject] = []
-		if active_layer.is_effective_visible():
+		if active_layer.is_effective_visible() and not active_layer.locked:
 			own = active_layer.get_objects()
 		return own
 	
 	return active_area.get_all_objects().filter(
 			func(object: GameObject) -> bool:
-				return active_area.get_layer_of(object).is_effective_visible()
+				var layer: LevelLayer = active_area.get_layer_of(object)
+				return layer.is_effective_visible() and not layer.locked
 	)
 
 
@@ -253,12 +340,20 @@ func get_anchor_layer(area: LevelArea = active_area) -> LevelLayer:
 	return area.get_layer(0)
 
 
-func get_layer_label(layer: LevelLayer) -> String:
-	if not layer.layer_name.is_empty():
+func get_layer_label(layer: LevelLayer, use_name: bool = true) -> String:
+	if use_name and not layer.layer_name.is_empty():
 		return layer.layer_name
 	
-	var anchor: LevelLayer = get_anchor_layer()
-	return "Layer %d" % (layer.index - (anchor.index if anchor else 0))
+	var area: LevelArea = layer.get_parent() as LevelArea
+	if area == null:
+		area = active_area
+	
+	var layers: Array[LevelLayer] = area.get_layers()
+	var offset: int = layers.find(layer) - layers.find(get_anchor_layer(area))
+	if offset == 0:
+		return "Main"
+	
+	return "%s %d" % ["Front" if offset > 0 else "Back", absi(offset)]
 
 
 func remove_layer(layer: LevelLayer) -> void:
@@ -473,6 +568,23 @@ func dismantle() -> void:
 	await Teardown.free_nodes(objects, get_tree())
 
 
+func _add_layer_at(index: int) -> void:
+	var layer: LevelLayer = LevelLayer.new()
+	layer.apply_data(LayerData.create(index))
+	var shifted: Array[LevelLayer] = active_area.get_layers().filter(
+			func(each: LevelLayer) -> bool: return each.index >= index
+	)
+	(
+			editor.history_handler.create("Add Layer")
+			.do(_shift_layers.bind(active_area, shifted, 1))
+			.do(_attach_layer.bind(active_area, layer))
+			.undo(_detach_layer.bind(active_area, layer))
+			.undo(_shift_layers.bind(active_area, shifted, -1))
+			.keep_on_do(layer)
+			.commit()
+	)
+
+
 func _set_focus_distance(focus: float) -> void:
 	_focus_distance = focus
 	if active_area == null:
@@ -526,6 +638,26 @@ func _apply_layout(area: LevelArea, layout: Dictionary) -> void:
 	structure_changed.emit()
 
 
+func _apply_solo(layer: LevelLayer) -> void:
+	solo_layer = layer
+	if active_area:
+		for each: LevelLayer in active_area.get_layers():
+			each.soloed_out = layer != null and each != layer
+	
+	refresh_layer_visuals()
+	structure_changed.emit()
+
+
+func _follow_selection() -> void:
+	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
+	if focus_enabled or objects.is_empty():
+		return
+	
+	var layer: LevelLayer = active_area.get_layer_of(objects.back())
+	if layer and layer != active_layer:
+		set_active_layer(layer)
+
+
 func _apply_background(area: LevelArea, data: Dictionary) -> void:
 	area.background = data
 	if area == active_area:
@@ -546,6 +678,7 @@ func _ensure_player(area: LevelArea) -> void:
 
 func _attach_layer(area: LevelArea, layer: LevelLayer) -> void:
 	area.insert_layer(layer)
+	area.apply_layer_groups()
 	if area == active_area:
 		set_active_layer(layer)
 	structure_changed.emit()

@@ -10,57 +10,67 @@ const HIDDEN: Array[StringName] = [
 	&"limit",
 	&"scroll_offset",
 ]
-const OPTION_WIDTH: float = 110.0
 const DISABLED_ALPHA: float = 0.45
 const DROP_EDGE: float = 0.3
 const MARKER_COLOR: Color = Color("#6496ed")
+const PRESET_TILE: Vector2 = Vector2(156.0, 100.0)
+const PRESET_ORDER: Array[StringName] = [&"mushroom_hills", &"snowy_peaks", &"blue_stone_cavern"]
 const LABELS: Dictionary[StringName, String] = {
 	&"layer_name": "Name",
-	&"scroll_rate": "Parallax",
-	&"scroll_offset": "Offset",
+	&"enabled": "Visible",
+	&"modulate": "Tint",
+	&"anchor_ratio": "Anchor Point",
+	&"anchor_offset": "Offset",
 	&"texture_scale": "Scale",
 	&"stretch_mode": "Stretch",
 	&"flip_h": "Flip X",
 	&"flip_v": "Flip Y",
-	&"anchor_ratio": "Anchor Point",
-	&"edge_extend": "Extend Edges",
+	&"scroll_rate": "Parallax",
 	&"repeat_mode": "Repeat",
-	&"repeat_amount": "Repeat Count",
-	&"mirror": "Mirror Tiles",
+	&"repeat_amount": "Count",
+	&"mirror": "Mirror",
+	&"edge_extend": "Extend Edges",
 }
 const SECTIONS: Dictionary[StringName, String] = {
 	&"layer_name": "Layer",
+	&"texture": "Layer",
 	&"enabled": "Layer",
 	&"modulate": "Layer",
-	&"texture": "Layer",
-	&"anchor": "Position",
-	&"anchor_offset": "Position",
-	&"texture_scale": "Position",
-	&"offset": "Position",
+	&"anchor": "Placement",
+	&"anchor_ratio": "Placement",
+	&"anchor_offset": "Placement",
+	&"texture_scale": "Placement",
+	&"stretch_mode": "Placement",
+	&"flip_h": "Placement",
+	&"flip_v": "Placement",
 	&"scroll_rate": "Motion",
 	&"autoscroll": "Motion",
-	&"repeat_mode": "Motion",
+	&"repeat_mode": "Tiling",
+	&"repeat_amount": "Tiling",
+	&"spacing": "Tiling",
+	&"mirror": "Tiling",
+	&"edge_extend": "Tiling",
 }
 const RANGES: Dictionary[StringName, Array] = {
-	&"anchor_offset": ["-256,256,1", "%.0f"],
-	&"offset": ["-256,256,1", "%.0f"],
 	&"texture_scale": ["0.25,4,0.05", "%.2fx"],
+	&"autoscroll": ["-200,200,1", "%.0f"],
+	&"anchor_offset": ["-400,400,1", "%.0f"],
 	&"scroll_rate": ["0,1,0.01", "%.2f"],
-	&"autoscroll": ["-64,64,1", "%.0f"],
 	&"anchor_ratio": ["0,1,0.01", "%.2f"],
-	&"spacing": ["-128,128,1", "%.0f"],
-	&"repeat_amount": ["0,16,1", "%.0f"],
 }
+const SEGMENTED: Array[StringName] = [&"stretch_mode"]
+const CUSTOM_ANCHOR: int = 5
 const SECTION_ORDER: PackedStringArray = [
 	"Sky",
 	"Layer",
-	"Position",
+	"Placement",
 	"Motion",
+	"Tiling",
 	"Advanced",
 ]
-const COLLAPSED: PackedStringArray = ["Advanced"]
+const COLLAPSED: PackedStringArray = ["Tiling", "Advanced"]
 
-@export var preset_option: OptionButton
+@export var preset_button: BaseButton
 @export var row_container: VBoxContainer
 @export var add_button: BaseButton
 @export var add_group_button: BaseButton
@@ -190,14 +200,13 @@ func _setup() -> void:
 	var level: LDLevelHandler = editor.level_handler
 	level.background_changed.connect(_refresh.unbind(1))
 	level.area_changed.connect(_on_area_changed.unbind(1))
-	preset_option.item_selected.connect(_on_preset_selected)
+	preset_button.pressed.connect(_choose_preset)
 	add_button.pressed.connect(_insert.bind(BackgroundLayer2D))
 	add_group_button.pressed.connect(_on_group_pressed)
 	duplicate_button.pressed.connect(_duplicate)
 	move_up_button.pressed.connect(_move.bind(-1))
 	move_down_button.pressed.connect(_move.bind(1))
 	remove_button.pressed.connect(_remove)
-	_populate_presets()
 	_marker = ColorRect.new()
 	_marker.color = MARKER_COLOR
 	_marker.top_level = true
@@ -208,6 +217,7 @@ func _setup() -> void:
 
 func _on_open() -> void:
 	_refresh()
+	LevelBackground.render_thumbnails(view)
 
 
 func _on_area_changed() -> void:
@@ -215,12 +225,27 @@ func _on_area_changed() -> void:
 	_refresh()
 
 
-func _populate_presets() -> void:
-	preset_option.clear()
-	preset_option.add_item("Apply Preset...")
-	for id: StringName in LevelBackground.get_preset_ids():
-		preset_option.add_item(LevelBackground.get_preset_name(id))
-		preset_option.set_item_metadata(preset_option.item_count - 1, id)
+func _choose_preset() -> void:
+	var options: Array[PickerOption] = []
+	var ids: Array[StringName] = LevelBackground.get_preset_ids()
+	ids.sort_custom(
+			func(a: StringName, b: StringName) -> bool:
+				return _preset_rank(a) < _preset_rank(b)
+	)
+	for id: StringName in ids:
+		options.append(
+				PickerOption.new(
+						id,
+						LevelBackground.get_preset_name(id),
+						LevelBackground.get_thumbnail(id),
+				).with_cover()
+		)
+	UIPicker.open(preset_button, "Background Presets", options, null, _apply_preset, PRESET_TILE)
+
+
+func _preset_rank(id: StringName) -> int:
+	var rank: int = PRESET_ORDER.find(id)
+	return rank if rank >= 0 else PRESET_ORDER.size()
 
 
 func _refresh() -> void:
@@ -258,8 +283,7 @@ func _rebuild_rows() -> void:
 	for row: Button in _rows:
 		row.button_group = null
 	_rows.clear()
-	for child: Node in row_container.get_children():
-		child.queue_free()
+	LD.clear(row_container)
 	
 	var backdrop: Button = _add_row("Backdrop", PackedInt32Array(), 0)
 	backdrop.icon = ResourceCodec.decode(_data.get("texture")) as Texture2D
@@ -349,8 +373,7 @@ func _rebuild_fields() -> void:
 	
 	_signature = signature
 	_bindings.clear()
-	for child: Node in detail_container.get_children():
-		child.queue_free()
+	LD.clear(detail_container)
 	
 	var sections: Dictionary[String, LDFoldSection] = {}
 	for section_title: String in SECTION_ORDER:
@@ -387,7 +410,7 @@ func _compact(widget: PropertyWidget) -> void:
 	for option: Node in widget.find_children("*", "OptionButton", true, false):
 		(option as OptionButton).fit_to_longest_item = false
 		(option as OptionButton).clip_text = true
-		(option as OptionButton).custom_minimum_size.x = OPTION_WIDTH
+	LDForm.compact(widget)
 
 
 func _backdrop_fields() -> Array[Dictionary]:
@@ -480,6 +503,11 @@ func _layer_fields(layer: BackgroundLayer) -> Array[Dictionary]:
 			info["widget"] = &"Texture2D"
 			info["root"] = TEXTURE_ROOT
 		
+		if key == &"anchor_ratio" and layer.get(&"anchor") != CUSTOM_ANCHOR:
+			continue
+		
+		if SEGMENTED.has(key):
+			info["widget"] = &"segmented"
 		info = _ranged(info, key)
 		if not PropertyWidget.supports(PropertyBinding.kind_of(info)):
 			continue
@@ -733,16 +761,12 @@ func _remove() -> void:
 	)
 
 
-func _on_preset_selected(index: int) -> void:
-	preset_option.select(0)
-	if index <= 0:
-		return
-	
+func _apply_preset(id: StringName) -> void:
 	var level: LDLevelHandler = editor.level_handler
 	_selection = PackedInt32Array()
 	level.set_background(
 			level.active_area,
-			LevelBackground.load_preset(preset_option.get_item_metadata(index)),
+			LevelBackground.load_preset(id),
 			"Apply Background Preset",
 	)
 

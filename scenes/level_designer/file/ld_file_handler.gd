@@ -15,7 +15,6 @@ const FILTERS: PackedStringArray = ["*.63rl ; Level", "*.json ; Level (JSON)"]
 @export var save_as_button: BaseButton
 @export var open_dialog: FileDialog
 @export var save_dialog: FileDialog
-@export var confirm_dialog: ConfirmationDialog
 
 var file_path: String = ""
 var _legacy_path: String = ""
@@ -23,7 +22,6 @@ var _pending_data: LevelData
 var _pending_areas: Array[LevelArea] = []
 var _pending_legacy: bool = false
 var _saved_version: int = 0
-var _pending: Callable
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -51,7 +49,6 @@ func _setup() -> void:
 	save_dialog.filters = FILTERS
 	open_dialog.file_selected.connect(open_path)
 	save_dialog.file_selected.connect(save_to)
-	confirm_dialog.confirmed.connect(_on_confirmed)
 	editor.history_handler.changed.connect(_refresh_title)
 	_open_initial()
 
@@ -65,17 +62,20 @@ func confirm_discard(callable: Callable) -> void:
 		callable.call()
 		return
 	
-	confirm("Discard unsaved changes?", callable)
+	confirm("Discard Changes", "Discard unsaved changes?", "Discard", callable)
 
 
-func confirm(text: String, callable: Callable) -> void:
-	_pending = callable
-	confirm_dialog.dialog_text = text
-	confirm_dialog.popup_centered()
+func confirm(title: String, text: String, action: String, callable: Callable) -> void:
+	UIConfirm.ask(editor.interface_handler.hud, title, text, action, callable)
 
 
 func reset_level() -> void:
-	confirm("Reset the level? Everything in it will be removed.", _start_new_level)
+	confirm(
+			"Reset Level",
+			"Reset the level? Everything in it will be removed.",
+			"Reset",
+			_start_new_level,
+	)
 
 
 func new_level() -> void:
@@ -240,10 +240,3 @@ func _read_session_path() -> String:
 		return ""
 	
 	return config.get_value("session", "path", "")
-
-
-func _on_confirmed() -> void:
-	var callable: Callable = _pending
-	_pending = Callable()
-	if callable.is_valid():
-		callable.call()

@@ -141,6 +141,58 @@ func reorder_objects(objects: Array[GameObject], to_front: bool) -> void:
 	).undo(_restore_indices.bind(sorted, before)).commit()
 
 
+func can_move_to_layer(object: GameObject, layer: LevelLayer) -> bool:
+	return (
+			not layer.locked
+			and editor.level_handler.active_area.get_layer_of(object) != layer
+			and not (object.id == LDLevelHandler.PLAYER_ID and layer.is_effective_decoration())
+	)
+
+
+func move_to_layer(objects: Array[GameObject], layer: LevelLayer) -> void:
+	var moved: Array[GameObject] = objects.filter(
+			func(object: GameObject) -> bool: return can_move_to_layer(object, layer)
+	)
+	if moved.is_empty():
+		return
+	
+	moved.sort_custom(
+			func(a: GameObject, b: GameObject) -> bool:
+				return a.get_index() < b.get_index()
+	)
+	var area: LevelArea = editor.level_handler.active_area
+	var action: LDHistoryHandler.Action = editor.history_handler.create(
+			"Move to %s" % editor.level_handler.get_layer_label(layer)
+	)
+	for object: GameObject in moved:
+		action.do(move_object_to.bind(object, layer, -1)).undo(
+				move_object_to.bind(object, area.get_layer_of(object), object.get_index())
+		)
+	
+	action.commit()
+	editor.level_handler.set_active_layer(layer)
+
+
+func move_to_neighbour_layer(objects: Array[GameObject], direction: int) -> void:
+	if objects.is_empty():
+		return
+	
+	var level: LDLevelHandler = editor.level_handler
+	var origin: LevelLayer = level.active_area.get_layer_of(objects.back())
+	var target: LevelLayer = level.get_neighbour(origin, direction)
+	while target and target.locked:
+		target = level.get_neighbour(target, direction)
+	
+	if target:
+		move_to_layer(objects, target)
+
+
+func move_object_to(object: GameObject, layer: LevelLayer, at: int) -> void:
+	object.get_parent().remove_child(object)
+	layer.add_object(object, at)
+	notify_changed()
+
+
 func queue_addition(action: LDHistoryHandler.Action, object: GameObject, layer: LevelLayer) -> void:
 	action.do(_attach.bind(object, layer, BY_PLACEMENT)).undo(
 			_detach.bind(object)

@@ -1,0 +1,35 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/widgets/widget_checklist/widget_checklist.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/down.svg" id="2_down"]
+
+[node name="WidgetChecklist" type="HBoxContainer" node_paths=PackedStringArray("label", "button")]
+offset_right = 144.0
+offset_bottom = 29.0
+size_flags_horizontal = 3
+script = ExtResource("1_script")
+label = NodePath("Label")
+button = NodePath("Button")
+metadata/gdss_mode = 1
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "checklist"
+metadata/gdss_overrides = "font_size: 24"
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Button" type="Button" parent="."]
+custom_minimum_size = Vector2(180, 0)
+layout_mode = 2
+focus_mode = 0
+text = "All"
+icon = ExtResource("2_down")
+alignment = 0
+icon_alignment = 2
+expand_icon = false
+clip_text = true
+text_overrun_behavior = 3
+metadata/gdss_classes = PackedStringArray("PickerField")

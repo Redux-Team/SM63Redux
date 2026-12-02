@@ -14,9 +14,13 @@ const SCENES: Dictionary[StringName, String] = {
 	&"Vector2": "res://game/widgets/widget_vector2/widget_vector2.tscn",
 	&"Vector2i": "res://game/widgets/widget_vector2/widget_vector2.tscn",
 	&"vector2_range": ("res://game/widgets/widget_vector2_range/widget_vector2_range.tscn"),
-	&"Texture2D": "res://game/widgets/widget_texture/widget_texture.tscn",
+	&"Texture2D": "res://game/widgets/widget_picker/widget_picker.tscn",
+	&"picker": "res://game/widgets/widget_picker/widget_picker.tscn",
 	&"flags": "res://game/widgets/widget_flags/widget_flags.tscn",
 	&"Color": "res://game/widgets/widget_color/widget_color.tscn",
+	&"segmented": "res://game/widgets/widget_segmented/widget_segmented.tscn",
+	&"swatches": "res://game/widgets/widget_swatches/widget_swatches.tscn",
+	&"checklist": "res://game/widgets/widget_checklist/widget_checklist.tscn",
 }
 
 static var _registered: Dictionary[StringName, PackedScene] = {}
@@ -58,13 +62,13 @@ static func create(property_binding: PropertyBinding) -> PropertyWidget:
 
 static func _set_editable(node: Node, editable: bool) -> void:
 	for child: Node in node.get_children():
-		if child is BaseButton:
+		if child is BaseButton and (child as BaseButton).disabled == editable:
 			(child as BaseButton).disabled = not editable
 			GDSS.refresh(child)
-		elif child is LineEdit:
+		elif child is LineEdit and (child as LineEdit).editable != editable:
 			(child as LineEdit).editable = editable
 			GDSS.refresh(child)
-		elif child is TextEdit:
+		elif child is TextEdit and (child as TextEdit).editable != editable:
 			(child as TextEdit).editable = editable
 			GDSS.refresh(child)
 		elif child is Slider:

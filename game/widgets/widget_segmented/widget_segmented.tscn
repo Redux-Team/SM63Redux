@@ -1,0 +1,30 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/widgets/widget_segmented/widget_segmented.gd" id="1_script"]
+
+[node name="WidgetSegmented" type="HBoxContainer" unique_id=1520331801 node_paths=PackedStringArray("label", "segments")]
+offset_right = 144.0
+offset_bottom = 29.0
+size_flags_horizontal = 3
+script = ExtResource("1_script")
+label = NodePath("Label")
+segments = NodePath("Track/Segments")
+metadata/gdss_mode = 1
+
+[node name="Label" type="Label" parent="." unique_id=1520331802]
+layout_mode = 2
+text = "segmented"
+metadata/gdss_overrides = "font_size: 24"
+
+[node name="Control" type="Control" parent="." unique_id=1520331803]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Track" type="PanelContainer" parent="." unique_id=1520331804]
+layout_mode = 2
+size_flags_vertical = 4
+metadata/gdss_classes = PackedStringArray("Inset")
+
+[node name="Segments" type="HBoxContainer" parent="Track" unique_id=1520331805]
+layout_mode = 2
+theme_override_constants/separation = 2

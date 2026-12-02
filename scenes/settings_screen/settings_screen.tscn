@@ -21,7 +21,7 @@ grow_vertical = 2
 script = ExtResource("2_ht7oo")
 category_container = NodePath("MarginContainer/HBoxContainer/VBoxContainer/VBoxContainer")
 category_label = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Label")
-widget_container = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer")
+widget_container = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card/ScrollContainer/VBoxContainer")
 metadata/gdss_mode = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1703419586]
@@ -94,13 +94,18 @@ metadata/gdss_classes = PackedStringArray("Subheader")
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=2080172389]
+[node name="Card" type="PanelContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=2080172390]
+layout_mode = 2
+size_flags_vertical = 3
+metadata/gdss_classes = PackedStringArray("Card")
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card" unique_id=2080172389]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 metadata/gdss_mode = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/ScrollContainer" unique_id=1125880895]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card/ScrollContainer" unique_id=1125880895]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8

@@ -38,6 +38,12 @@ static func set_active(button: Control, active: bool) -> void:
 		GDSS.remove_class(button, ACTIVE_CLASS)
 
 
+static func clear(container: Node) -> void:
+	for child: Node in container.get_children():
+		container.remove_child(child)
+		child.queue_free()
+
+
 static func set_disabled(button: BaseButton, disabled: bool) -> void:
 	if button == null or button.disabled == disabled:
 		return

@@ -28,8 +28,7 @@ func edit(entry: ObjectRegistry.Entry, values: Dictionary, on_change: Callable) 
 
 
 func _build() -> void:
-	for child: Node in container.get_children():
-		child.queue_free()
+	LD.clear(container)
 	_bindings.clear()
 	var sample: GameObject = \
 			ObjectRegistry.spawn(ObjectData.create(_entry.id), GameObject.Context.EDITOR)
@@ -59,7 +58,12 @@ func _build() -> void:
 			first = false
 			section = property.group
 			_add_header(String(section) if not section.is_empty() else "Properties")
-		_add_row(property.key, property.coerce(null), property.get_label(), property.to_info())
+		_add_row(
+				property.key,
+				property.coerce(null),
+				property.get_label(),
+				property.to_info(sample.icon),
+		)
 	
 	sample.free()
 	empty_label.visible = _bindings.is_empty()

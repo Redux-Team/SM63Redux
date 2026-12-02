@@ -264,6 +264,24 @@ script = ExtResource("2_shortcut")
 action = &"ld_layer_down"
 events = Array[InputEvent]([SubResource("ev62"), SubResource("ev63")])
 
+[sub_resource type="InputEventKey" id="ev_mlf"]
+shift_pressed = true
+keycode = 4194323
+
+[sub_resource type="Resource" id="sc_mlf"]
+script = ExtResource("2_shortcut")
+action = &"ld_move_to_layer_front"
+events = Array[InputEvent]([SubResource("ev_mlf")])
+
+[sub_resource type="InputEventKey" id="ev_mlb"]
+shift_pressed = true
+keycode = 4194324
+
+[sub_resource type="Resource" id="sc_mlb"]
+script = ExtResource("2_shortcut")
+action = &"ld_move_to_layer_back"
+events = Array[InputEvent]([SubResource("ev_mlb")])
+
 [sub_resource type="InputEventJoypadButton" id="ev65"]
 button_index = 14
 
@@ -561,4 +579,4 @@ events = Array[InputEvent]([SubResource("ev_confirm"), SubResource("ev_confirm_k
 
 [resource]
 script = ExtResource("1_map")
-shortcuts = Array[ExtResource("2_shortcut")]([SubResource("sc2"), SubResource("sc5"), SubResource("sc7"), SubResource("sc9"), SubResource("sc11"), SubResource("sc13"), SubResource("sc16"), SubResource("sc18"), SubResource("sc21"), SubResource("sc23"), SubResource("sc25"), SubResource("sc27"), SubResource("sc29"), SubResource("sc32"), SubResource("sc34"), SubResource("sc37"), SubResource("sc40"), SubResource("sc42"), SubResource("sc44"), SubResource("sc46"), SubResource("sc48"), SubResource("sc50"), SubResource("sc52"), SubResource("sc54"), SubResource("sc56"), SubResource("sc58"), SubResource("sc61"), SubResource("sc64"), SubResource("sc66"), SubResource("sc68"), SubResource("sc70"), SubResource("sc72"), SubResource("sc74"), SubResource("sc76"), SubResource("sc78"), SubResource("sc80"), SubResource("sc82"), SubResource("sc84"), SubResource("sc132"), SubResource("sc134"), SubResource("sc86"), SubResource("sc89"), SubResource("sc92"), SubResource("sc94"), SubResource("sc96"), SubResource("sc98"), SubResource("sc100"), SubResource("sc103"), SubResource("sc106"), SubResource("sc109"), SubResource("sc112"), SubResource("sc114"), SubResource("sc116"), SubResource("sc118"), SubResource("sc120"), SubResource("sc122"), SubResource("sc124"), SubResource("sc126"), SubResource("sc128"), SubResource("sc130"), SubResource("sc_confirm")])
+shortcuts = Array[ExtResource("2_shortcut")]([SubResource("sc_mlf"), SubResource("sc_mlb"), SubResource("sc2"), SubResource("sc5"), SubResource("sc7"), SubResource("sc9"), SubResource("sc11"), SubResource("sc13"), SubResource("sc16"), SubResource("sc18"), SubResource("sc21"), SubResource("sc23"), SubResource("sc25"), SubResource("sc27"), SubResource("sc29"), SubResource("sc32"), SubResource("sc34"), SubResource("sc37"), SubResource("sc40"), SubResource("sc42"), SubResource("sc44"), SubResource("sc46"), SubResource("sc48"), SubResource("sc50"), SubResource("sc52"), SubResource("sc54"), SubResource("sc56"), SubResource("sc58"), SubResource("sc61"), SubResource("sc64"), SubResource("sc66"), SubResource("sc68"), SubResource("sc70"), SubResource("sc72"), SubResource("sc74"), SubResource("sc76"), SubResource("sc78"), SubResource("sc80"), SubResource("sc82"), SubResource("sc84"), SubResource("sc132"), SubResource("sc134"), SubResource("sc86"), SubResource("sc89"), SubResource("sc92"), SubResource("sc94"), SubResource("sc96"), SubResource("sc98"), SubResource("sc100"), SubResource("sc103"), SubResource("sc106"), SubResource("sc109"), SubResource("sc112"), SubResource("sc114"), SubResource("sc116"), SubResource("sc118"), SubResource("sc120"), SubResource("sc122"), SubResource("sc124"), SubResource("sc126"), SubResource("sc128"), SubResource("sc130"), SubResource("sc_confirm")])

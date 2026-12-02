@@ -17,6 +17,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		clear()
 	elif editor.is_shortcut(event, &"ld_delete"):
 		editor.object_handler.remove_objects(get_objects())
+	elif editor.is_shortcut(event, &"ld_move_to_layer_front"):
+		editor.object_handler.move_to_neighbour_layer(get_objects(), 1)
+	elif editor.is_shortcut(event, &"ld_move_to_layer_back"):
+		editor.object_handler.move_to_neighbour_layer(get_objects(), -1)
 	else:
 		return
 	

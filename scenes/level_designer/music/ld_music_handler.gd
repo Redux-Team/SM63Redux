@@ -13,8 +13,7 @@ const BAR_CLEARANCE: float = 8.0
 @export var song_icon: TextureRect
 @export var song_clip: Control
 @export var song_label: Label
-@export var left_bar: Control
-@export var right_bar: Control
+@export var anchor_bar: Control
 
 var _track: MusicTrack
 var _tween: Tween
@@ -79,8 +78,9 @@ func _announce() -> void:
 	
 	song_panel.show()
 	_set_reveal(0.0)
-	var shown: float = left_bar.position.y + (left_bar.size.y - song_panel.size.y) * 0.5
-	var hidden: float = -song_panel.size.y
+	var anchor: Rect2 = _anchor_rect()
+	var shown: float = anchor.position.y - BAR_CLEARANCE - song_panel.size.y
+	var hidden: float = anchor.position.y + (anchor.size.y - song_panel.size.y) * 0.5
 	_tween = create_tween()
 	if not Settings.ui.animations.current_value:
 		_set_reveal(1.0)
@@ -124,8 +124,9 @@ func _set_reveal(amount: float) -> void:
 			song_panel.get_theme_stylebox(&"panel").get_minimum_size()
 			+ Vector2(song_icon.custom_minimum_size.x, line)
 	)
-	var start: float = left_bar.get_rect().end.x + BAR_CLEARANCE
-	var room: float = right_bar.position.x - BAR_CLEARANCE - start
+	var anchor: Rect2 = _anchor_rect()
+	var start: float = anchor.position.x
+	var room: float = anchor.size.x
 	var reveal: float = clampf(
 			amount * song_label.size.x,
 			0.0,
@@ -138,4 +139,9 @@ func _set_reveal(amount: float) -> void:
 			+ (reveal + song_row.get_theme_constant(&"separation") if song_clip.visible else 0.0)
 	)
 	song_panel.size = Vector2(width, chrome.y)
-	song_panel.position.x = start + (room - width) * 0.5
+	song_panel.position.x = start
+
+
+func _anchor_rect() -> Rect2:
+	var parent: Control = song_panel.get_parent() as Control
+	return parent.get_global_transform().affine_inverse() * anchor_bar.get_global_rect()

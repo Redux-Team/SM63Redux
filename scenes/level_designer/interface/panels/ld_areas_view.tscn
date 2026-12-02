@@ -15,15 +15,64 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="Columns" type="HBoxContainer" parent="."]
+[node name="Columns" type="BoxContainer" parent="."]
 layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="ListColumn" type="VBoxContainer" parent="Columns"]
 layout_mode = 2
-custom_minimum_size = Vector2(200, 0)
+custom_minimum_size = Vector2(260, 0)
 size_flags_horizontal = 1
 theme_override_constants/separation = 8
+
+[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+focus_mode = 0
+icon = ExtResource("1_r")
+expand_icon = true
+metadata/tooltip = "Add Area"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+focus_mode = 0
+icon = ExtResource("2_r")
+expand_icon = true
+metadata/tooltip = "Move Area Up"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+focus_mode = 0
+icon = ExtResource("3_r")
+expand_icon = true
+metadata/tooltip = "Move Area Down"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar"]
+layout_mode = 2
+custom_minimum_size = Vector2(22, 22)
+focus_mode = 0
+icon = ExtResource("4_r")
+expand_icon = true
+metadata/tooltip = "Remove Area"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon", "Danger")
 
 [node name="ListInset" type="PanelContainer" parent="Columns/ListColumn"]
 layout_mode = 2
@@ -40,61 +89,6 @@ layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="CountLabel" type="Label" parent="Columns/ListColumn"]
-layout_mode = 2
-modulate = Color(1, 1, 1, 0.55)
-horizontal_alignment = 1
-metadata/gdss_classes = PackedStringArray("Mute")
-
-[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
-custom_minimum_size = Vector2(34, 34)
-focus_mode = 0
-icon = ExtResource("1_r")
-expand_icon = true
-metadata/tooltip = "Add Area"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
-custom_minimum_size = Vector2(34, 34)
-focus_mode = 0
-icon = ExtResource("2_r")
-expand_icon = true
-metadata/tooltip = "Move Area Up"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
-custom_minimum_size = Vector2(34, 34)
-focus_mode = 0
-icon = ExtResource("3_r")
-expand_icon = true
-metadata/tooltip = "Move Area Down"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
-custom_minimum_size = Vector2(34, 34)
-focus_mode = 0
-icon = ExtResource("4_r")
-expand_icon = true
-metadata/tooltip = "Remove Area"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton", "Danger")
-
 [node name="Detail" type="VBoxContainer" parent="Columns"]
 layout_mode = 2
 custom_minimum_size = Vector2(240, 0)
@@ -110,13 +104,31 @@ layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Spacer" type="Control" parent="Columns/Detail/DetailInset/Rows"]
+[node name="Preview" type="TextureRect" parent="Columns/Detail/DetailInset/Rows"]
+custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
-size_flags_vertical = 3
-mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
 
-[node name="SwitchButton" type="Button" parent="Columns/Detail/DetailInset/Rows"]
+[node name="CountLabel" type="Label" parent="Columns/Detail/DetailInset/Rows"]
 layout_mode = 2
+metadata/gdss_classes = PackedStringArray("FieldLabel")
+
+[node name="Buttons" type="HBoxContainer" parent="Columns/Detail/DetailInset/Rows"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="EditBackgroundButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
+focus_mode = 0
+custom_minimum_size = Vector2(0, 34)
+text = "Edit Background"
+metadata/gdss_classes = PackedStringArray("EditorButton", "Action")
+
+[node name="SwitchButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons"]
+layout_mode = 2
+size_flags_horizontal = 3
 custom_minimum_size = Vector2(0, 34)
 text = "Switch to This Area"
 metadata/gdss_classes = PackedStringArray("Primary")

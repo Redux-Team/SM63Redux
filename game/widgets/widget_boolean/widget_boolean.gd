@@ -20,7 +20,6 @@ func _on_toggle_toggled(toggled_on: bool) -> void:
 
 
 func _update_state(toggled_on: bool) -> void:
-	if toggled_on:
-		GDSS.set_state(toggle_dot, "on")
-	else:
-		GDSS.clear_state(toggle_dot)
+	var state: String = "on" if toggled_on else ""
+	if GDSS.get_state(toggle_dot) != state:
+		GDSS.set_state(toggle_dot, state)

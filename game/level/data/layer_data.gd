@@ -11,6 +11,8 @@ var is_decoration: bool = false
 var silhouette: bool = true
 var enabled: bool = true
 var editor_visible: bool = true
+var locked: bool = false
+var color_tag: int = 0
 var group: StringName = &""
 var objects: Array[ObjectData] = []
 
@@ -33,6 +35,8 @@ static func from_dict(dict: Dictionary) -> LayerData:
 	data.silhouette = dict.get("silhouette", true)
 	data.enabled = dict.get("enabled", true)
 	data.editor_visible = dict.get("visible", true)
+	data.locked = dict.get("locked", false)
+	data.color_tag = dict.get("color_tag", 0)
 	data.group = StringName(dict.get("group", ""))
 	for object: Dictionary in dict.get("objects", []):
 		data.objects.append(ObjectData.from_dict(object))
@@ -54,6 +58,8 @@ func to_dict() -> Dictionary:
 		"silhouette": silhouette,
 		"enabled": enabled,
 		"visible": editor_visible,
+		"locked": locked,
+		"color_tag": color_tag,
 		"group": group,
 		"objects": object_dicts,
 	}

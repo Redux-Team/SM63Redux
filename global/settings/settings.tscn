@@ -14,6 +14,7 @@
 [ext_resource type="Script" uid="uid://dqx6u66fpb5ys" path="res://global/settings/types/settings_type_float.gd" id="11_float"]
 [ext_resource type="Script" uid="uid://wbytn3c5m6h8" path="res://global/settings/types/settings_type_boolean.gd" id="12_boolean"]
 [ext_resource type="Script" uid="uid://bjib53snokv2m" path="res://global/settings/types/settings_type_input.gd" id="13_action"]
+[ext_resource type="Script" path="res://global/settings/types/settings_type_checklist.gd" id="17_checklist"]
 [ext_resource type="Resource" uid="uid://cl8s3fijrsyxv" path="res://global/settings/presets/classic.tres" id="14_classic"]
 [ext_resource type="Resource" uid="uid://b2v8i8nuklxr3" path="res://global/settings/presets/modern.tres" id="15_modern"]
 
@@ -358,12 +359,14 @@ setting_key = "faster_death"
 requires_apply = false
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Level Designer" type="Node" parent="." node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length")]
+[node name="Level Designer" type="Node" parent="." node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size")]
 script = ExtResource("16_level_designer")
 tooltip_delay = NodePath("Tooltip Delay")
 editor_music = NodePath("Editor Music")
 loop_music = NodePath("Loop Editor Music")
 player_ghost_length = NodePath("Player Ghost Length")
+layout = NodePath("Layout")
+ui_size = NodePath("UI Size")
 
 [node name="Tooltip Delay" type="Node" parent="Level Designer"]
 script = ExtResource("11_float")
@@ -377,10 +380,8 @@ requires_apply = false
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
 
 [node name="Editor Music" type="Node" parent="Level Designer"]
-script = ExtResource("10_list")
-options = PackedStringArray("Shuffle", "Off")
-setting_key = "editor_music"
-metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+script = ExtResource("17_checklist")
+setting_key = "editor_tracks"
 
 [node name="Loop Editor Music" type="Node" parent="Level Designer"]
 script = ExtResource("12_boolean")
@@ -398,6 +399,20 @@ slider_text = "%ds"
 setting_key = "player_ghost_length"
 requires_apply = false
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
+
+[node name="Layout" type="Node" parent="Level Designer" unique_id=1846203311]
+script = ExtResource("10_list")
+options = PackedStringArray("Docked", "Thumb Rails", "Command Bar")
+setting_key = "ld_layout"
+requires_apply = false
+metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+
+[node name="UI Size" type="Node" parent="Level Designer" unique_id=1846203312]
+script = ExtResource("10_list")
+options = PackedStringArray("Auto", "Compact", "Comfortable", "Large")
+setting_key = "ld_ui_size"
+requires_apply = false
+metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
 [node name="Misc" type="Node" parent="." unique_id=1016970897 node_paths=PackedStringArray("language", "force_touch_controls", "discord_rpc")]
 script = ExtResource("9_misc")

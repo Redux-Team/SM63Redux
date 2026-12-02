@@ -2,6 +2,10 @@ class_name LDAreaPanel
 extends LDPanel
 
 const ROW_CLASS: String = "ListRow"
+const NAME_CLASS: String = "FieldValue"
+const THUMBNAIL_SIZE: Vector2 = Vector2(56.0, 32.0)
+const ROW_HEIGHT: float = 40.0
+const ROW_PADDING: float = 6.0
 const WAVE_MASK: Texture2D = preload("uid://c0rwnbt8w3qel")
 
 @export var row_container: VBoxContainer
@@ -12,6 +16,9 @@ const WAVE_MASK: Texture2D = preload("uid://c0rwnbt8w3qel")
 @export var remove_button: BaseButton
 @export var detail_container: VBoxContainer
 @export var switch_button: BaseButton
+@export var preview: TextureRect
+@export var edit_background_button: BaseButton
+@export var background_panel: LDPanel
 
 var _rows: Array[Button] = []
 var _row_group: ButtonGroup = ButtonGroup.new()
@@ -29,6 +36,8 @@ func _setup() -> void:
 	move_down_button.pressed.connect(func() -> void: level.move_area(_selected, 1))
 	remove_button.pressed.connect(_on_remove)
 	switch_button.pressed.connect(_switch)
+	edit_background_button.pressed.connect(background_panel.open)
+	level.background_changed.connect(_refresh.unbind(1))
 	_name_binding = PropertyBinding.new(
 			func() -> Variant: return _selected.area_name if _selected else "",
 			func(value: Variant) -> void: level.rename_area(_selected, value),
@@ -36,8 +45,9 @@ func _setup() -> void:
 			{ "type": TYPE_STRING },
 	)
 	var widget: PropertyWidget = PropertyWidget.create(_name_binding)
+	LDForm.compact(widget)
 	detail_container.add_child(widget)
-	detail_container.move_child(widget, 0)
+	detail_container.move_child(widget, 1)
 
 
 func _on_open() -> void:
@@ -60,37 +70,98 @@ func _refresh() -> void:
 	
 	for row: Button in _rows:
 		row.button_group = null
-		row.queue_free()
 	_rows.clear()
+	LD.clear(row_container)
 	
 	for i: int in level.areas.size():
 		var area: LevelArea = level.areas[i]
-		var row: Button = Button.new()
-		row.text = area.area_name if not area.area_name.is_empty() else "Area %d" % (i + 1)
-		row.toggle_mode = true
-		row.button_group = _row_group
-		row.focus_mode = Control.FOCUS_NONE
-		row.alignment = HORIZONTAL_ALIGNMENT_LEFT
-		row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-		row.set_pressed_no_signal(area == _selected)
-		row.pressed.connect(_select.bind(area))
-		GDSS.add_class(row, ROW_CLASS)
+		var row: Button = _area_row(area, i)
 		row_container.add_child(row)
 		_rows.append(row)
 	
 	var at: int = level.areas.find(_selected)
-	var count: int = _selected.get_all_objects().size()
-	count_label.text = "%d %s" % [count, "object" if count == 1 else "objects"]
+	count_label.text = "%s in %d %s" % [
+		_objects_text(_selected),
+		_selected.get_layers().size(),
+		"layer" if _selected.get_layers().size() == 1 else "layers",
+	]
 	LD.set_disabled(move_up_button, at <= 0)
 	LD.set_disabled(move_down_button, at >= level.areas.size() - 1)
 	LD.set_disabled(remove_button, level.areas.size() <= 1)
 	LD.set_disabled(switch_button, _selected == level.active_area)
+	LD.set_disabled(edit_background_button, _selected != level.active_area)
+	Tooltip.set_text(
+			edit_background_button,
+			"" if _selected == level.active_area else "Switch to this area to edit its background",
+	)
+	preview.texture = LevelBackground.thumbnail_for(view, _selected.background, _refresh)
 	_name_binding.refresh()
 
 
 func _select(area: LevelArea) -> void:
 	_selected = area
 	_refresh()
+
+
+func _area_row(area: LevelArea, index: int) -> Button:
+	var row: Button = Button.new()
+	row.toggle_mode = true
+	row.button_group = _row_group
+	row.focus_mode = Control.FOCUS_NONE
+	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	row.custom_minimum_size.y = ROW_HEIGHT
+	row.set_pressed_no_signal(area == _selected)
+	row.pressed.connect(_select.bind(area))
+	row.gui_input.connect(_on_row_input.bind(area))
+	GDSS.add_class(row, ROW_CLASS)
+	Tooltip.set_text(row, "Double-click to switch to this area")
+	
+	var body: HBoxContainer = HBoxContainer.new()
+	body.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	body.offset_left = ROW_PADDING
+	body.offset_right = -ROW_PADDING
+	body.add_theme_constant_override(&"separation", 8)
+	var thumbnail: TextureRect = TextureRect.new()
+	thumbnail.texture = LevelBackground.thumbnail_for(view, area.background, _refresh)
+	thumbnail.custom_minimum_size = THUMBNAIL_SIZE
+	thumbnail.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	thumbnail.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
+	thumbnail.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	body.add_child(thumbnail)
+	
+	var title: Label = _row_label(
+			area.area_name if not area.area_name.is_empty() else "Area %d" % (index + 1),
+			NAME_CLASS,
+	)
+	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	body.add_child(title)
+	row.add_child(body)
+	return row
+
+
+func _row_label(text: String, gdss_class: String) -> Label:
+	var label: Label = Label.new()
+	label.text = text
+	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	GDSS.set_classes(label, PackedStringArray([gdss_class]))
+	return label
+
+
+func _objects_text(area: LevelArea) -> String:
+	var count: int = area.get_all_objects().size()
+	return "%d %s" % [count, "object" if count == 1 else "objects"]
+
+
+func _on_row_input(event: InputEvent, area: LevelArea) -> void:
+	var click: InputEventMouseButton = event as InputEventMouseButton
+	if click and click.double_click and click.button_index == MOUSE_BUTTON_LEFT:
+		_select(area)
+		_switch()
 
 
 func _switch() -> void:
@@ -117,15 +188,10 @@ func _on_remove() -> void:
 		level.remove_area(area)
 		return
 	
-	var dialog: ConfirmationDialog = ConfirmationDialog.new()
-	dialog.title = "Remove Area"
-	dialog.dialog_text = "Remove \"%s\" and its %d object(s)?" % [
-		area.area_name,
-		count,
-	]
-	dialog.confirmed.connect(level.remove_area.bind(area))
-	dialog.visibility_changed.connect(func() -> void:
-			if not dialog.visible:
-				dialog.queue_free())
-	view.add_child(dialog)
-	dialog.popup_centered()
+	UIConfirm.ask(
+			view,
+			"Remove Area",
+			"Remove %s and the %s in it?" % [area.area_name, _objects_text(area)],
+			"Remove",
+			level.remove_area.bind(area),
+	)

@@ -17,20 +17,92 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="Columns" type="HBoxContainer" parent="." unique_id=1599652640]
+[node name="Columns" type="BoxContainer" parent="." unique_id=1599652640]
 layout_mode = 2
 theme_override_constants/separation = 14
 
 [node name="ListColumn" type="VBoxContainer" parent="Columns" unique_id=611756504]
-custom_minimum_size = Vector2(190, 0)
+custom_minimum_size = Vector2(260, 0)
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="PresetOption" type="OptionButton" parent="Columns/ListColumn" unique_id=870641305]
+[node name="PresetButton" type="Button" parent="Columns/ListColumn" unique_id=870641305]
 layout_mode = 2
 focus_mode = 0
+text = "Choose Preset..."
+alignment = 0
 metadata/tooltip = "Replace this area's background with a preset"
 metadata/tooltip_mode = 4
+metadata/gdss_classes = PackedStringArray("PickerField")
+
+[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn" unique_id=795961783]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=897236761]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("1_r")
+expand_icon = true
+metadata/tooltip = "Add Layer"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="AddGroupButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=385742457]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("2_r")
+expand_icon = true
+metadata/tooltip = "Add Group"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="DuplicateButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=1055353225]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("6_r")
+expand_icon = true
+metadata/tooltip = "Duplicate"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=1859774935]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("3_r")
+expand_icon = true
+metadata/tooltip = "Move Up"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=36552553]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("4_r")
+expand_icon = true
+metadata/tooltip = "Move Down"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon")
+
+[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar" unique_id=2008624379]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+
+[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=942052697]
+custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("5_r")
+expand_icon = true
+metadata/tooltip = "Remove"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("MiniIcon", "Danger")
 
 [node name="ListInset" type="PanelContainer" parent="Columns/ListColumn" unique_id=1300955279]
 layout_mode = 2
@@ -46,75 +118,6 @@ horizontal_scroll_mode = 0
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
-
-[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn" unique_id=795961783]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=897236761]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("1_r")
-expand_icon = true
-metadata/tooltip = "Add Layer"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="AddGroupButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=385742457]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("2_r")
-expand_icon = true
-metadata/tooltip = "Add Group"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="DuplicateButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=1055353225]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("6_r")
-expand_icon = true
-metadata/tooltip = "Duplicate"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=1859774935]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("3_r")
-expand_icon = true
-metadata/tooltip = "Move Up"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=36552553]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("4_r")
-expand_icon = true
-metadata/tooltip = "Move Down"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar" unique_id=2008624379]
-layout_mode = 2
-size_flags_horizontal = 3
-mouse_filter = 2
-
-[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=942052697]
-custom_minimum_size = Vector2(34, 34)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("5_r")
-expand_icon = true
-metadata/tooltip = "Remove"
-metadata/tooltip_mode = 0
-metadata/gdss_classes = PackedStringArray("IconButton", "Danger")
 
 [node name="Detail" type="VBoxContainer" parent="Columns" unique_id=1307962120]
 custom_minimum_size = Vector2(300, 0)

@@ -16,3 +16,7 @@ func _name(widget_name: String) -> void:
 func _value(widget_value: Variant) -> void:
 	if not line_edit.has_focus():
 		line_edit.text = str(widget_value)
+
+
+func set_placeholder(text: String) -> void:
+	line_edit.placeholder_text = text

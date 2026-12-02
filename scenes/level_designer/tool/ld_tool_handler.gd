@@ -69,6 +69,9 @@ func set_tool(tool: LDTool) -> void:
 
 
 func arm(entry: ObjectRegistry.Entry, values: Dictionary = {}) -> void:
+	if entry and not entry.browsable:
+		return
+	
 	armed = entry
 	placement_values = values
 	armed_changed.emit(entry)
