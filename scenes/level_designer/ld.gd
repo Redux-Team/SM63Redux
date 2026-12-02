@@ -5,9 +5,6 @@ signal resumed
 
 const TITLE_SCREEN: String = "uid://dp3ocrpop234v"
 const ACTIVE_CLASS: String = "Active"
-const STATE_UPDATES_PER_FRAME: int = 1
-
-static var _state_queue: Array[BaseButton] = []
 
 @export var world: Node2D
 @export var camera: Camera2D
@@ -46,12 +43,9 @@ static func set_disabled(button: BaseButton, disabled: bool) -> void:
 		return
 	
 	button.disabled = disabled
-	if not _state_queue.has(button):
-		_state_queue.append(button)
 
 
 func _ready() -> void:
-	_state_queue.clear()
 	input_map.apply()
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	for child: Node in get_children():
@@ -59,13 +53,6 @@ func _ready() -> void:
 			(child as LDHandler).setup(self)
 	
 	Singleton.set_discord_activity("Editing a level")
-
-
-func _process(_delta: float) -> void:
-	for i: int in mini(STATE_UPDATES_PER_FRAME, _state_queue.size()):
-		var button: Variant = _state_queue.pop_front()
-		if is_instance_valid(button):
-			GDSS.update_state(button as BaseButton)
 
 
 func set_suspended(suspended: bool) -> void:
