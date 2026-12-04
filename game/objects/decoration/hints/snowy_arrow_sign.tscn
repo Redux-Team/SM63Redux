@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://biebau5gkyju0"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_ld.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_base.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_arrow.png" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bmbxmtxdvm3xj" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_ld.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://krx5bevien4e" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_base.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://dhrubc1jqkosf" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_arrow.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -14,7 +14,6 @@ region = Rect2(-4, -3, 48, 48)
 script = ExtResource("3")
 key = &"arrow_rotation"
 label = "Arrow Rotation"
-type = 2
 default_value = 0.0
 hidden = true
 gizmo = 1
@@ -29,7 +28,6 @@ member = &"rotation_degrees"
 script = ExtResource("3")
 key = &"sign_rotation"
 label = "Sign Rotation"
-type = 2
 default_value = 0.0
 hidden = true
 gizmo = 1
@@ -40,23 +38,23 @@ wrap_value = true
 targets = Array[NodePath]([NodePath("Sprite")])
 member = &"rotation_degrees"
 
-[node name="SnowyArrowSign" type="Node2D"]
+[node name="SnowyArrowSign" type="Node2D" unique_id=922454837]
 script = ExtResource("1")
 id = &"snowy_arrow_sign"
 display_name = "Snowy Arrow Sign"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Hints"
 biome = &"Snow"
 order = 50
 flags = 95
-icon = SubResource("IconAtlas")
 properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 
-[node name="Sprite" type="Sprite2D" parent="."]
-position = Vector2(0, -3)
+[node name="Sprite" type="Sprite2D" parent="." unique_id=1713821709]
+position = Vector2(0, -2)
 texture = ExtResource("4")
 offset = Vector2(0, 3)
 
-[node name="Arrow" type="Sprite2D" parent="."]
+[node name="Arrow" type="Sprite2D" parent="." unique_id=956583864]
 position = Vector2(0, -3)
 texture = ExtResource("5")
