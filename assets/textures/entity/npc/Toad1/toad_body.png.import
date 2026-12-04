@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dx8cko4hmdu7i"
-path="res://.godot/imported/toad_walk_body.png-f692de96b9d50f486feee4013bdc0abb.ctex"
+uid="uid://cfn0u3ej6llm8"
+path="res://.godot/imported/toad_body.png-8dd015dd630aeda5c5db01926f8127f6.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/entity/npc/Toad/toad_walk_body.png"
-dest_files=["res://.godot/imported/toad_walk_body.png-f692de96b9d50f486feee4013bdc0abb.ctex"]
+source_file="res://assets/textures/entity/npc/Toad1/toad_body.png"
+dest_files=["res://.godot/imported/toad_body.png-8dd015dd630aeda5c5db01926f8127f6.ctex"]
 
 [params]
 
