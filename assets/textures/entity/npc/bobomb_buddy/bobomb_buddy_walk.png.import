@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://isqv60rrlao0"
-path="res://.godot/imported/toad_normal_talk.png-471a186eba1b6999e9dc727b62c24626.ctex"
+uid="uid://duw2op8udl0kf"
+path="res://.godot/imported/bobomb_buddy_walk.png-d594fea5aed125edc1f1391dd39e53a1.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/entity/npc/Toad1/toad_normal_talk.png"
-dest_files=["res://.godot/imported/toad_normal_talk.png-471a186eba1b6999e9dc727b62c24626.ctex"]
+source_file="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_walk.png"
+dest_files=["res://.godot/imported/bobomb_buddy_walk.png-d594fea5aed125edc1f1391dd39e53a1.ctex"]
 
 [params]
 

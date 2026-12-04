@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b7n51riao84j0"
-path="res://.godot/imported/toad_happy_talk.png-b4d8557f7b3df3a9778e7d33e6014fe1.ctex"
+uid="uid://crflglle8j605"
+path="res://.godot/imported/toad_angry_talk.png-f656b50285476b52fca1642d127b30cc.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/entity/npc/Toad1/toad_happy_talk.png"
-dest_files=["res://.godot/imported/toad_happy_talk.png-b4d8557f7b3df3a9778e7d33e6014fe1.ctex"]
+source_file="res://assets/textures/entity/npc/toad/toad_angry_talk.png"
+dest_files=["res://.godot/imported/toad_angry_talk.png-f656b50285476b52fca1642d127b30cc.ctex"]
 
 [params]
 

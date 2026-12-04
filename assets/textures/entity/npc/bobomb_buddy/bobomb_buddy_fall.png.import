@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://ccfn1l5lge8nu"
-path="res://.godot/imported/bobomb_buddy_idle.png-f320c4c39d6499b6ad035e725b5d4f2c.ctex"
+uid="uid://dc7otitsqpkk"
+path="res://.godot/imported/bobomb_buddy_fall.png-15de469a2914215445ae85be17d08d8d.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/entity/npc/bobomb buddy/bobomb_buddy_idle.png"
-dest_files=["res://.godot/imported/bobomb_buddy_idle.png-f320c4c39d6499b6ad035e725b5d4f2c.ctex"]
+source_file="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_fall.png"
+dest_files=["res://.godot/imported/bobomb_buddy_fall.png-15de469a2914215445ae85be17d08d8d.ctex"]
 
 [params]
 
