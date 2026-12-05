@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PolygonToplineStyle" format=3 uid="uid://dxrwopweay8xr"]
+
+[ext_resource type="Texture2D" uid="uid://upr110wsyf3m" path="res://assets/textures/terrain/stone/terrain_stone_top_left.png" id="1_hxy87"]
+[ext_resource type="Texture2D" uid="uid://dibqeygcvxq1s" path="res://assets/textures/terrain/stone/terrain_stone_top_right.png" id="2_tixxf"]
+[ext_resource type="Script" uid="uid://b0a30bvojfokg" path="res://game/polygon_styles/polygon_topline_style.gd" id="3_2jc7v"]
+[ext_resource type="Texture2D" uid="uid://bpqo21mtolq28" path="res://assets/textures/terrain/stone/terrain_stone_top.png" id="4_uj2lt"]
+
+[resource]
+script = ExtResource("3_2jc7v")
+style_name = "Stone"
+texture = ExtResource("4_uj2lt")
+width = 28.0
+angle_threshold = 0.6499999999999999
+cap_left = ExtResource("1_hxy87")
+cap_right = ExtResource("2_tixxf")
