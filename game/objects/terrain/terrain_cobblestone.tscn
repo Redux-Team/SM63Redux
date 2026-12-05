@@ -96,7 +96,7 @@ member = &"rng_seed"
 
 [node name="Cobblestone" type="Node2D" unique_id=1491727368 node_paths=PackedStringArray("game_root", "shape", "occluders")]
 script = ExtResource("4_r")
-id = &"terrain_grass_2_2"
+id = &"terrain_cobblestone"
 display_name = "Cobblestone"
 icon = SubResource("AtlasTexture_icon")
 category = &"Solids"
