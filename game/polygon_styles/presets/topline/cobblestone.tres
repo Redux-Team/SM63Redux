@@ -1,0 +1,15 @@
+[gd_resource type="Resource" script_class="PolygonToplineStyle" format=3 uid="uid://du2nahcr127ir"]
+
+[ext_resource type="Texture2D" uid="uid://8f51dnyvjcr0" path="res://assets/textures/terrain/cobblestone/terrain_cobblestone_top_left.png" id="1_vhxis"]
+[ext_resource type="Texture2D" uid="uid://gc3daq0ys73r" path="res://assets/textures/terrain/cobblestone/terrain_cobblestone_top_right.png" id="2_7wbv6"]
+[ext_resource type="Script" uid="uid://b0a30bvojfokg" path="res://game/polygon_styles/polygon_topline_style.gd" id="3_61ad0"]
+[ext_resource type="Texture2D" uid="uid://blpwqb8hmmvwu" path="res://assets/textures/terrain/cobblestone/terrain_cobblestone_top.png" id="4_61ad0"]
+
+[resource]
+script = ExtResource("3_61ad0")
+style_name = "Cobblestone"
+texture = ExtResource("4_61ad0")
+width = 28.0
+angle_threshold = 0.6499999999999999
+cap_left = ExtResource("1_vhxis")
+cap_right = ExtResource("2_7wbv6")
