@@ -62,6 +62,7 @@ func _on_init() -> void:
 	_home_z = sprite.z_index
 	sprite.play(&"flap")
 	path_follow_2d.progress = randf_range(0.0, 300.0)
+	_pick_colors()
 
 
 func can_perch() -> bool:
@@ -124,3 +125,21 @@ func _fly_to(target: Vector2, delta: float) -> bool:
 	if absf(_velocity.x) > 1.0:
 		sprite.flip_h = _velocity.x < 0.0
 	return false
+
+
+func _pick_colors() -> void:
+	var shader: ShaderMaterial = sprite.material as ShaderMaterial
+	var palette: Texture2D = (
+			shader.get_shader_parameter(&"palette_texture") as Texture2D if shader else null
+	)
+	if palette == null:
+		return
+	var random: RandomNumberGenerator = RandomNumberGenerator.new()
+	random.seed = hash(Vector2i(global_position.round()))
+	var row: int = random.randi_range(0, palette.get_height() - 1)
+	for part: Node in sprite.find_children("*", "CanvasItem", true, false):
+		var drawn: CanvasItem = part as CanvasItem
+		if drawn.use_parent_material:
+			drawn.use_parent_material = false
+			drawn.material = shader
+		drawn.set_instance_shader_parameter(&"palette_index", row)

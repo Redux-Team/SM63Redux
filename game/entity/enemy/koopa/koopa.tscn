@@ -240,7 +240,7 @@ animations = [{
 
 [sub_resource type="Resource" id="Component_WalkerStrike"]
 script = ExtResource("hurtbox_component")
-accepted_hitbox_ids = PackedStringArray("spin", "dive", "turbo", "invincible")
+accepted_hitbox_ids = PackedStringArray("spin", "bobomb", "koopa_shell", "dive", "turbo", "invincible")
 override_knockback = true
 knockback = Vector2(350, 50)
 
@@ -270,10 +270,10 @@ expression = "entity.is_landed_on_from_above(hitbox, hurtbox)"
 size = Vector2(16, 12)
 
 [sub_resource type="CircleShape2D" id="Shape_ShellHit"]
-radius = 9.0
+radius = 11.0
 
 [sub_resource type="RectangleShape2D" id="Shape_ShellCollider"]
-size = Vector2(10, 8)
+size = Vector2(18, 14)
 
 [sub_resource type="Curve" id="Curve_Patrol"]
 _limits = [-1.0, 1.0, -1.0, 1.0]
@@ -398,7 +398,7 @@ debug_color = Color(0.61833334, 0.7, 0, 0.41960785)
 [node name="ShellHitBox" type="Area2D" parent="." unique_id=1824071036]
 script = ExtResource("hitbox")
 hitbox_ids = Array[String](["koopa_shell"])
-hit_expression = "abs(velocity.x) > 150"
+hit_expression = "abs(velocity.x) > 150 or last_move_velocity.y < -150"
 damage_type = 1
 has_knockback = true
 
@@ -407,7 +407,7 @@ shape = SubResource("Shape_ShellHit")
 debug_color = Color(0.7, 0, 0, 0.41960785)
 
 [node name="ShellCollider" type="CollisionShape2D" parent="." unique_id=301320718]
-position = Vector2(0, 4)
+position = Vector2(0, 1)
 shape = SubResource("Shape_ShellCollider")
 
 [node name="Carryable" type="Node" parent="." unique_id=2080872389 node_paths=PackedStringArray("entity", "visual", "contact_shape")]

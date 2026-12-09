@@ -1,0 +1,8 @@
+[gd_resource type="ShaderMaterial" format=3]
+
+[ext_resource type="Shader" uid="uid://dbj7imkpljnnh" path="res://shader/silhouette_outline.gdshader" id="1"]
+
+[resource]
+shader = ExtResource("1")
+shader_parameter/outline_color = Color(1, 0, 0, 1)
+shader_parameter/thickness = 1

@@ -9,6 +9,8 @@
 [ext_resource type="Script" path="res://game/entity_data/components/gravity_component.gd" id="7_rnu8e"]
 [ext_resource type="Script" path="res://util/2d/entity_check_area.gd" id="8_rgc2h"]
 [ext_resource type="Material" path="res://game/props/cap_item/metal_effect.tres" id="effect"]
+[ext_resource type="Script" path="res://util/2d/sprite_outline.gd" id="outline_script"]
+[ext_resource type="Material" path="res://game/props/cap_item/clear_outline.tres" id="outline_material"]
 
 [sub_resource type="Resource" id="Resource_7k2cy"]
 resource_name = "spin"
@@ -86,7 +88,7 @@ size = Vector2(10, 3)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_ggtv2"]
 size = Vector2(20, 15)
 
-[node name="MetalCap" type="CharacterBody2D" unique_id=452084446 node_paths=PackedStringArray("sprite", "components_root")]
+[node name="MetalCap" type="CharacterBody2D" unique_id=452084446 node_paths=PackedStringArray("sprite", "components_root", "outline")]
 collision_layer = 0
 collision_mask = 514
 script = ExtResource("1_7msos")
@@ -94,6 +96,7 @@ cap = &"Metal"
 collect_sfx = ExtResource("2_lhfoe")
 sprite = NodePath("Sprite")
 components_root = NodePath("Components")
+outline = NodePath("Outline")
 
 [node name="Sprite" type="Node2D" parent="." unique_id=547135883]
 material = ExtResource("effect")
@@ -126,5 +129,10 @@ script = ExtResource("8_rgc2h")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EntityCheckArea" unique_id=944623179]
 shape = SubResource("RectangleShape2D_ggtv2")
+
+[node name="Outline" type="Node" parent="." node_paths=PackedStringArray("root")]
+script = ExtResource("outline_script")
+root = NodePath("../Sprite")
+material = ExtResource("outline_material")
 
 [connection signal="player_entered" from="EntityCheckArea" to="." method="_on_entity_check_area_player_entered"]

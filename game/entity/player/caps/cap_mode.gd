@@ -16,6 +16,7 @@ var blink_interval_start: float = 0.25
 var blink_interval_end: float = 0.05
 
 var player: Player
+var limit: float = 0.0
 
 var _blink_phase: float = 0.0
 var _effect_shown: bool = false
@@ -26,12 +27,13 @@ func _bind() -> void:
 
 
 func _enter() -> void:
+	limit = duration
 	_blink_phase = 0.0
 	_set_effect_shown(true)
 
 
 func _tick(delta: float) -> void:
-	var remaining: float = duration - time
+	var remaining: float = limit - time
 	if is_timed() and blink_time > 0.0 and remaining <= blink_time:
 		_blink_phase += delta / lerpf(
 				blink_interval_start,
@@ -40,7 +42,7 @@ func _tick(delta: float) -> void:
 		)
 	
 	_set_effect_shown(int(_blink_phase) % 2 == 0)
-	if is_timed() and time >= duration:
+	if is_timed() and time >= limit:
 		end()
 
 
@@ -49,11 +51,11 @@ func _exit() -> void:
 
 
 func get_remaining_ratio() -> float:
-	return clampf(1.0 - time / duration, 0.0, 1.0) if is_timed() else 1.0
+	return clampf(1.0 - time / limit, 0.0, 1.0) if is_timed() else 1.0
 
 
 func is_timed() -> bool:
-	return duration > 0.0 and not permanent
+	return limit > 0.0 and not permanent
 
 
 func get_scale(attribute: StringName) -> float:

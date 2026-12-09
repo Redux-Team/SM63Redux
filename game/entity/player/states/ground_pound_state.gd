@@ -1,7 +1,6 @@
 class_name GroundPoundState
 extends PlayerState
 
-## Hitbox active for the whole ground pound.
 @export var hitbox: HitBox
 @export var fall: GroundPoundFallState
 @export_custom(PROPERTY_HINT_NONE, "suffix:s") var cancel_cooldown: float = 0.4
@@ -46,6 +45,10 @@ func _next() -> StringName:
 	return &"GroundPoundStart" if is_current() else &""
 
 
+func is_striking() -> bool:
+	return _armed
+
+
 func wants_start() -> bool:
 	return (
 			not player.is_on_floor()
@@ -70,7 +73,10 @@ func pierce() -> void:
 
 
 func _sync_hitbox() -> void:
-	var armed: bool = not player.is_swimming()
+	var armed: bool = (
+			not player.is_swimming()
+			and (fall.is_active() or machine.is_active(&"GroundPoundSlam"))
+	)
 	if armed == _armed:
 		return
 	

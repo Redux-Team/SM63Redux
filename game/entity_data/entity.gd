@@ -4,6 +4,8 @@
 extends CharacterBody2D
 
 const STEP_EPSILON: float = 0.05
+const WEDGE_ANGLE_MARGIN: float = 0.01
+const WEDGE_PRESS: float = 60.0
 
 @export var sprite: SpriteRig2D
 @export var components_root: Node
@@ -200,6 +202,10 @@ func enable() -> void:
 		c.enabled = true
 
 
+func is_disabled() -> bool:
+	return _velocity_lock
+
+
 func get_active_state_uptime() -> float:
 	return machine.get_state().time if machine and machine.get_state() else 0.0
 
@@ -211,6 +217,7 @@ func move_and_slide_with_gravity() -> void:
 	var angle: float = gravity.get_angle()
 	velocity = velocity.rotated(angle)
 	move_and_slide()
+	_settle_in_wedge()
 	velocity = velocity.rotated(-angle)
 	if sprite:
 		up_direction = Vector2.UP.rotated(angle)
@@ -238,6 +245,39 @@ func _find_object() -> GameObject:
 		current = current.get_parent()
 	
 	return null
+
+
+func _settle_in_wedge() -> void:
+	if is_on_floor() or velocity.dot(up_direction) > 0.0:
+		return
+	
+	var side_axis: Vector2 = up_direction.orthogonal()
+	var one_side: Vector2 = Vector2.ZERO
+	var other_side: Vector2 = Vector2.ZERO
+	for i: int in get_slide_collision_count():
+		var normal: Vector2 = get_slide_collision(i).get_normal()
+		if normal.dot(up_direction) <= 0.0:
+			continue
+		if normal.dot(side_axis) > 0.0:
+			one_side = normal
+		elif normal.dot(side_axis) < 0.0:
+			other_side = normal
+	if one_side == Vector2.ZERO or other_side == Vector2.ZERO:
+		return
+	var together: Vector2 = (one_side + other_side).normalized()
+	if absf(together.angle_to(up_direction)) > floor_max_angle:
+		return
+	
+	var limit: float = floor_max_angle
+	var kept: Vector2 = velocity
+	floor_max_angle = maxf(
+			absf(one_side.angle_to(up_direction)),
+			absf(other_side.angle_to(up_direction)),
+	) + WEDGE_ANGLE_MARGIN
+	velocity = -up_direction * WEDGE_PRESS
+	move_and_slide()
+	floor_max_angle = limit
+	velocity = kept - up_direction * minf(kept.dot(up_direction), 0.0)
 
 
 func _try_step() -> void:

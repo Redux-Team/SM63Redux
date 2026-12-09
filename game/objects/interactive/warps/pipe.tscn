@@ -1,19 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d20bru484hmte"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/warps/pipe.png" id="2"]
-[ext_resource type="Shader" path="res://shader/palette_swap.gdshader" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/warps/pipe_palette.png" id="4"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="5"]
-[ext_resource type="Script" path="res://game/object/shapes/telescoping_shape.gd" id="6"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bvhnsfmnwobe3" path="res://assets/textures/objects/interactive/warps/pipe.png" id="2"]
+[ext_resource type="Shader" uid="uid://dcb7jh0modabn" path="res://shader/palette_swap.gdshader" id="3"]
+[ext_resource type="Texture2D" uid="uid://d1ejgxow46a1e" path="res://assets/textures/objects/interactive/warps/pipe_palette.png" id="4"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="5"]
+[ext_resource type="Script" uid="uid://dcby08wy0wlup" path="res://game/object/shapes/telescoping_shape.gd" id="6"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -7, 48, 48)
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
-shader = ExtResource("3")
-shader_parameter/palette_texture = ExtResource("4")
 
 [sub_resource type="Resource" id="Resource_2"]
 script = ExtResource("5")
@@ -29,61 +25,52 @@ palette_texture = ExtResource("4")
 targets = Array[NodePath]([NodePath("Shape/Patch")])
 member = &":instance_shader_parameters/palette_index"
 
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_1"]
+shader = ExtResource("3")
+shader_parameter/palette_texture = ExtResource("4")
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
 resource_local_to_scene = true
-size = Vector2(28, 16)
+size = Vector2(28, 30)
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_4"]
-size = Vector2(32, 12)
-
-[node name="Pipe" type="Node2D" node_paths=PackedStringArray("shape", "game_root")]
+[node name="Pipe" type="Node2D" unique_id=767032306 node_paths=PackedStringArray("game_root", "shape")]
 script = ExtResource("1")
 id = &"pipe"
 display_name = "Pipe"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Warps"
 order = 900
 flags = 127
-icon = SubResource("IconAtlas")
-shape = NodePath("Shape")
-game_root = NodePath("Game")
 properties = Array[ExtResource("5")]([SubResource("Resource_2")])
+game_root = NodePath("Game")
+shape = NodePath("Shape")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("patch", "collision_shapes", "start_anchors")]
+[node name="Shape" type="Node2D" parent="." unique_id=583728731 node_paths=PackedStringArray("patch", "collision_shapes")]
 script = ExtResource("6")
 axis = 1
 patch = NodePath("Patch")
-default_units = 1
 max_units = 64
 collision_shapes = [NodePath("../Game/Body/Collision")]
-collision_expand = -4
-start_anchors = [NodePath("../Game/Cap")]
+collision_expand = -4.0
 
-[node name="Patch" type="NinePatchRect" parent="Shape"]
-offset_right = 34
-offset_bottom = 34
-mouse_filter = 2
+[node name="Patch" type="NinePatchRect" parent="Shape" unique_id=46656445]
 material = SubResource("ShaderMaterial_1")
+offset_left = -17.0
+offset_top = -17.0
+offset_right = 17.0
+offset_bottom = 17.0
 texture = ExtResource("2")
 patch_margin_top = 17
 patch_margin_bottom = 1
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="Game" type="Node2D" parent="."]
+[node name="Game" type="Node2D" parent="." unique_id=2038079984]
 
-[node name="Body" type="StaticBody2D" parent="Game"]
+[node name="Body" type="StaticBody2D" parent="Game" unique_id=1061559781]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Game/Body"]
+[node name="Collision" type="CollisionShape2D" parent="Game/Body" unique_id=1646841640]
 shape = SubResource("RectangleShape2D_3")
-
-[node name="Cap" type="StaticBody2D" parent="Game"]
-position = Vector2(0, 7)
-collision_layer = 2
-collision_mask = 0
-
-[node name="Collision" type="CollisionShape2D" parent="Game/Cap"]
-position = Vector2(0, 1)
-shape = SubResource("RectangleShape2D_4")

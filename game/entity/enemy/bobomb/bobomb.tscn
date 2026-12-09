@@ -335,7 +335,7 @@ size = Vector2(8, 14)
 
 [sub_resource type="Resource" id="Resource_glled"]
 script = ExtResource("12_200vj")
-accepted_hitbox_ids = PackedStringArray("spin", "ground_pound", "bobomb", "dive", "turbo", "invincible")
+accepted_hitbox_ids = PackedStringArray("spin", "ground_pound", "bobomb", "koopa_shell", "dive", "turbo", "invincible")
 override_knockback = true
 disable_on_hit = true
 override_damage_state = true
@@ -563,13 +563,13 @@ target_position = Vector2(-15, 0)
 collision_mask = 2
 
 [node name="FloorCheckR" type="RayCast2D" parent="." unique_id=1650688318]
-position = Vector2(8, -10)
-target_position = Vector2(0, 22)
+position = Vector2(8, -4)
+target_position = Vector2(0, 28)
 collision_mask = 2
 
 [node name="FloorCheckL" type="RayCast2D" parent="." unique_id=572183128]
-position = Vector2(-7, -10)
-target_position = Vector2(0, 22)
+position = Vector2(-7, -4)
+target_position = Vector2(0, 28)
 collision_mask = 2
 
 [node name="HurtBox" type="Area2D" parent="." unique_id=724080531]

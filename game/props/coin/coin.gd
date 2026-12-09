@@ -3,6 +3,8 @@ extends Entity
 
 const EXPLODE_SPREAD: float = 15.0
 const EXPLODE_STRENGTH: float = 200.0
+const HIT_BOX_LAYER: int = 5
+const SHELL_HIT_ID: String = "koopa_shell"
 
 @export var particle_emitter: ParticleEmitter
 @export var sfx_player: AudioStreamPlayer2D
@@ -16,6 +18,9 @@ var spawn_direction: float = NAN
 func _on_init() -> void:
 	scale = Vector2.ONE
 	sprite.play(&"default")
+	entity_check_area.set_collision_mask_value(HIT_BOX_LAYER, true)
+	if not entity_check_area.area_entered.is_connected(_on_check_area_area_entered):
+		entity_check_area.area_entered.connect(_on_check_area_area_entered)
 	if explode_on_spawn:
 		var spread: float = (
 				randf_range(-EXPLODE_SPREAD, EXPLODE_SPREAD)
@@ -50,3 +55,13 @@ func _spawn_collect_particles() -> void:
 func _hide_and_disable() -> void:
 	sprite.hide()
 	entity_check_area.disable()
+
+
+func _on_check_area_area_entered(area: Area2D) -> void:
+	var hitbox: HitBox = area as HitBox
+	if hitbox == null or not hitbox.hitbox_ids.has(SHELL_HIT_ID) or not hitbox.is_valid():
+		return
+	var level: Level = Level.of(self)
+	var player: Player = level.get_player() if level else null
+	if player:
+		entity_check_area.player_entered.emit(player)

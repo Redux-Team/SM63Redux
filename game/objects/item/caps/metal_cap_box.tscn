@@ -5,10 +5,45 @@
 [ext_resource type="PackedScene" path="res://game/props/cap_box/metal_cap_box.tscn" id="3"]
 [ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="4"]
 [ext_resource type="Script" path="res://game/object/respawnable_component.gd" id="respawnable"]
+[ext_resource type="Script" path="res://game/object/object_property.gd" id="prop"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-11, -11, 48, 48)
+
+[sub_resource type="Resource" id="Property_time"]
+script = ExtResource("prop")
+key = &"time"
+label = "Time"
+group = &"Behavior"
+type = 2
+disabled_by = &"infinite_time"
+default_value = 20.0
+min_value = 1.0
+max_value = 300.0
+step = 1.0
+targets = Array[NodePath]([NodePath("Game/Contents")])
+member = &"overrides:duration"
+
+[sub_resource type="Resource" id="Property_infinite"]
+script = ExtResource("prop")
+key = &"infinite_time"
+label = "Infinite Time"
+group = &"Behavior"
+type = 0
+default_value = false
+targets = Array[NodePath]([NodePath("Game/Contents")])
+member = &"overrides:infinite"
+
+[sub_resource type="Resource" id="Property_clear"]
+script = ExtResource("prop")
+key = &"clear_powerups"
+label = "Clear Powerups"
+group = &"Behavior"
+type = 0
+default_value = false
+targets = Array[NodePath]([NodePath("Game/Contents")])
+member = &"overrides:clear_powerups"
 
 [node name="MetalCapBox" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
@@ -21,6 +56,7 @@ flags = 31
 icon = SubResource("IconAtlas")
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
+properties = Array[ExtResource("prop")]([SubResource("Property_infinite"), SubResource("Property_time"), SubResource("Property_clear")])
 
 [node name="Game" parent="." instance=ExtResource("3")]
 

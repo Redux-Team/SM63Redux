@@ -7,7 +7,7 @@ extends PlayerState
 var crouch_max_speed: float = 50.0
 ## How long a jump press stays valid after it was pressed.
 @export_custom(PROPERTY_HINT_NONE, "suffix:s") var jump_buffer: float = 0.25
-@export_custom(PROPERTY_HINT_NONE, "suffix:s") var sleep_delay: float = 20.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var sleep_delay: float = 60.0
 
 
 func _next() -> StringName:

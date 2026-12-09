@@ -308,6 +308,7 @@ func _ignore(entity: Entity) -> void:
 
 
 func _play_kick(at: Vector2) -> void:
+	player.controls.stir()
 	if kick_sound:
 		SFX.play(kick_sound)
 	if kick_particles:

@@ -5,6 +5,7 @@ const MAX_SLIDES: int = 4
 const PHYSICS_PRIORITY: int = 100
 const BLOCK_EPSILON: float = 0.01
 const LIMIT_REACH: float = 4096.0
+const LN2: float = 0.6931472
 const LIMIT_DIRECTIONS: Array[Vector2] = [
 	Vector2.LEFT,
 	Vector2.RIGHT,
@@ -25,10 +26,16 @@ var turbo_look_ahead_time: float = 0.6
 var turbo_look_ahead_max: float = 200.0
 @export_group("Vertical Bias")
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var ground_bias: float = -20.0
-@export_custom(PROPERTY_HINT_NONE, "suffix:px") var fall_bias: float = 28.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var fall_bias: float = 56.0
+@export_range(0.0, 1.0, 0.05) var fall_start_ratio: float = 0.4
+@export_range(0.0, 1.0, 0.05) var fall_full_ratio: float = 1.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s")
-var fall_threshold: float = 250.0
-@export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var fall_ramp: float = 400.0
+var fall_reference_speed: float = 740.0
+@export_range(0.0, 1.0, 0.05) var fall_catch_up: float = 0.4
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var fall_halflife: float = 0.5
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var fall_floor_margin: float = 48.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var fall_floor_softness: float = 40.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var fall_probe_length: float = 256.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:s") var bias_halflife: float = 0.7
 @export_group("Zoom")
 @export var zoom_min: float = 1.0
@@ -45,6 +52,8 @@ var frozen: bool = false
 var _previous: Vector2
 var _current: Vector2
 var _lead: Vector2
+var _catch_up: float = 0.0
+var _room: float = INF
 var _focus: Vector2
 var _desired: Vector2
 var _resolved_previous: Vector2
@@ -106,8 +115,12 @@ func _process(delta: float) -> void:
 			reach,
 	)
 	_lead.x = Motion.damp(_lead.x, lead, look_ahead_halflife, delta)
-	_lead.y = Motion.damp(_lead.y, _vertical_bias(), bias_halflife, delta)
-	_desired = _focus + _lead
+	var falling: float = _fall_amount()
+	var halflife: float = bias_halflife if target.is_on_floor() else fall_halflife
+	_lead.y = Motion.damp(_lead.y, _vertical_bias(falling), halflife, delta)
+	var lag: float = maxf(target.velocity.y, 0.0) * follow_halflife / LN2
+	_catch_up = Motion.damp(_catch_up, falling * fall_catch_up * lag, follow_halflife, delta)
+	_desired = _focus + _lead + Vector2(0.0, _catch_up)
 	var resolved: Vector2 = \
 			_resolved_previous.lerp(_resolved_current, Engine.get_physics_interpolation_fraction())
 	var free: Vector2 = Vector2(
@@ -125,6 +138,8 @@ func _physics_process(_delta: float) -> void:
 	_current = target.global_position
 	if frozen:
 		return
+	
+	_room = _measure_room()
 	
 	_resolved_previous = _resolved_current
 	_resolved_current = _resolve(_desired)
@@ -155,6 +170,8 @@ func follow(body: CharacterBody2D) -> void:
 	_current = body.global_position
 	_focus = body.global_position
 	_lead = Vector2(0.0, ground_bias)
+	_catch_up = 0.0
+	_room = INF
 	_desired = _focus + _lead
 	_resolved_previous = _desired
 	_resolved_current = _desired
@@ -225,18 +242,45 @@ func _measure_limits() -> void:
 	_limit_max = Vector2(origin.x + reach[Vector2.RIGHT], origin.y + reach[Vector2.DOWN])
 
 
-func _vertical_bias() -> float:
+func _vertical_bias(falling: float) -> float:
 	if target.is_on_floor():
 		return ground_bias
 	
-	if target.velocity.y > fall_threshold:
-		return lerpf(
-				_lead.y,
-				fall_bias,
-				smoothstep(0.0, 1.0, (target.velocity.y - fall_threshold) / fall_ramp),
-		)
+	return lerpf(_lead.y, _fall_lean(), falling) if falling > 0.0 else _lead.y
+
+
+func _measure_room() -> float:
+	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
+			target.global_position,
+			target.global_position + Vector2(0.0, fall_probe_length),
+			target.collision_mask,
+			[target.get_rid()],
+	)
+	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
+	if hit.is_empty():
+		return INF
 	
-	return _lead.y
+	return (hit["position"] as Vector2).y - target.global_position.y - fall_floor_margin
+
+
+func _fall_lean() -> float:
+	var gap: float = absf(fall_bias - _room)
+	if gap >= fall_floor_softness:
+		return maxf(minf(fall_bias, _room), ground_bias)
+	
+	var blend: float = (fall_floor_softness - gap) / fall_floor_softness
+	var lean: float = minf(fall_bias, _room) - blend * blend * fall_floor_softness * 0.25
+	return maxf(lean, ground_bias)
+
+
+func _fall_amount() -> float:
+	if target.is_on_floor():
+		return 0.0
+	
+	var cap: float = fall_reference_speed
+	if target is Player:
+		cap = minf(cap, (target as Player).get_fall_speed_cap())
+	return smoothstep(fall_start_ratio, fall_full_ratio, target.velocity.y / cap)
 
 
 func _apply_view(
@@ -247,7 +291,7 @@ func _apply_view(
 		to_pan: Vector2,
 		curve: Curve,
 ) -> void:
-	var weight: float = curve.sample(progress) if curve else progress
+	var weight: float = curve.sample(progress) if curve else 1.0 - pow(1.0 - progress, 3.0)
 	_zoom_scale = lerpf(from_scale, to_scale, weight)
 	_pan = from_pan.lerp(to_pan, weight)
 

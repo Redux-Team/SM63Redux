@@ -87,7 +87,8 @@ var _time: float = 0.0
 func _ready() -> void:
 	_collect()
 	_apply_flip()
-	apply_reset()
+	if not playing:
+		apply_reset()
 	if autoplay and not Engine.is_editor_hint():
 		play()
 	_apply(0.0)

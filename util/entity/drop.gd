@@ -8,6 +8,8 @@ extends Marker2D
 @export var reward: bool = false
 @export var behind: bool = false
 
+var overrides: Dictionary[StringName, Variant] = {}
+
 
 static func release_all(root: Node, rewards: bool = true) -> void:
 	for child: Node in root.get_children():
@@ -30,6 +32,9 @@ func release(rewards: bool = true) -> void:
 				else Vector2.ZERO
 		)
 		var node: Node = scene.instantiate()
+		for key: StringName in overrides:
+			if key in node:
+				node.set(key, overrides[key])
 		if spread > 0.0 and &"spawn_direction" in node:
 			node.set(&"spawn_direction", offset.x / spread)
 		Spawner.spawn_near(self, node, offset, behind)

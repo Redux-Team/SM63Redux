@@ -34,7 +34,7 @@ func _tick(delta: float) -> void:
 	if _waking or _wants_jump():
 		return
 	
-	if controls.has_input():
+	if controls.has_input() or player.carry.is_kicking():
 		_waking = true
 		sprite.speed_scale = wake_speed
 		sprite.play(wake_animation)

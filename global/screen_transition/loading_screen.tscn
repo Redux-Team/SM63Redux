@@ -495,43 +495,43 @@ region = Rect2(224, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_0"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_1"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(32, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_2"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(64, 0, 32, 32)
+region = Rect2(64, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_3"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(96, 0, 32, 32)
+region = Rect2(96, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_4"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(128, 0, 32, 32)
+region = Rect2(128, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_5"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(160, 0, 32, 32)
+region = Rect2(160, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_6"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(192, 0, 32, 32)
+region = Rect2(192, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_7"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(224, 0, 32, 32)
+region = Rect2(224, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_8"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(256, 0, 32, 32)
+region = Rect2(256, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_9"]
 atlas = ExtResource("tex_koopa")
-region = Rect2(288, 0, 32, 32)
+region = Rect2(288, 0, 32, 35)
 
 [sub_resource type="AtlasTexture" id="Atlas_koopa_shell_0"]
 atlas = ExtResource("tex_koopa_shell")

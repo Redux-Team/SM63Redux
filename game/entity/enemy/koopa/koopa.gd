@@ -17,6 +17,7 @@ enum Form {
 
 const SHELL_DROP_OFFSET: float = 8.0
 const KICK_SPEED: float = 300.0
+const GROUND_POUND_ID: String = "ground_pound"
 const LOOSE_SPEED: float = 150.0
 const FORM_STATES: Dictionary[Form, StringName] = {
 	Form.KOOPA: &"Patrol",
@@ -69,11 +70,22 @@ func is_loose_shell() -> bool:
 	return form == Form.SHELL and absf(velocity.x) < LOOSE_SPEED
 
 
+func bump_off(point: Vector2) -> void:
+	var away: Vector2 = global_position - point
+	if absf(away.x) >= absf(away.y):
+		velocity.x = absf(last_move_velocity.x) * signf(away.x)
+	elif away.y > 0.0:
+		velocity.y = maxf(velocity.y, 0.0)
+
+
 ## Every hit lands here, whichever box caught it; what it means depends on the
 ## form being worn.
 func _on_hurt_box_damaged(source_hitbox: HitBox) -> void:
 	match form:
 		Form.SHELL:
+			if source_hitbox.hitbox_ids.has(GROUND_POUND_ID):
+				_kick(source_hitbox)
+				return
 			if source_hitbox.damage_type == HitBox.DamageType.SQUISH and not is_loose_shell():
 				velocity.x = 0.0
 				sfx_player.play()

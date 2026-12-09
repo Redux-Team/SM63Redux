@@ -224,7 +224,7 @@ size = Vector2(18, 16)
 [sub_resource type="Resource" id="Resource_4q4ff"]
 resource_local_to_scene = true
 script = ExtResource("10_fscfo")
-accepted_hitbox_ids = PackedStringArray("spin", "turbo", "invincible")
+accepted_hitbox_ids = PackedStringArray("spin", "bobomb", "koopa_shell", "turbo", "invincible")
 expression = "entity.is_in_water()"
 override_knockback = true
 knockback = Vector2(250, 0)
@@ -235,7 +235,7 @@ damage_state_name = &"strike"
 [sub_resource type="Resource" id="Resource_e3t42"]
 resource_local_to_scene = true
 script = ExtResource("10_fscfo")
-accepted_hitbox_ids = PackedStringArray("spin", "turbo", "invincible")
+accepted_hitbox_ids = PackedStringArray("spin", "bobomb", "koopa_shell", "turbo", "invincible")
 override_knockback = true
 override_damage_state = true
 damage_state_name = &"strike"

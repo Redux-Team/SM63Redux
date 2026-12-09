@@ -8,6 +8,8 @@
 [ext_resource type="Texture2D" uid="uid://dfw5o1hdp7pw6" path="res://assets/textures/item/powerups/wing_cap_spin.png" id="6_6tvh4"]
 [ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="7_0sq8g"]
 [ext_resource type="Script" uid="uid://cf0fqotw8gu4p" path="res://util/2d/entity_check_area.gd" id="8_240u4"]
+[ext_resource type="Script" path="res://util/2d/sprite_outline.gd" id="outline_script"]
+[ext_resource type="Material" path="res://game/props/cap_item/clear_outline.tres" id="outline_material"]
 
 [sub_resource type="Resource" id="Resource_05qrn"]
 resource_name = "spin"
@@ -85,7 +87,7 @@ size = Vector2(10, 3)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wdxhk"]
 size = Vector2(20, 16)
 
-[node name="WingCap" type="CharacterBody2D" unique_id=429314974 node_paths=PackedStringArray("sprite", "components_root")]
+[node name="WingCap" type="CharacterBody2D" unique_id=429314974 node_paths=PackedStringArray("sprite", "components_root", "outline")]
 collision_layer = 0
 collision_mask = 514
 script = ExtResource("1_f1hss")
@@ -93,6 +95,7 @@ cap = &"Wing"
 collect_sfx = ExtResource("2_vbbr0")
 sprite = NodePath("Sprite")
 components_root = NodePath("Components")
+outline = NodePath("Outline")
 
 [node name="Sprite" type="Node2D" parent="." unique_id=411960186]
 script = ExtResource("3_8m581")
@@ -128,5 +131,10 @@ script = ExtResource("8_240u4")
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EntityCheckArea" unique_id=374588578]
 shape = SubResource("RectangleShape2D_wdxhk")
+
+[node name="Outline" type="Node" parent="." node_paths=PackedStringArray("root")]
+script = ExtResource("outline_script")
+root = NodePath("../Sprite")
+material = ExtResource("outline_material")
 
 [connection signal="player_entered" from="EntityCheckArea" to="." method="_on_entity_check_area_player_entered"]

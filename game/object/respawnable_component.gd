@@ -10,6 +10,8 @@ enum RespawnMode {
 @export_custom(PROPERTY_HINT_NONE, "suffix:s") var countdown: float = 10.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:px")
 var off_screen_margin: float = 192.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px")
+var rearm_margin: float = 480.0
 @export var check_interval: int = 6
 @export var despawn_off_screen: bool = true
 @export_custom(PROPERTY_HINT_NONE, "suffix:px")
@@ -25,6 +27,7 @@ var _despawning: bool = false
 var _drops_rewards: bool = false
 var _outside: bool = false
 var _outside_time: float = 0.0
+var _armed: bool = false
 
 
 func _ready() -> void:
@@ -67,8 +70,10 @@ func _physics_process(delta: float) -> void:
 			if _remaining <= 0.0:
 				_respawn()
 		RespawnMode.OFF_SCREEN:
+			_armed = _armed or not _overlaps_view(rearm_margin)
 			if (
-					not _overlaps_view(off_screen_margin)
+					_armed
+					and not _overlaps_view(off_screen_margin)
 					and (not despawn_off_screen or _overlaps_view(despawn_margin))
 			):
 				_respawn()
@@ -91,6 +96,7 @@ func _on_root_exiting() -> void:
 		return
 	
 	_waiting = true
+	_armed = false
 	if not _despawning:
 		_drops_rewards = false
 	_remaining = countdown

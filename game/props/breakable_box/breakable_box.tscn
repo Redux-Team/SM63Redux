@@ -23,6 +23,9 @@ size = Vector2(30, 30)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3wji2"]
 size = Vector2(32, 32)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_bonk"]
+size = Vector2(24, 4)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_2pebe"]
 atlas = ExtResource("5_3wji2")
 region = Rect2(0, 1, 11, 8)
@@ -80,7 +83,7 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="BreakableBox" type="Node2D" unique_id=1219245977 node_paths=PackedStringArray("break_sfx", "debris", "sprite", "collision_shape", "hurt_box", "contents")]
+[node name="BreakableBox" type="Node2D" unique_id=1219245977 node_paths=PackedStringArray("break_sfx", "debris", "sprite", "collision_shape", "hurt_box", "bonk_area", "contents")]
 script = ExtResource("1_qhjox")
 break_sfx = NodePath("BreakSFX")
 textures = Array[Texture2D]([ExtResource("2_qhjox"), ExtResource("3_ju08t"), ExtResource("3_8nl6k")])
@@ -88,6 +91,7 @@ debris = NodePath("Debris")
 sprite = NodePath("Sprite")
 collision_shape = NodePath("StaticBody2D/CollisionShape2D")
 hurt_box = NodePath("HurtBox")
+bonk_area = NodePath("BonkArea")
 contents = NodePath("Contents")
 
 [node name="Sprite" type="Sprite2D" parent="." unique_id=286401553]
@@ -141,4 +145,13 @@ count = 5
 spread = 18.0
 vertical_spread = 6.0
 
+[node name="BonkArea" type="Area2D" parent="."]
+position = Vector2(0, 17)
+collision_layer = 0
+monitorable = false
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="BonkArea"]
+shape = SubResource("RectangleShape2D_bonk")
+
 [connection signal="damaged" from="HurtBox" to="." method="_on_hurt_box_damaged"]
+[connection signal="body_entered" from="BonkArea" to="." method="_on_bonk_area_body_entered"]

@@ -412,12 +412,12 @@ collision_mask = 2
 
 [node name="FloorCheckR" type="RayCast2D" parent="." unique_id=148762016]
 position = Vector2(8, -4)
-target_position = Vector2(0, 22)
+target_position = Vector2(0, 28)
 collision_mask = 2
 
 [node name="FloorCheckL" type="RayCast2D" parent="." unique_id=2107847826]
 position = Vector2(-7, -4)
-target_position = Vector2(0, 22)
+target_position = Vector2(0, 28)
 collision_mask = 2
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2006720516]
