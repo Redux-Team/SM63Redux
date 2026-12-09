@@ -32,6 +32,7 @@ func _layout_handles() -> void:
 		handle.angle = (
 				(editor.world.get_canvas_transform() * object.get_global_transform()).get_rotation()
 				+ (0.0 if shape.axis == TelescopingShape.Axis.HORIZONTAL else PI * 0.5)
+				+ (0.0 if side > 0 else PI)
 		)
 
 

@@ -61,6 +61,7 @@ func _ready() -> void:
 	backdrop.gui_input.connect(_on_backdrop_input)
 	_set_backdrop(0.0)
 	set_process(false)
+	_release_scrollbars(scroll)
 
 
 func _process(_delta: float) -> void:
@@ -223,7 +224,7 @@ func _apply_height(height: float) -> void:
 
 func _apply(view: Control, title: String, view_scale: Vector2) -> void:
 	adopt(view)
-	_release_scrollbars(scroll)
+	_release_scrollbars(view)
 	
 	for child: Node in content.get_children():
 		(child as Control).visible = child == view

@@ -45,6 +45,9 @@ vec3 swap_palette(vec3 rgb) {
 }
 
 float in_frame(vec2 uv) {
+	if (!overlay) {
+		return 1.0;
+	}
 	return any(lessThan(uv, frame_uv.xy)) || any(greaterThan(uv, frame_uv.zw)) ? 0.0 : 1.0;
 }
 

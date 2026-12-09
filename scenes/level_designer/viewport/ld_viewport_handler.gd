@@ -97,7 +97,13 @@ func _overlaps(object: GameObject, world_rect: Rect2) -> bool:
 			]
 	)
 	var to_world: Transform2D = object.get_global_transform()
-	for outline: PackedVector2Array in object.get_outlines():
+	var polygon: PolygonShape = object.shape as PolygonShape
+	var outlines: Array[PackedVector2Array] = (
+			TerrainPolygon.split_into_pieces(polygon.outer, polygon.holes)
+			if polygon
+			else object.get_outlines()
+	)
+	for outline: PackedVector2Array in outlines:
 		if not Geometry2D.intersect_polygons(box, to_world * outline).is_empty():
 			return true
 	

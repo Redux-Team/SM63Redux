@@ -18,6 +18,7 @@ var _materials: Dictionary[HighlightState, ShaderMaterial] = {}
 var _overlay_materials: Dictionary[HighlightState, ShaderMaterial] = {}
 var _overlays: Dictionary = {}
 var _tagged: Dictionary[String, ShaderMaterial] = {}
+var _groups: Dictionary = {}
 var _hover_dirty: bool = true
 
 
@@ -46,7 +47,8 @@ static func _is_textured(node: Node) -> bool:
 	if node is NinePatchRect:
 		return (node as NinePatchRect).texture != null
 	if node is TextureRect:
-		return (node as TextureRect).texture != null
+		var rect: TextureRect = node as TextureRect
+		return rect.texture != null and rect.stretch_mode != TextureRect.STRETCH_TILE
 	if node is Line2D:
 		return (node as Line2D).texture != null
 	
@@ -141,9 +143,17 @@ func _apply(object: GameObject, state: HighlightState) -> void:
 	if object.shape is PolygonShape:
 		return
 	
-	for item: CanvasItem in _collect(object):
+	var items: Array[CanvasItem] = _collect(object)
+	var sprites: Array[Sprite2D] = []
+	for item: CanvasItem in items:
 		if item is Sprite2D:
-			_apply_overlay(item as Sprite2D, state)
+			sprites.append(item as Sprite2D)
+	var grouped: bool = sprites.size() > 1
+	_apply_group(object, state if grouped else HighlightState.NONE, sprites)
+	for item: CanvasItem in items:
+		if item is Sprite2D:
+			if not grouped:
+				_apply_overlay(item as Sprite2D, state)
 			continue
 		
 		if state == HighlightState.NONE:
@@ -210,7 +220,34 @@ func _apply_overlay(sprite: Sprite2D, state: HighlightState) -> void:
 	)
 
 
+func _apply_group(object: GameObject, state: HighlightState, sprites: Array[Sprite2D]) -> void:
+	var group: CompositeOutline = _groups.get(object)
+	if state == HighlightState.NONE:
+		if group:
+			group.queue_free()
+			_groups.erase(object)
+		return
+	
+	if group == null:
+		group = CompositeOutline.new()
+		group.root = object
+		group.sprites = sprites
+		group.process_mode = Node.PROCESS_MODE_ALWAYS
+		group.set_meta(IS_OVERLAY, true)
+		object.add_child(group)
+		_groups[object] = group
+	var tag: Color = _tag_of(object, state)
+	group.material = (
+			_tagged_material(state, tag, true)
+			if tag.a > 0.0
+			else _overlay_materials[state]
+	)
+
+
 func _sync_overlays() -> void:
+	for key: Variant in _groups.keys():
+		if not is_instance_valid(key):
+			_groups.erase(key)
 	for key: Variant in _overlays.keys():
 		if is_instance_valid(key):
 			_copy_frame(key, _overlays[key])
@@ -251,6 +288,7 @@ func _frame_rect(sprite: Sprite2D, texture_size: Vector2) -> Rect2:
 	)
 	var cell: Vector2 = area.size / Vector2(maxi(sprite.hframes, 1), maxi(sprite.vframes, 1))
 	var column: int = sprite.frame % maxi(sprite.hframes, 1)
+	@warning_ignore("integer_division")
 	var row: int = sprite.frame / maxi(sprite.hframes, 1)
 	return Rect2(area.position + cell * Vector2(column, row), cell)
 

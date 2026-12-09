@@ -13,6 +13,8 @@ const SHELF_SLOT_SIZE: Vector2 = Vector2(30.0, 30.0)
 const SHELF_DURATION: float = 0.18
 const EXPANDED_CLASS: String = "BarExpanded"
 const TUCK_MARGIN: float = 12.0
+const ICON_INSET: float = 3.0
+const SHADED_ICON: StringName = &"ShadedIcon"
 
 @export var slots: Array[LDHotbarSlot]
 @export var placement_panel: LDPlacementPanel
@@ -287,12 +289,35 @@ func _refresh_shelf() -> void:
 			var slot: Dictionary = _rows[row][index]
 			var entry: ObjectRegistry.Entry = ObjectRegistry.get_entry(slot["id"])
 			var button: Button = _shelf_slots[row][index]
-			button.icon = entry.get_icon(slot["values"]) if entry else null
+			_set_icon(button, entry, slot["values"])
 			Tooltip.set_text(
 					button,
 					entry.display_name if entry else "Empty slot",
 					Tooltip.Placement.ABOVE,
 			)
+
+
+func _set_icon(button: Button, entry: ObjectRegistry.Entry, values: Dictionary) -> void:
+	var icon: Texture2D = entry.get_icon(values) if entry else null
+	var icon_material: Material = entry.icon_material if entry else null
+	var shaded: TextureRect = button.get_node_or_null(NodePath(SHADED_ICON)) as TextureRect
+	if icon_material and shaded == null:
+		shaded = TextureRect.new()
+		shaded.name = SHADED_ICON
+		shaded.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		shaded.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+		shaded.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+		shaded.set_anchors_preset(Control.PRESET_FULL_RECT)
+		shaded.offset_left = ICON_INSET
+		shaded.offset_top = ICON_INSET
+		shaded.offset_right = -ICON_INSET
+		shaded.offset_bottom = -ICON_INSET
+		button.add_child(shaded)
+	button.icon = null if icon_material else icon
+	if shaded:
+		shaded.visible = icon_material != null
+		shaded.texture = icon
+		shaded.material = icon_material
 
 
 func _animate_shelf(height: float) -> Tween:
@@ -411,7 +436,7 @@ func _refresh() -> void:
 		var slot: LDHotbarSlot = slots[i]
 		var data: Dictionary = _slot(i)
 		var entry: ObjectRegistry.Entry = ObjectRegistry.get_entry(data["id"])
-		slot.icon = entry.get_icon(data["values"]) if entry else null
+		_set_icon(slot, entry, data["values"])
 		slot.pinned = entry != null and data["pinned"]
 		var key: int = (i + 1) % 10
 		var hint: String = "Hold to unpin" if slot.pinned else "Hold to pin"

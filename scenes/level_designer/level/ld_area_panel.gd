@@ -131,13 +131,13 @@ func _area_row(area: LevelArea, index: int) -> Button:
 	thumbnail.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	body.add_child(thumbnail)
 	
-	var title: Label = _row_label(
+	var name_label: Label = _row_label(
 			area.area_name if not area.area_name.is_empty() else "Area %d" % (index + 1),
 			NAME_CLASS,
 	)
-	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
-	body.add_child(title)
+	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	body.add_child(name_label)
 	row.add_child(body)
 	return row
 

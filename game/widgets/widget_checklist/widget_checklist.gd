@@ -50,7 +50,8 @@ func _open() -> void:
 		_popup.set_item_checked(_popup.item_count - 1, checked.has(option))
 	
 	var rect: Rect2 = button.get_screen_transform() * Rect2(Vector2.ZERO, button.size)
-	_popup.popup(Rect2i(Vector2i(rect.position.x, rect.end.y), Vector2i(rect.size.x, 0)))
+	var corner: Vector2i = Vector2i(Vector2(rect.position.x, rect.end.y))
+	_popup.popup(Rect2i(corner, Vector2i(int(rect.size.x), 0)))
 
 
 func _on_index_pressed(index: int) -> void:

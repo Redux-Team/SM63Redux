@@ -162,8 +162,8 @@ func preview(brush: Dictionary[Vector2i, bool], erasing: bool) -> void:
 
 
 func clear_preview() -> void:
-	for preview: GameObject in _previews:
-		preview.free()
+	for ghost: GameObject in _previews:
+		ghost.free()
 	_previews.clear()
 	_brush_rings.clear()
 	_restore_hidden()
@@ -320,10 +320,10 @@ func _take_preview(index: int, plan: Plan) -> GameObject:
 	if plan.targets.is_empty():
 		editor.tool_handler.apply_placement_values(data)
 	data.shape = {}
-	var preview: GameObject = ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
-	preview_root.add_child(preview)
-	_previews.insert(index, preview)
-	return preview
+	var ghost: GameObject = ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
+	preview_root.add_child(ghost)
+	_previews.insert(index, ghost)
+	return ghost
 
 
 func _park_previews(used: int) -> void:

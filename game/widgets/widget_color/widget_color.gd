@@ -39,6 +39,7 @@ func _swatch(color: Color) -> ImageTexture:
 	var image: Image = Image.create(SWATCH_SIZE, SWATCH_SIZE, false, Image.FORMAT_RGBA8)
 	for y: int in SWATCH_SIZE:
 		for x: int in SWATCH_SIZE:
+			@warning_ignore("integer_division")
 			var light: bool = (x / CHECKER_SIZE + y / CHECKER_SIZE) % 2 == 0
 			var backing: Color = CHECKER_LIGHT if light else CHECKER_DARK
 			var edge: bool = x == 0 or y == 0 or x == SWATCH_SIZE - 1 or y == SWATCH_SIZE - 1

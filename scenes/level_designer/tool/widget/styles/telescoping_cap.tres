@@ -4,7 +4,7 @@
 
 [resource]
 script = ExtResource("1_style")
-shape = 3
-size = Vector2(3, 9)
+shape = 4
+size = Vector2(5.5, 5.5)
 grab_radius = 14.0
-corner_radius = 3.0
+corner_radius = 0.6

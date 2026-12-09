@@ -9,10 +9,7 @@ const FLYOUT_GAP: float = 6.0
 @export var bar: BoxContainer
 @export var clip: Control
 @export var placement_button: BaseButton
-@export var rotate_button: BaseButton
-@export var scale_button: BaseButton
 @export var hidden_buttons: Array[Control]
-@export var topline_button: Control
 @export var flyout: Control
 @export var subtools: Container
 @export var placement_icons: Dictionary[ObjectShape.Kind, Texture2D]
@@ -58,6 +55,7 @@ func _setup() -> void:
 
 
 func refresh_axis() -> void:
+	_orient_separators()
 	var across: float = 0.0
 	for child: Node in bar.get_children():
 		var item: Control = child as Control
@@ -87,17 +85,24 @@ func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
 
 
 func _on_selection_changed() -> void:
-	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
-	_set_shown(rotate_button, objects.any(
-			func(object: GameObject) -> bool:
-				return not LDRotateTool.get_ring_keys(object).is_empty()
-	))
-	_set_shown(scale_button, objects.any(
-			func(object: GameObject) -> bool:
-				return object.has_flag(GameObject.Flag.SCALABLE)
-	))
-	_set_shown(topline_button, LDToplineTool.is_available(objects))
 	_refresh_flyout()
+
+
+func _orient_separators() -> void:
+	for child: Node in bar.get_children():
+		var separator: Separator = child as Separator
+		if separator == null or (separator is HSeparator) == bar.vertical:
+			continue
+		
+		var index: int = separator.get_index()
+		var turned: Separator = (
+				(HSeparator.new() as Separator) if bar.vertical else VSeparator.new()
+		)
+		bar.remove_child(separator)
+		turned.name = separator.name
+		separator.queue_free()
+		bar.add_child(turned)
+		bar.move_child(turned, index)
 
 
 func _set_shown(button: Control, shown: bool) -> void:

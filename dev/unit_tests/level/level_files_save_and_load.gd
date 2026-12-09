@@ -62,6 +62,9 @@ static func run_test() -> void:
 	assert(coin.id == &"yellow_coin")
 	assert(coin.position == Vector2(16.0, 32.0))
 	
+	UnitTester.expect_error("unsupported level version")
+	assert(LevelData.from_dict({ "version": 1 }) == null)
+	
 	var garbage_path: String = dir.path_join("garbage.json")
 	var garbage: FileAccess = FileAccess.open(garbage_path, FileAccess.WRITE)
 	garbage.store_string("\"just a string\"")

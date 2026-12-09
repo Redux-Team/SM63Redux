@@ -105,6 +105,8 @@ func get_selected_group() -> StringName:
 
 func _on_layer_changed() -> void:
 	_selected_group = &""
+	if _widgets.is_empty() and editor.level_handler.active_layer:
+		_build_fields()
 	_refresh()
 
 
@@ -170,11 +172,11 @@ func _refresh() -> void:
 		)
 
 
-func _add_detail_section(title: String) -> void:
+func _add_detail_section(heading: String) -> void:
 	var section: LDFoldSection = section_scene.instantiate() as LDFoldSection
 	detail_container.add_child(section)
-	section.setup(title, true)
-	_sections[title] = section
+	section.setup(heading, true)
+	_sections[heading] = section
 
 
 func _add_tab(widget: PropertyWidget) -> void:
@@ -195,8 +197,8 @@ func _lock_tabs(tabs: PropertyWidget, locked: bool) -> void:
 
 func _build_fields() -> void:
 	var level: LDLevelHandler = editor.level_handler
-	for title: String in ["Layer", "Appearance", "Depth", GROUP_SECTION]:
-		_add_detail_section(title)
+	for heading: String in ["Layer", "Appearance", "Depth", GROUP_SECTION]:
+		_add_detail_section(heading)
 	
 	var swatches: PackedStringArray = []
 	for color: Color in LDLevelHandler.TAG_COLORS:

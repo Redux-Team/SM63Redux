@@ -9,6 +9,10 @@
 [ext_resource type="Script" path="res://game/props/spinning_block/spinning_block.gd" id="7"]
 [ext_resource type="Script" path="res://game/props/spinning_block/spinning_block_preview.gd" id="8"]
 [ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_mono_ld.png" id="9"]
+[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_chainlink.png" id="pattern_chainlink"]
+[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_dots.png" id="pattern_dots"]
+[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_stripes.png" id="pattern_stripes"]
+[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_waves.png" id="pattern_waves"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("9")
@@ -36,6 +40,19 @@ min_value = -16.0
 max_value = 16.0
 step = 0.1
 
+[sub_resource type="Resource" id="Resource_pattern"]
+script = ExtResource("3")
+key = &"pattern"
+label = "Pattern"
+group = &"Appearance"
+type = 6
+default_value = 2
+options = PackedStringArray("Chainlink", "Dots", "Stripes", "Waves")
+option_icons = Array[Texture2D]([ExtResource("pattern_chainlink"), ExtResource("pattern_dots"), ExtResource("pattern_stripes"), ExtResource("pattern_waves")])
+option_values = [ExtResource("pattern_chainlink"), ExtResource("pattern_dots"), ExtResource("pattern_stripes"), ExtResource("pattern_waves")]
+targets = Array[NodePath]([NodePath("Shape/Rect/Pattern")])
+member = &"texture"
+
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
 size = Vector2(34, 34)
 
@@ -51,7 +68,7 @@ icon = SubResource("IconAtlas")
 shape = NodePath("Shape")
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
-properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
+properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_pattern")])
 
 [node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("rects", "collision_shapes")]
 script = ExtResource("4")

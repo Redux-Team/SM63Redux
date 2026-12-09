@@ -361,16 +361,16 @@ func _make_preview(option: PickerOption) -> Control:
 	image.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	image.clip_contents = true
 	if option.cover and not option.is_empty():
-		var frame: Panel = Panel.new()
-		frame.size_flags_vertical = Control.SIZE_EXPAND_FILL
-		frame.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		frame.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
-		GDSS.set_classes(frame, PackedStringArray([THUMB_CLASS]))
+		var thumb: Panel = Panel.new()
+		thumb.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		thumb.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		thumb.clip_children = CanvasItem.CLIP_CHILDREN_ONLY
+		GDSS.set_classes(thumb, PackedStringArray([THUMB_CLASS]))
 		image.texture = option.texture
 		image.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_COVERED
 		image.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-		frame.add_child(image)
-		return frame
+		thumb.add_child(image)
+		return thumb
 	
 	if option.is_empty():
 		image.texture = close_button.icon

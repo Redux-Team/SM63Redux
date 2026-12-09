@@ -92,6 +92,11 @@ func _draw_hover_tint(object: GameObject) -> void:
 	var wave: float = sin(Time.get_ticks_msec() / 1000.0 * hover_pulse_speed * TAU) * 0.5 + 0.5
 	var tint: Color = Color(hover_tint, lerpf(hover_tint_min, hover_tint_max, wave))
 	var to_screen: Transform2D = editor.world.get_canvas_transform() * object.get_global_transform()
+	var polygon: PolygonShape = object.shape as PolygonShape
+	if polygon:
+		_fill_polygon(polygon, to_screen, tint)
+		return
+	
 	for outline: PackedVector2Array in object.get_outlines():
 		var points: PackedVector2Array = to_screen * outline
 		if (
@@ -110,12 +115,7 @@ func _draw_polygon_highlight(object: GameObject) -> void:
 	var base: Color = tag if tag.a > 0.0 else polygon_selected_outline
 	var outline: Color = Color(base, base.a * pulse)
 	var fill: Color = Color(polygon_selected_fill, polygon_selected_fill.a * pulse)
-	var outer: PackedVector2Array = to_screen * shape.outer
-	if (
-			outer.size() >= PolygonShape.MIN_POINTS
-			and not Geometry2D.triangulate_polygon(outer).is_empty()
-	):
-		canvas.draw_colored_polygon(outer, fill)
+	_fill_polygon(shape, to_screen, fill)
 	for ring: PackedVector2Array in shape.get_rings():
 		canvas.draw_polyline(
 				to_screen * TerrainPolygon.get_closed_points(ring),
@@ -130,3 +130,10 @@ func _draw_polygon_highlight(object: GameObject) -> void:
 	for segment: PackedVector2Array in shape.get_topline_segments():
 		if segment.size() >= 2:
 			canvas.draw_polyline(to_screen * segment, SEMISOLID_HINT, SEMISOLID_HINT_WIDTH, true)
+
+
+func _fill_polygon(shape: PolygonShape, to_screen: Transform2D, color: Color) -> void:
+	for piece: PackedVector2Array in TerrainPolygon.split_into_pieces(shape.outer, shape.holes):
+		var points: PackedVector2Array = to_screen * piece
+		if not Geometry2D.triangulate_polygon(points).is_empty():
+			canvas.draw_colored_polygon(points, color)

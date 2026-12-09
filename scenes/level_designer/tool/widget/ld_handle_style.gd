@@ -6,6 +6,7 @@ enum Shape {
 	SQUARE,
 	DIAMOND,
 	BAR,
+	TRIANGLE,
 }
 
 enum HandleState {

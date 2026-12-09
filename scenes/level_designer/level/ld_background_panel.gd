@@ -222,6 +222,10 @@ func _on_open() -> void:
 
 func _on_area_changed() -> void:
 	_selection = PackedInt32Array()
+	if _signature.is_empty() and editor.level_handler.active_area:
+		_data = LevelBackground.resolve(editor.level_handler.active_area.background)
+		_layers = LevelBackground.decode_layers(_data)
+		_rebuild_fields()
 	_refresh()
 
 

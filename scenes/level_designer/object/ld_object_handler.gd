@@ -58,6 +58,34 @@ func add_objects(
 		selection.set_objects(objects)
 
 
+func change_kind(objects: Array[GameObject], id: StringName) -> void:
+	var area: LevelArea = editor.level_handler.active_area
+	var action: LDHistoryHandler.Action = editor.history_handler.create("Change Style")
+	var changed: Array[GameObject] = []
+	for object: GameObject in objects:
+		if object.id == id:
+			changed.append(object)
+			continue
+		var data: ObjectData = object.to_data()
+		data.id = id
+		for property: ObjectProperty in object.properties:
+			if property.group == LDInspector.HIDDEN_GROUP:
+				data.values.erase(property.key)
+		var replacement: GameObject = ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
+		if replacement == null:
+			continue
+		var layer: LevelLayer = area.get_layer_of(object)
+		var at: int = object.get_index()
+		action.do(_detach.bind(object)).undo(_attach.bind(object, layer, at)).keep_on_undo(object)
+		action.do(_attach.bind(replacement, layer, at)).undo(_detach.bind(replacement)).keep_on_do(
+				replacement
+		)
+		changed.append(replacement)
+	
+	action.commit()
+	selection.set_objects(changed)
+
+
 func remove_objects(objects: Array[GameObject], action_name: String = "Delete Objects") -> void:
 	var removable: Array[GameObject] = objects.filter(
 			func(object: GameObject) -> bool:

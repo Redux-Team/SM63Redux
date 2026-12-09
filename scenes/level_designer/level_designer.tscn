@@ -93,7 +93,13 @@
 [ext_resource type="Script" path="res://scenes/level_designer/tool/tools/ld_path_edit_tool.gd" id="x16"]
 [ext_resource type="Script" path="res://scenes/level_designer/tool/tools/ld_block_edit_tool.gd" id="x17"]
 [ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/block.svg" id="x18"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/reset_level.svg" id="x19"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/reset_value.svg" id="x19"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/expand.svg" id="dialog_expand"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/talk_off.svg" id="dialog_stop"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/align_left.svg" id="align_left"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/align_center.svg" id="align_center"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/align_right.svg" id="align_right"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/collapse.svg" id="dialog_collapse"]
 [ext_resource type="Script" path="res://scenes/level_designer/viewport/ld_highlight.gd" id="x20"]
 [ext_resource type="Script" path="res://scenes/level_designer/tool/tools/ld_tile_fill_tool.gd" id="x21"]
 [ext_resource type="Script" path="res://scenes/level_designer/tool/ld_placement_panel.gd" id="x22"]
@@ -103,6 +109,9 @@
 [ext_resource type="Script" path="res://scenes/level_designer/music/ld_music_handler.gd" id="music_r"]
 [ext_resource type="Script" path="res://scenes/level_designer/object/ld_text_editor.gd" id="text_r"]
 [ext_resource type="Texture2D" uid="uid://bwd6bcr2ijrg8" path="res://assets/textures/level_designer/ui_icons/pin.svg" id="pin_icon"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/close.svg" id="dialog_close"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_dialog_view.tscn" id="dialog_view"]
+[ext_resource type="Script" path="res://scenes/level_designer/object/dialog/ld_dialog_editor.gd" id="dialog_editor"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_inline"]
 bg_color = Color(0.105882, 0.164706, 0.254902, 0.6)
@@ -193,6 +202,8 @@ mouse_filter = 2
 [node name="ObjectBrowserView" parent="Windows/Panels" instance=ExtResource("5_r")]
 
 [node name="InspectorView" parent="Windows/Panels" instance=ExtResource("6_r")]
+
+[node name="DialogView" parent="Windows/Panels" instance=ExtResource("dialog_view")]
 
 [node name="PlacementView" parent="Windows/Panels" instance=ExtResource("x23")]
 
@@ -336,27 +347,34 @@ text_editor = NodePath("TextEditor")
 
 [node name="Selection" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("deselect_button", "delete_button")]
 script = ExtResource("17_r")
-deselect_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DeselectButton")
-delete_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DeleteButton")
+deselect_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DeselectButton")
+delete_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DeleteButton")
 
 [node name="Clipboard" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("cut_button", "copy_button", "paste_button", "duplicate_button")]
 script = ExtResource("18_r")
-cut_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/CutButton")
-copy_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/CopyButton")
+cut_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/CutButton")
+copy_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/CopyButton")
 paste_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/PasteButton")
-duplicate_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DuplicateButton")
+duplicate_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DuplicateButton")
 
-[node name="SelectionBar" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("bar", "avoid", "move_button", "picker")]
+[node name="SelectionBar" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("bar", "avoid", "move_button", "picker", "rotate_button", "scale_button", "topline_button", "dialog_button", "style_button", "tool_separator", "properties_button")]
 script = ExtResource("selbar_r")
 bar = NodePath("../../Interface/HUD/TopBarR")
-avoid = [NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail")]
-move_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveLayerButton")
+avoid = [NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail"), NodePath("../../Interface/HUD/TopBarL"), NodePath("../../Interface/HUD/LayerVisualsHBox"), NodePath("../../Interface/HUD/LayerBar"), NodePath("../../Interface/HUD/BottomBar"), NodePath("../../Interface/HUD/SpawnBar"), NodePath("../../Interface/HUD/TestButton")]
+move_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveLayerButton")
 picker = NodePath("../../InterfaceHandler/LayerPicker")
+rotate_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/RotateButton")
+scale_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ScaleButton")
+topline_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToplineButton")
+dialog_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DialogButton")
+style_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/StyleButton")
+tool_separator = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToolSep")
+properties_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/PropertiesButton")
 
 [node name="Arrange" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("front_button", "back_button")]
 script = ExtResource("19_r")
-front_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToFrontButton")
-back_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToBackButton")
+front_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveToFrontButton")
+back_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveToBackButton")
 
 [node name="ObjectBrowser" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("view", "toggle_button", "search", "category_bar", "groups")]
 script = ExtResource("22_r")
@@ -365,7 +383,7 @@ action = &"ld_panel_objects"
 group_scene = ExtResource("20_r")
 entry_scene = ExtResource("21_r")
 view = NodePath("../../Windows/Panels/ObjectBrowserView")
-toggle_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ObjectBrowserButton")
+toggle_button = NodePath("../../Interface/HUD/BottomBar/Stack/Row/ObjectBrowserButton")
 search = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/SearchRow/SearchLineEdit")
 category_bar = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/CategoryScroll/CategoryBar")
 groups = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/ContentScroll/ContentMargin/GroupsVBox")
@@ -378,10 +396,24 @@ max_size = Vector2(400, inf)
 shrink_vertically = true
 section_scene = ExtResource("63_r")
 view = NodePath("../../Windows/Panels/InspectorView")
-toggle_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PropertiesButton")
+toggle_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/PropertiesButton")
 container = NodePath("../../Windows/Panels/InspectorView/VBoxContainer/Fields")
 empty_label = NodePath("../../Windows/Panels/InspectorView/VBoxContainer/EmptyLabel")
 reset_icon = ExtResource("x19")
+
+[node name="DialogEditor" type="Node" parent="ObjectHandler" node_paths=PackedStringArray("view", "toggle_button", "body")]
+script = ExtResource("dialog_editor")
+title = "Dialog"
+max_size = Vector2(820, 480)
+view = NodePath("../../Windows/Panels/DialogView")
+toggle_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DialogButton")
+body = NodePath("../../Windows/Panels/DialogView/Body")
+add_icon = ExtResource("add_icon_r")
+close_icon = ExtResource("dialog_close")
+expand_icon = ExtResource("dialog_expand")
+collapse_icon = ExtResource("dialog_collapse")
+stop_icon = ExtResource("dialog_stop")
+align_icons = Array[Texture2D]([ExtResource("align_left"), ExtResource("align_center"), ExtResource("align_right")])
 
 [node name="ToolHandler" type="Node" parent="." node_paths=PackedStringArray("default_tool")]
 script = ExtResource("25_r")
@@ -442,7 +474,7 @@ result_color = Color(0.91, 0.35, 0.35, 0.95)
 
 [node name="ToplineTool" type="Node" parent="ToolHandler" node_paths=PackedStringArray("button", "select_tool")]
 script = ExtResource("74_r")
-button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ToplineButton")
+button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToplineButton")
 select_tool = NodePath("../SelectTool")
 on_style = ExtResource("x4")
 off_style = ExtResource("x5")
@@ -532,7 +564,7 @@ corner_style = ExtResource("x11")
 script = ExtResource("29_r")
 action = &"ld_tool_rotate"
 cursor = 0
-button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/RotateButton")
+button = NodePath("../../Interface/HUD/TopBarR/EditGroup/RotateButton")
 select_tool = NodePath("../SelectTool")
 knob_style = ExtResource("x6")
 
@@ -540,21 +572,18 @@ knob_style = ExtResource("x6")
 script = ExtResource("30_r")
 action = &"ld_tool_scale"
 cursor = 0
-button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ScaleButton")
+button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ScaleButton")
 select_tool = NodePath("../SelectTool")
 grip_style = ExtResource("x7")
 
-[node name="ToolRail" type="Node" parent="ToolHandler" node_paths=PackedStringArray("bar", "clip", "placement_button", "rotate_button", "scale_button", "hidden_buttons", "topline_button", "flyout", "subtools")]
+[node name="ToolRail" type="Node" parent="ToolHandler" node_paths=PackedStringArray("bar", "clip", "placement_button", "hidden_buttons", "flyout", "subtools")]
 script = ExtResource("35_r")
 placement_icons = Dictionary[int, Texture2D]({0: ExtResource("31_r"), 1: ExtResource("32_r"), 2: ExtResource("33_r"), 3: ExtResource("34_r"), 4: ExtResource("x18")})
 placement_tooltips = Dictionary[int, String]({0: "Paint (B)", 1: "Tile", 2: "Path", 3: "Telescoping", 4: "Block"})
 bar = NodePath("../../Interface/HUD/ToolRail/Clip/Tools")
 clip = NodePath("../../Interface/HUD/ToolRail/Clip")
 placement_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
-rotate_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/RotateButton")
-scale_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ScaleButton")
-hidden_buttons = [NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PlaceButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ToplineButton")]
-topline_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/ToplineButton")
+hidden_buttons = [NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PlaceButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MoveButton")]
 flyout = NodePath("../../Interface/HUD/SubtoolFlyout")
 subtools = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools")
 

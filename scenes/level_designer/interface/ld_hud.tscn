@@ -25,6 +25,7 @@
 [ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="22_jqau8"]
 [ext_resource type="Texture2D" uid="uid://c6nnr2y5wa4kb" path="res://assets/textures/level_designer/ui_icons/obj_browser.svg" id="22_r"]
 [ext_resource type="Texture2D" uid="uid://b2rthm7cwu5f7" path="res://assets/textures/level_designer/ui_icons/properties.svg" id="23_r"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/dialog.svg" id="dialog_icon"]
 [ext_resource type="Texture2D" uid="uid://bab4d65df10qt" path="res://assets/textures/level_designer/ui_icons/select.svg" id="24_r"]
 [ext_resource type="Texture2D" uid="uid://dxl3d6p8p8abe" path="res://assets/textures/level_designer/ui_icons/brush.svg" id="25_r"]
 [ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_draw.svg" id="26_r"]
@@ -51,6 +52,7 @@
 [ext_resource type="Texture2D" uid="uid://dt8c6fyko40cw" path="res://assets/textures/level_designer/ui_icons/grid.svg" id="grid_r"]
 [ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="up_icon"]
 
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/restyle.svg" id="restyle_icon"]
 [node name="HUD" type="Panel" unique_id=2092673143]
 anchors_preset = 15
 anchor_right = 1.0
@@ -175,91 +177,71 @@ metadata/gdss_classes = PackedStringArray("Bar")
 layout_mode = 2
 alignment = 2
 
-[node name="CutButton" type="Button" parent="TopBarR/EditGroup" unique_id=300595454]
+[node name="PropertiesButton" type="Button" parent="TopBarR/EditGroup" unique_id=920425042]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("8_r")
+icon = ExtResource("23_r")
 expand_icon = true
-metadata/tooltip = "Cut (Ctrl+X)"
+metadata/tooltip = "Properties (I)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="CopyButton" type="Button" parent="TopBarR/EditGroup" unique_id=545587578]
+
+[node name="DialogButton" type="Button" parent="TopBarR/EditGroup"]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("9_r")
+icon = ExtResource("dialog_icon")
 expand_icon = true
-metadata/tooltip = "Copy (Ctrl+C)"
+metadata/tooltip = "Edit Dialog"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="DuplicateButton" type="Button" parent="TopBarR/EditGroup" unique_id=1951380462]
+[node name="StyleButton" type="Button" parent="TopBarR/EditGroup"]
+visible = false
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("11_r")
+icon = ExtResource("restyle_icon")
 expand_icon = true
-metadata/tooltip = "Duplicate (Ctrl+D)"
+metadata/tooltip = "Change Style"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="DeselectButton" type="Button" parent="TopBarR/EditGroup" unique_id=1547519147]
+[node name="ToolSep" type="VSeparator" parent="TopBarR/EditGroup"]
+layout_mode = 2
+
+[node name="RotateButton" type="Button" parent="TopBarR/EditGroup" unique_id=570604084]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("12_r")
+icon = ExtResource("28_r")
 expand_icon = true
-metadata/tooltip = "Deselect (Esc)"
+metadata/tooltip = "Rotate (R)"
 metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
+metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="Sep1" type="VSeparator" parent="TopBarR/EditGroup" unique_id=1408011698]
-layout_mode = 2
-
-[node name="MoveToFrontButton" type="Button" parent="TopBarR/EditGroup" unique_id=1468831944]
+[node name="ScaleButton" type="Button" parent="TopBarR/EditGroup" unique_id=1064545994]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("13_r")
+icon = ExtResource("29_r")
 expand_icon = true
-metadata/tooltip = "Bring to Front"
+metadata/tooltip = "Scale (E)"
 metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
+metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="MoveToBackButton" type="Button" parent="TopBarR/EditGroup" unique_id=1559521615]
+[node name="ToplineButton" type="Button" parent="TopBarR/EditGroup" unique_id=1237648839]
+visible = false
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("14_r")
+icon = ExtResource("34_r")
 expand_icon = true
-metadata/tooltip = "Send to Back"
+metadata/tooltip = "Toplines"
 metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="MoveLayerButton" type="Button" parent="TopBarR/EditGroup" unique_id=1520331706]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("move_layer_icon")
-expand_icon = true
-metadata/tooltip = "Move to Layer (Shift+Page Up/Down)"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="Sep2" type="VSeparator" parent="TopBarR/EditGroup" unique_id=1493249349]
-layout_mode = 2
-
-[node name="DeleteButton" type="Button" parent="TopBarR/EditGroup" unique_id=316255124]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("15_r")
-expand_icon = true
-metadata/tooltip = "Delete (Del)"
-metadata/tooltip_mode = 3
-metadata/gdss_classes = PackedStringArray("Danger")
+metadata/gdss_classes = PackedStringArray("ToolButton")
 
 [node name="LayerVisualsHBox" type="HBoxContainer" parent="." unique_id=1139787678]
 texture_filter = 4
@@ -272,6 +254,44 @@ offset_right = -16.0
 offset_bottom = 48.0
 grow_horizontal = 0
 alignment = 2
+
+[node name="ArrangeBar" type="PanelContainer" parent="LayerVisualsHBox"]
+layout_mode = 2
+mouse_filter = 1
+metadata/gdss_classes = PackedStringArray("Bar")
+
+[node name="Arrange" type="HBoxContainer" parent="LayerVisualsHBox/ArrangeBar"]
+layout_mode = 2
+
+[node name="MoveToFrontButton" type="Button" parent="LayerVisualsHBox/ArrangeBar/Arrange" unique_id=1468831944]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("13_r")
+expand_icon = true
+metadata/tooltip = "Bring to Front"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="MoveToBackButton" type="Button" parent="LayerVisualsHBox/ArrangeBar/Arrange" unique_id=1559521615]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("14_r")
+expand_icon = true
+metadata/tooltip = "Send to Back"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="MoveLayerButton" type="Button" parent="LayerVisualsHBox/ArrangeBar/Arrange" unique_id=1520331706]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("move_layer_icon")
+expand_icon = true
+metadata/tooltip = "Move to Layer (Shift+Page Up/Down)"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
 
 [node name="ResetCamButton" type="Button" parent="LayerVisualsHBox" unique_id=24388996]
 custom_minimum_size = Vector2(28, 28)
@@ -484,6 +504,19 @@ theme_override_constants/separation = 2
 layout_mode = 2
 size_flags_vertical = 4
 
+[node name="ObjectBrowserButton" type="Button" parent="BottomBar/Stack/Row" unique_id=562783349]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("22_r")
+expand_icon = true
+metadata/tooltip = "Objects (Tab)"
+metadata/tooltip_mode = 4
+metadata/gdss_classes = PackedStringArray("EditorButton", "IconButton")
+
+[node name="BrowserSep" type="VSeparator" parent="BottomBar/Stack/Row"]
+layout_mode = 2
+
 [node name="Hotbar" type="HBoxContainer" parent="BottomBar/Stack/Row" unique_id=2012393110]
 layout_mode = 2
 size_flags_vertical = 4
@@ -634,26 +667,6 @@ layout_mode = 1
 offset_right = 28.0
 vertical = true
 
-[node name="ObjectBrowserButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=562783349]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("22_r")
-expand_icon = true
-metadata/tooltip = "Objects (Tab)"
-metadata/tooltip_mode = 2
-metadata/gdss_classes = PackedStringArray("IconButton")
-
-[node name="PropertiesButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=920425042]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("23_r")
-expand_icon = true
-metadata/tooltip = "Properties (I)"
-metadata/tooltip_mode = 2
-metadata/gdss_classes = PackedStringArray("IconButton")
-
 [node name="SelectButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=2013627005]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
@@ -675,32 +688,13 @@ metadata/tooltip_mode = 2
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
 [node name="MoveButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=1695892751]
+visible = false
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
 icon = ExtResource("27_r")
 expand_icon = true
 metadata/tooltip = "Move (M)"
-metadata/tooltip_mode = 2
-metadata/gdss_classes = PackedStringArray("ToolButton")
-
-[node name="RotateButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=570604084]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("28_r")
-expand_icon = true
-metadata/tooltip = "Rotate (R)"
-metadata/tooltip_mode = 2
-metadata/gdss_classes = PackedStringArray("ToolButton")
-
-[node name="ScaleButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=1064545994]
-custom_minimum_size = Vector2(28, 28)
-layout_mode = 2
-focus_mode = 0
-icon = ExtResource("29_r")
-expand_icon = true
-metadata/tooltip = "Scale (E)"
 metadata/tooltip_mode = 2
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
@@ -715,16 +709,61 @@ metadata/tooltip = "Place"
 metadata/tooltip_mode = 2
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="ToplineButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=1237648839]
-visible = false
+[node name="EditSep" type="HSeparator" parent="ToolRail/Clip/Tools"]
+layout_mode = 2
+
+[node name="CutButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=300595454]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-icon = ExtResource("34_r")
+icon = ExtResource("8_r")
 expand_icon = true
-metadata/tooltip = "Toplines"
+metadata/tooltip = "Cut (Ctrl+X)"
 metadata/tooltip_mode = 2
-metadata/gdss_classes = PackedStringArray("ToolButton")
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="CopyButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=545587578]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("9_r")
+expand_icon = true
+metadata/tooltip = "Copy (Ctrl+C)"
+metadata/tooltip_mode = 2
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="DuplicateButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=1951380462]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("11_r")
+expand_icon = true
+metadata/tooltip = "Duplicate (Ctrl+D)"
+metadata/tooltip_mode = 2
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="DeselectButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=1547519147]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("12_r")
+expand_icon = true
+metadata/tooltip = "Deselect (Esc)"
+metadata/tooltip_mode = 2
+metadata/gdss_classes = PackedStringArray("IconButton")
+
+[node name="DeleteSep" type="HSeparator" parent="ToolRail/Clip/Tools"]
+layout_mode = 2
+
+[node name="DeleteButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=316255124]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("15_r")
+expand_icon = true
+metadata/tooltip = "Delete (Del)"
+metadata/tooltip_mode = 2
+metadata/gdss_classes = PackedStringArray("Danger")
 
 [node name="Control" type="Control" parent="ToolRail/Clip/Tools" unique_id=2096277194]
 layout_mode = 2

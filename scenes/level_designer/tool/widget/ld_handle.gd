@@ -74,6 +74,15 @@ func _draw_shape(canvas: CanvasItem, half: Vector2, fill: Color, outline: Color)
 		LDHandleStyle.Shape.CIRCLE:
 			canvas.draw_circle(Vector2.ZERO, half.x + style.outline_width * 0.5, outline)
 			canvas.draw_circle(Vector2.ZERO, half.x - style.outline_width * 0.5, fill)
+		LDHandleStyle.Shape.TRIANGLE:
+			var corner: float = style.corner_radius
+			var core: PackedVector2Array = [
+				Vector2(half.x - corner, 0.0),
+				Vector2(-half.x + corner, -half.y + corner),
+				Vector2(-half.x + corner, half.y - corner),
+			]
+			_draw_grown(canvas, core, corner + style.outline_width, outline)
+			_draw_grown(canvas, core, corner, fill)
 		LDHandleStyle.Shape.DIAMOND:
 			var outer: PackedVector2Array = _diamond(half + Vector2.ONE * style.outline_width * 0.7)
 			canvas.draw_colored_polygon(outer, outline)
@@ -89,3 +98,19 @@ func _draw_shape(canvas: CanvasItem, half: Vector2, fill: Color, outline: Color)
 			_box.bg_color = fill
 			_box.border_color = outline
 			_box.draw(canvas.get_canvas_item(), Rect2(-half, half * 2.0))
+
+
+func _draw_grown(
+		canvas: CanvasItem,
+		polygon: PackedVector2Array,
+		amount: float,
+		color: Color,
+) -> void:
+	for grown: PackedVector2Array in Geometry2D.offset_polygon(
+			polygon,
+			amount,
+			Geometry2D.JOIN_ROUND,
+	):
+		canvas.draw_colored_polygon(grown, color)
+		grown.append(grown[0])
+		canvas.draw_polyline(grown, color, 1.0, true)
