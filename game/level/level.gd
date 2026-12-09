@@ -20,6 +20,7 @@ const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
 @export var culler: LevelCuller
 @export var camera: LevelCamera
 @export var hud: PlayerHUD
+@export var dialog: DialogBox
 @export var silhouette_source: SilhouetteSource
 @export var silhouette_material: Material
 @export var background: LevelBackground

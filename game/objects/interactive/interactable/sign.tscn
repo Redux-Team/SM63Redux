@@ -1,21 +1,87 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brswf8v0lbs3i"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/interactable/sign.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dcoump5mt4pp3" path="res://assets/textures/objects/interactive/interactable/sign.png" id="2"]
+[ext_resource type="StyleBox" path="res://game/dialog/boxes/sign_box.tres" id="box_style"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="prop"]
+[ext_resource type="Script" uid="uid://cjl75yk2et6fj" path="res://game/dialog/talkable.gd" id="talkable"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -8, 48, 48)
 
-[node name="Sign" type="Node2D"]
+[sub_resource type="Resource" id="Property_dialog"]
+script = ExtResource("prop")
+key = &"dialog"
+label = "Dialog"
+group = &"Dialog"
+type = 3
+default_value = ""
+hidden = true
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"dialog"
+
+[sub_resource type="Resource" id="Property_text"]
+script = ExtResource("prop")
+key = &"text"
+label = "Text"
+group = &"Dialog"
+type = 3
+default_value = ""
+hidden = true
+multiline = true
+placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wave]wave[/wave], [shake]shake[/shake], [speed=0.5]slow[/speed] or [pause=1]."
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text"
+
+[sub_resource type="Resource" id="Property_align"]
+script = ExtResource("prop")
+key = &"text_align"
+label = "Alignment"
+group = &"Character"
+type = 6
+default_value = 0
+hidden = true
+options = PackedStringArray("Left", "Center", "Right")
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text_align"
+
+[sub_resource type="Resource" id="Property_speed"]
+script = ExtResource("prop")
+key = &"text_speed"
+label = "Speed"
+group = &"Character"
+default_value = 1.0
+hidden = true
+min_value = 0.25
+max_value = 8.0
+value_format = "%sx"
+step = 0.25
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text_speed"
+
+[node name="Sign" type="Node2D" unique_id=35024462]
 script = ExtResource("1")
 id = &"sign"
 display_name = "Sign"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Signs"
 order = 900
 flags = 127
-icon = SubResource("IconAtlas")
+properties = Array[ExtResource("prop")]([SubResource("Property_dialog"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_align")])
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=514282466]
 texture = ExtResource("2")
+
+[node name="Talkable" type="Node2D" parent="." unique_id=604003665 node_paths=PackedStringArray("visual", "stand_at")]
+script = ExtResource("talkable")
+box_style = ExtResource("box_style")
+text_color = Color(0.25, 0.16, 0.1, 1)
+text_tilt = -3.5
+visual = NodePath("../Sprite2D")
+stand_at = NodePath("../Stand")
+reach = Vector2(18, 28)
+
+[node name="Stand" type="Marker2D" parent="." unique_id=1618443522]
+position = Vector2(-1, 0)

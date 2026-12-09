@@ -1024,6 +1024,14 @@ PanelContainer {
 		padding: 8 8 6 6
 	}
 	
+	CardEnd {
+		bg_color: alpha("#E85A5A", 0.3)
+		border: 1
+		border_color: "#E85A5A"
+		corner_radius: 6
+		padding: 8 8 6 6
+	}
+	
 	Inset {
 		bg_color: alpha(BLACK, 0.25)
 		corner_radius: 8
@@ -1187,5 +1195,100 @@ PanelContainer {
 	PausePanel {
 		bg_color: blur(4, BLACK, 0.5)
 		clip_path: polygon(0,0 , 1,0 , 1,1, 0.2,1 )
+	}
+}
+
+# @chunk Dialog
+@instance var dialog_accent: $global_accent
+
+PanelContainer {
+	DialogSlant {
+		bg_color: blur($blur_amount, $base_shadow_col, 0.55)
+		skew_x: 0.12
+		corner_radius: 16
+		corner_radius_top_right: 6
+		corner_radius_bottom_left: 6
+		padding: 18 18 20 12
+	}
+	
+	DialogTitle {
+		bg_color: $dialog_accent
+		border: 2
+		border_color: $base_shadow_col
+		shadow_color: $base_shadow_col
+		shadow_bottom: 1
+		shadow_right: 1
+		shadow_offset: 2
+		shadow_blur: 0
+		corner_radius: 10
+		corner_radius_top_right: 3
+		corner_radius_bottom_left: 3
+		padding: 12 12 2 2
+	}
+}
+
+Button {
+	DialogChoice {
+		font: $BUTTON_FONT
+		font_size: 10
+		font_color: alpha(WHITE, 0.8)
+		font_hover_color: WHITE
+		bg_color: blur($blur_amount, $base_shadow_col, 0.75)
+		border: 2
+		border_color: TRANSPARENT
+		skew_x: 0.12
+		corner_radius: 10
+		corner_radius_top_right: 4
+		corner_radius_bottom_left: 4
+		padding: 16 16 5 5
+		transition_time: 0.14
+		
+		::selected {
+			font_color: WHITE
+			font_hover_color: WHITE
+			bg_color: $dialog_accent
+			border_color: $base_shadow_col
+			shadow_color: $base_shadow_col
+			shadow_bottom: 1
+			shadow_right: 1
+			shadow_offset: 2
+			shadow_blur: 0
+			transform_scale: 1.06
+		}
+		
+		::held {
+			font_color: WHITE
+			font_hover_color: WHITE
+			bg_color: darken($dialog_accent, 0.1)
+			border_color: $base_shadow_col
+			shadow_color: $base_shadow_col
+			shadow_bottom: 1
+			shadow_right: 1
+			shadow_offset: 1
+			shadow_blur: 0
+			transform_scale: 0.94
+		}
+	}
+}
+
+PanelContainer {
+	DialogCard {
+		bg_color: $base_shadow_col
+		border: 1
+		border_color: alpha(WHITE, 0.12)
+		shadow_color: alpha(BLACK, 0.35)
+		shadow_bottom: 1
+		shadow_right: 1
+		shadow_offset: 3
+		shadow_blur: 0
+		corner_radius: 10
+		corner_radius_top_right: 4
+		corner_radius_bottom_left: 4
+		padding: 8 8 8 8
+		
+		DialogCardActive {
+			border: 2
+			border_color: $global_accent
+		}
 	}
 }

@@ -1,13 +1,114 @@
 [gd_scene format=3]
 
 [ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/entity/npc/toad.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://d3lianxjjhv0j" path="res://assets/textures/entity/npc/toad/toad.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://couka7wss4f00" path="res://assets/textures/gui/dialog/npc/toad.png" id="7_portraits"]
+[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/entity/npc/toad/toad.tscn" id="4"]
+[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
-region = Rect2(-7, -7, 48, 48)
+region = Rect2(0, 2, 31, 31)
 
-[node name="Toad" type="Node2D"]
+[sub_resource type="AtlasTexture" id="Mood_normal"]
+atlas = ExtResource("7_portraits")
+region = Rect2(0, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Mood_neutral"]
+atlas = ExtResource("7_portraits")
+region = Rect2(64, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Mood_happy"]
+atlas = ExtResource("7_portraits")
+region = Rect2(128, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Mood_angry"]
+atlas = ExtResource("7_portraits")
+region = Rect2(192, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Mood_shock"]
+atlas = ExtResource("7_portraits")
+region = Rect2(256, 0, 64, 80)
+
+[sub_resource type="AtlasTexture" id="Mood_sad"]
+atlas = ExtResource("7_portraits")
+region = Rect2(320, 0, 64, 80)
+
+[sub_resource type="Resource" id="Property_text"]
+script = ExtResource("3")
+key = &"text"
+label = "Text"
+group = &"Dialog"
+hidden = true
+type = 3
+default_value = "Hi there!"
+multiline = true
+placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wave]wave[/wave], [shake]shake[/shake], [speed=0.5]slow[/speed] or [pause=1]."
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"text"
+
+[sub_resource type="Resource" id="Property_speaker"]
+script = ExtResource("3")
+key = &"speaker"
+label = "Name"
+group = &"Character"
+hidden = true
+type = 3
+default_value = "Toad"
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"speaker"
+max_length = 20
+
+[sub_resource type="Resource" id="Property_speed"]
+script = ExtResource("3")
+key = &"text_speed"
+label = "Speed"
+group = &"Character"
+hidden = true
+type = 2
+default_value = 1.0
+min_value = 0.25
+max_value = 8.0
+value_format = "%sx"
+step = 0.25
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"text_speed"
+
+[sub_resource type="Resource" id="Property_color"]
+script = ExtResource("3")
+key = &"name_color"
+label = "Color"
+group = &"Character"
+hidden = true
+type = 5
+default_value = Color(0.89, 0.25, 0.25, 1)
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"accent"
+
+[sub_resource type="Resource" id="Property_expression"]
+script = ExtResource("3")
+key = &"expression"
+label = "Expression"
+group = &"Dialog"
+hidden = true
+type = 3
+default_value = "normal"
+targets = Array[NodePath]([NodePath("Game"), NodePath("Editor")])
+method = &"set_pose"
+
+[sub_resource type="Resource" id="Property_dialog"]
+script = ExtResource("3")
+key = &"dialog"
+label = "Dialog"
+group = &"Dialog"
+hidden = true
+type = 3
+default_value = ""
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"dialog"
+
+[node name="Toad" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"toad"
 display_name = "Toad"
@@ -16,6 +117,35 @@ group = &"NPC"
 order = 900
 flags = 31
 icon = SubResource("IconAtlas")
+properties = Array[ExtResource("3")]([SubResource("Property_dialog"), SubResource("Property_speaker"), SubResource("Property_color"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_expression")])
+game_root = NodePath("Game")
+editor_root = NodePath("Editor")
+metadata/dialog_moods = {
+"normal": SubResource("Mood_normal"),
+"neutral": SubResource("Mood_neutral"),
+"happy": SubResource("Mood_happy"),
+"angry": SubResource("Mood_angry"),
+"shock": SubResource("Mood_shock"),
+"sad": SubResource("Mood_sad"),
+"rage": SubResource("Mood_angry")
+}
+metadata/dialog_mood_tints = {
+"rage": Color(1, 0.22, 0.16, 0.42)
+}
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
-texture = ExtResource("2")
+[node name="Game" parent="." instance=ExtResource("4")]
+
+[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+script = ExtResource("5")
+source = NodePath("../Game")
+prefer_icon = false
+poses = Dictionary[String, int]({
+"angry": 3,
+"happy": 2,
+"neutral": 1,
+"normal": 0,
+"rage": 3,
+"sad": 5,
+"shock": 4
+})
+posed = NodePath("Visual/Head")

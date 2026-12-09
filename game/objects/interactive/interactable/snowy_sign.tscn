@@ -1,11 +1,65 @@
 [gd_scene format=3]
 
+[ext_resource type="StyleBox" path="res://game/dialog/boxes/snowy_sign_box.tres" id="box_style"]
 [ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/interactable/snowy_sign.png" id="2"]
+[ext_resource type="Script" path="res://game/dialog/talkable.gd" id="talkable"]
+[ext_resource type="Script" path="res://game/object/object_property.gd" id="prop"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -7, 48, 48)
+
+[sub_resource type="Resource" id="Property_text"]
+script = ExtResource("prop")
+key = &"text"
+label = "Text"
+group = &"Dialog"
+hidden = true
+type = 3
+default_value = ""
+multiline = true
+placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wave]wave[/wave], [shake]shake[/shake], [speed=0.5]slow[/speed] or [pause=1]."
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text"
+
+[sub_resource type="Resource" id="Property_align"]
+script = ExtResource("prop")
+key = &"text_align"
+label = "Alignment"
+group = &"Character"
+type = 6
+default_value = 0
+hidden = true
+options = PackedStringArray("Left", "Center", "Right")
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text_align"
+
+[sub_resource type="Resource" id="Property_speed"]
+script = ExtResource("prop")
+key = &"text_speed"
+label = "Speed"
+group = &"Character"
+hidden = true
+type = 2
+default_value = 1.0
+min_value = 0.25
+max_value = 8.0
+value_format = "%sx"
+step = 0.25
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text_speed"
+
+[sub_resource type="Resource" id="Property_dialog"]
+script = ExtResource("prop")
+key = &"dialog"
+label = "Dialog"
+group = &"Dialog"
+hidden = true
+type = 3
+default_value = ""
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"dialog"
 
 [node name="SnowySign" type="Node2D"]
 script = ExtResource("1")
@@ -16,6 +70,18 @@ group = &"Signs"
 order = 900
 flags = 127
 icon = SubResource("IconAtlas")
+properties = Array[ExtResource("prop")]([SubResource("Property_dialog"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_align")])
 
 [node name="Sprite2D" type="Sprite2D" parent="."]
 texture = ExtResource("2")
+
+[node name="Talkable" type="Node2D" parent="." node_paths=PackedStringArray("visual", "stand_at")]
+script = ExtResource("talkable")
+stand_at = NodePath("../Stand")
+reach = Vector2(18, 28)
+box_style = ExtResource("box_style")
+text_color = Color(0.25, 0.16, 0.1, 1)
+text_tilt = -3.5
+visual = NodePath("../Sprite2D")
+
+[node name="Stand" type="Marker2D" parent="."]

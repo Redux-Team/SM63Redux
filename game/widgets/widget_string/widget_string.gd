@@ -13,6 +13,10 @@ func _name(widget_name: String) -> void:
 	label.text = widget_name
 
 
+func _info(widget_info: Dictionary) -> void:
+	line_edit.max_length = widget_info.get("max_length", 0)
+
+
 func _value(widget_value: Variant) -> void:
 	if not line_edit.has_focus():
 		line_edit.text = str(widget_value)

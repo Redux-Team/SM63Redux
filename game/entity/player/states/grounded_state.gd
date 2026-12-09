@@ -33,6 +33,9 @@ func _enter() -> void:
 
 
 func _render_tick(delta: float) -> void:
+	if player.is_disabled():
+		return
+	
 	var limit: float = deg_to_rad(max_tilt)
 	var slope: float = wrapf(player.get_slope_angle(0.0), -PI, PI) if player.is_on_floor() else 0.0
 	_tilt = Motion.damp_angle(_tilt, clampf(slope, -limit, limit), tilt_halflife, delta)

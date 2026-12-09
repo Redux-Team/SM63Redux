@@ -37,6 +37,7 @@ var floor_friction_halflife: float = 0.1482
 @export_group("States")
 @export var jumps: BaseJumpState
 @export var ground_pound: GroundPoundState
+@export var read: ReadState
 @export var stomp: StompState
 @export var shine_get: ShineGetState
 
@@ -209,6 +210,14 @@ func is_swimming() -> bool:
 	return is_in_water() and not has_cap(&"ignores_water")
 
 
+func start_reading(x: float) -> void:
+	read.begin(x)
+
+
+func stop_reading() -> void:
+	read.finish()
+
+
 func is_dive_striking() -> bool:
 	return machine.get_active_states().any(
 			func(state: State) -> bool: return (state as PlayerState).is_striking()
@@ -320,6 +329,7 @@ func _integrate(delta: float) -> void:
 	var mid: Vector2 = velocity
 	_try_step()
 	move_and_slide()
+	_settle_in_wedge()
 	velocity += end - mid
 
 

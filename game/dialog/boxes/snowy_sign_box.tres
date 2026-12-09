@@ -1,0 +1,10 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" uid="uid://dh58gyb0dstyc" path="res://assets/textures/gui/dialog/sign/snowy_sign.png" id="1_texture"]
+
+[resource]
+content_margin_left = 93.5
+content_margin_top = 69.7
+content_margin_right = 107.1
+content_margin_bottom = 54.4
+texture = ExtResource("1_texture")

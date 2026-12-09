@@ -1,0 +1,59 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/entity/npc/bobomb_buddy/bobomb_buddy.gd" id="1_buddy"]
+[ext_resource type="Texture2D" uid="uid://ccfn1l5lge8nu" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_idle.png" id="2_body"]
+[ext_resource type="Texture2D" uid="uid://dv1qhixws8ebc" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_key_spin.png" id="3_key"]
+[ext_resource type="Script" path="res://game/dialog/talkable.gd" id="4_talk"]
+[ext_resource type="Texture2D" uid="uid://cf1ok1m7ti3g3" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_head.png" id="5_eyes"]
+[ext_resource type="Texture2D" uid="uid://jkjdnuo5by38" path="res://assets/textures/gui/dialog/npc/bobomb_buddy.png" id="6_portraits"]
+
+[node name="BobombBuddy" type="Node2D" node_paths=PackedStringArray("body", "head", "talkable", "key")]
+script = ExtResource("1_buddy")
+key = NodePath("Visual/Key")
+body = NodePath("Visual/Body")
+head = NodePath("Visual/Eyes")
+talkable = NodePath("Talkable")
+head_sheet = ExtResource("5_eyes")
+faces = Dictionary[StringName, int]({
+&"normal": 0,
+&"neutral": 1,
+&"happy": 2,
+&"angry": 3,
+&"shock": 4,
+&"sad": 5
+})
+expression = &"normal"
+head_bob = PackedInt32Array(0, -1, -1)
+idle_fps = 4.0
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Key" type="Sprite2D" parent="Visual"]
+position = Vector2(-10, 4)
+texture = ExtResource("3_key")
+hframes = 3
+
+[node name="Body" type="Sprite2D" parent="Visual"]
+texture = ExtResource("2_body")
+hframes = 3
+
+[node name="Eyes" type="Sprite2D" parent="Visual"]
+texture = ExtResource("5_eyes")
+hframes = 6
+
+[node name="Talkable" type="Node2D" parent="." node_paths=PackedStringArray("visual")]
+script = ExtResource("4_talk")
+text = "Hi there!"
+speaker = "Bob-omb Buddy"
+accent = Color(0.91, 0.38, 0.69, 1)
+visual = NodePath("../Visual")
+reach = Vector2(40, 32)
+portraits = ExtResource("6_portraits")
+portrait_faces = Dictionary[StringName, int]({
+&"normal": 0,
+&"neutral": 1,
+&"happy": 2,
+&"angry": 3,
+&"shock": 4,
+&"sad": 5
+})

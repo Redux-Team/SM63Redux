@@ -5,6 +5,17 @@ extends Node2D
 @export var source: Node
 @export var prefer_icon: bool = true
 @export var animate: bool = false
+@export var poses: Dictionary[String, int] = {}
+@export var posed: NodePath
+
+var _posed_copy: Sprite2D
+var _pose: String = ""
+
+
+func set_pose(pose: String) -> void:
+	_pose = pose
+	if _posed_copy and poses.has(pose):
+		_posed_copy.frame = poses[pose]
 
 
 func capture(object: GameObject) -> void:
@@ -29,6 +40,9 @@ func capture(object: GameObject) -> void:
 			copy = _copy_sprite(item as Sprite2D)
 		copy.transform = inverse * GameObject.relative_transform(origin, item)
 		add_child(copy)
+		if not posed.is_empty() and item == source.get_node_or_null(posed):
+			_posed_copy = copy as Sprite2D
+	set_pose(_pose)
 
 
 func _collect(node: Node) -> Array[Node2D]:

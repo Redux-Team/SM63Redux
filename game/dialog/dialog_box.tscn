@@ -1,0 +1,116 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/dialog/dialog_box.gd" id="1_box"]
+[ext_resource type="Script" path="res://game/dialog/dialog_progress.gd" id="2_progress"]
+[ext_resource type="Texture2D" uid="uid://du1f1f7bovbst" path="res://assets/textures/gui/dialog/page_icon.png" id="4_page"]
+[ext_resource type="FontFile" path="res://assets/font/pixel_redux.fnt" id="3_font"]
+
+[node name="DialogBox" type="CanvasLayer" node_paths=PackedStringArray("box", "card", "panel", "text_label", "name_tag", "name_label", "progress", "choice_list", "portrait")]
+script = ExtResource("1_box")
+box = NodePath("Root/Box")
+card = NodePath("Root/Box/Card")
+panel = NodePath("Root/Box/Card/Panel")
+text_label = NodePath("Root/Box/Card/Panel/Row/Content/Text")
+name_tag = NodePath("Root/Box/Card/NameTag")
+name_label = NodePath("Root/Box/Card/NameTag/Name")
+progress = NodePath("Root/Box/Card/Panel/Row/Content/Progress")
+choice_list = NodePath("Root/Box/Card/Choices")
+portrait = NodePath("Root/Box/Card/Panel/Row/Portrait")
+font = ExtResource("3_font")
+
+[node name="Root" type="Control" parent="."]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/gdss_mode = 1
+
+[node name="Box" type="Control" parent="Root"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 1.0
+anchor_right = 0.5
+anchor_bottom = 1.0
+offset_left = -260.0
+offset_top = -110.0
+offset_right = 260.0
+offset_bottom = -10.0
+grow_horizontal = 2
+grow_vertical = 0
+mouse_filter = 2
+
+[node name="Card" type="Control" parent="Root/Box"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="Panel" type="PanelContainer" parent="Root/Box/Card"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+metadata/gdss_classes = PackedStringArray("DialogSlant")
+
+[node name="Row" type="HBoxContainer" parent="Root/Box/Card/Panel"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 12
+
+[node name="Portrait" type="TextureRect" parent="Root/Box/Card/Panel/Row"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 4
+mouse_filter = 2
+stretch_mode = 5
+
+[node name="Content" type="VBoxContainer" parent="Root/Box/Card/Panel/Row"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="Text" type="RichTextLabel" parent="Root/Box/Card/Panel/Row/Content"]
+clip_contents = true
+custom_minimum_size = Vector2(0, 58)
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 2
+theme_override_constants/line_separation = 5
+bbcode_enabled = true
+scroll_active = false
+autowrap_mode = 3
+visible_characters_behavior = 1
+metadata/gdss_mode = 3
+
+[node name="Progress" type="Control" parent="Root/Box/Card/Panel/Row/Content"]
+custom_minimum_size = Vector2(0, 12)
+layout_mode = 2
+mouse_filter = 2
+script = ExtResource("2_progress")
+page_icon = ExtResource("4_page")
+
+[node name="NameTag" type="PanelContainer" parent="Root/Box/Card"]
+layout_mode = 0
+offset_left = -22.0
+offset_top = -16.0
+rotation = -0.04
+mouse_filter = 2
+metadata/gdss_classes = PackedStringArray("DialogTitle")
+
+[node name="Name" type="Label" parent="Root/Box/Card/NameTag"]
+layout_mode = 2
+metadata/gdss_classes = PackedStringArray("Title")
+
+[node name="Choices" type="VBoxContainer" parent="Root/Box/Card"]
+layout_mode = 0
+theme_override_constants/separation = 5

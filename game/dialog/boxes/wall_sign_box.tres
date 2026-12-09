@@ -1,0 +1,10 @@
+[gd_resource type="StyleBoxTexture" format=3]
+
+[ext_resource type="Texture2D" uid="uid://diacmht0g5n3v" path="res://assets/textures/gui/dialog/sign/wall_sign.png" id="1_texture"]
+
+[resource]
+content_margin_left = 96.9
+content_margin_top = 64.6
+content_margin_right = 103.7
+content_margin_bottom = 59.5
+texture = ExtResource("1_texture")

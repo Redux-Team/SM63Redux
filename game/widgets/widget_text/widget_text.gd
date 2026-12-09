@@ -21,6 +21,7 @@ func _name(widget_name: String) -> void:
 
 func _info(widget_info: Dictionary) -> void:
 	preview.visible = widget_info.get("bbcode", false)
+	text_edit.placeholder_text = widget_info.get("placeholder", "")
 
 
 func _value(widget_value: Variant) -> void:

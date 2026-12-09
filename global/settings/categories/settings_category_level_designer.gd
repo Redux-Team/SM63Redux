@@ -11,6 +11,7 @@ signal layout_changed
 @export var player_ghost_length: SettingsTypeFloat
 @export var layout: SettingsTypeList
 @export var ui_size: SettingsTypeList
+@export var dialog_tags: SettingsTypeList
 
 
 func _ready() -> void:

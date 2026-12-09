@@ -40,20 +40,25 @@ const VARIANT_TYPES: Dictionary[Type, Variant.Type] = {
 @export var default_value: Variant
 @export var hidden: bool = false
 @export var gizmo: Gizmo = Gizmo.NONE
+@export var disabled_by: StringName = &""
 @export_group("Range")
 @export var min_value: float = -INF
 @export var max_value: float = INF
 @export var step: float = 0.0
+@export var value_format: String = ""
 @export var wrap_value: bool = false
 @export var randomize_on_place: bool = false
 @export_group("Enum")
 @export var options: PackedStringArray
 @export var option_icons: Array[Texture2D]
+@export var option_values: Array = []
 @export_group("Palette")
 @export var palette_texture: Texture2D
 @export_group("String")
 @export var multiline: bool = false
 @export var bbcode: bool = false
+@export var placeholder: String = ""
+@export var max_length: int = 0
 @export_group("Target")
 @export var targets: Array[NodePath] = [^"."]
 @export var member: StringName
@@ -88,6 +93,9 @@ func clamp_value(value: Variant) -> Variant:
 			return clampi(value, 0, maxi(options.size() - 1, 0))
 		Type.PALETTE:
 			return clampi(value, _first_palette_row(), _last_palette_row())
+		Type.STRING:
+			if max_length > 0:
+				return (value as String).left(max_length)
 	
 	return value
 
@@ -119,10 +127,13 @@ func apply(object: GameObject, value: Variant) -> void:
 		if target == null:
 			continue
 		
+		var applied: Variant = value
+		if type == Type.ENUM and not option_values.is_empty():
+			applied = option_values[clampi(int(value), 0, option_values.size() - 1)]
 		if method.is_empty():
-			target.set_indexed(NodePath(member), value)
+			target.set_indexed(NodePath(member), applied)
 		else:
-			target.call(method, value)
+			target.call(method, applied)
 
 
 func to_info(preview: Texture2D = null) -> Dictionary:
@@ -138,6 +149,10 @@ func to_info(preview: Texture2D = null) -> Dictionary:
 				info["widget"] = &"text"
 			if bbcode:
 				info["bbcode"] = true
+			if not placeholder.is_empty():
+				info["placeholder"] = placeholder
+			if max_length > 0:
+				info["max_length"] = max_length
 		Type.ENUM:
 			info["hint"] = PROPERTY_HINT_ENUM
 			info["hint_string"] = ",".join(options)
@@ -148,7 +163,9 @@ func to_info(preview: Texture2D = null) -> Dictionary:
 			if is_finite(min_value) and is_finite(max_value):
 				info["hint"] = PROPERTY_HINT_RANGE
 				info["hint_string"] = "%s,%s,%s" % [min_value, max_value, step]
-				if type == Type.INT:
+				if not value_format.is_empty():
+					info["format"] = value_format
+				elif type == Type.INT:
 					info["format"] = "%d"
 			else:
 				info["step"] = step
@@ -181,9 +198,9 @@ func _palette_options(preview: Texture2D) -> Array[PickerOption]:
 	var palette: Image = _decompressed(palette_texture.get_image())
 	var source: Image = _decompressed(preview.get_image()) if preview else null
 	for row: int in range(_first_palette_row(), _last_palette_row() + 1):
-		var label: String = "Default" if row == 0 else "Palette %d" % row
+		var title: String = "Default" if row == 0 else "Palette %d" % row
 		var texture: Texture2D = _swap_palette(source, palette, row) if source else null
-		built.append(PickerOption.new(row, label, texture))
+		built.append(PickerOption.new(row, title, texture))
 	
 	return built
 

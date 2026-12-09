@@ -1,0 +1,79 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/entity/npc/toad/toad.gd" id="1_toad"]
+[ext_resource type="Texture2D" uid="uid://bp8nqfx7mk1bx" path="res://assets/textures/entity/npc/toad/toad_idle_body.png" id="2_body"]
+[ext_resource type="Script" path="res://game/dialog/talkable.gd" id="3_talk"]
+[ext_resource type="Texture2D" uid="uid://bxw4mnqkuy0dq" path="res://assets/textures/entity/npc/toad/toad_head.png" id="4_head"]
+[ext_resource type="Texture2D" uid="uid://isqv60rrlao0" path="res://assets/textures/entity/npc/toad/toad_normal_talk.png" id="5_normal"]
+[ext_resource type="Texture2D" uid="uid://v2ymqkaic33v" path="res://assets/textures/entity/npc/toad/toad_neutral_talk.png" id="6_neutral"]
+[ext_resource type="Texture2D" uid="uid://b7n51riao84j0" path="res://assets/textures/entity/npc/toad/toad_happy_talk.png" id="7_happy"]
+[ext_resource type="Texture2D" uid="uid://crflglle8j605" path="res://assets/textures/entity/npc/toad/toad_angry_talk.png" id="8_angry"]
+[ext_resource type="Texture2D" uid="uid://40x83fcor4u7" path="res://assets/textures/entity/npc/toad/toad_shock_talk.png" id="9_shock"]
+[ext_resource type="Shader" path="res://shader/rage_glow.gdshader" id="10_rage"]
+[ext_resource type="Texture2D" uid="uid://dhwfmeve8roml" path="res://assets/textures/entity/npc/toad/toad_sad_talk.png" id="11_sad"]
+[ext_resource type="Texture2D" uid="uid://couka7wss4f00" path="res://assets/textures/gui/dialog/npc/toad.png" id="12_portraits"]
+
+[sub_resource type="ShaderMaterial" id="RageMaterial"]
+shader = ExtResource("10_rage")
+
+[sub_resource type="ShaderMaterial" id="RagePortraitMaterial"]
+shader = ExtResource("10_rage")
+shader_parameter/shake = 1.5
+
+[node name="Toad" type="Node2D" node_paths=PackedStringArray("body", "head", "talkable")]
+script = ExtResource("1_toad")
+body = NodePath("Visual/Body")
+head = NodePath("Visual/Head")
+talkable = NodePath("Talkable")
+head_sheet = ExtResource("4_head")
+talk_sheets = Dictionary[StringName, Texture2D]({
+&"angry": ExtResource("8_angry"),
+&"happy": ExtResource("7_happy"),
+&"neutral": ExtResource("6_neutral"),
+&"normal": ExtResource("5_normal"),
+&"shock": ExtResource("9_shock"),
+&"sad": ExtResource("11_sad")
+})
+rage_material = SubResource("RageMaterial")
+faces = Dictionary[StringName, int]({
+&"normal": 0,
+&"neutral": 1,
+&"happy": 2,
+&"angry": 3,
+&"shock": 4,
+&"sad": 5,
+&"rage": 3
+})
+expression = &"normal"
+head_bob = PackedInt32Array(0, -1, -1, -1, 0)
+
+[node name="Visual" type="Node2D" parent="."]
+
+[node name="Body" type="Sprite2D" parent="Visual"]
+texture = ExtResource("2_body")
+hframes = 5
+
+[node name="Head" type="Sprite2D" parent="Visual"]
+texture = ExtResource("4_head")
+hframes = 6
+
+[node name="Talkable" type="Node2D" parent="." node_paths=PackedStringArray("visual")]
+script = ExtResource("3_talk")
+text = "Hi there!"
+speaker = "Toad"
+accent = Color(0.89, 0.25, 0.25, 1)
+visual = NodePath("../Visual")
+reach = Vector2(40, 32)
+portraits = ExtResource("12_portraits")
+portrait_faces = Dictionary[StringName, int]({
+&"normal": 0,
+&"neutral": 1,
+&"happy": 2,
+&"angry": 3,
+&"shock": 4,
+&"sad": 5,
+&"rage": 3
+})
+portrait_materials = Dictionary[StringName, Material]({
+&"rage": SubResource("RagePortraitMaterial")
+})

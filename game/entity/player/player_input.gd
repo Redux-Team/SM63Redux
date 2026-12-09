@@ -20,11 +20,19 @@ var move: float = 0.0
 var swim: float = 0.0
 var glide: float = 0.0
 var quiet_time: float = 0.0
+var locked: bool = false
 
 var _press_ages: Dictionary[StringName, float] = {}
 
 
 func poll(delta: float) -> void:
+	if locked:
+		move = 0.0
+		swim = 0.0
+		glide = 0.0
+		_press_ages.clear()
+		return
+	
 	move = Input.get_axis(&"move_left", &"move_right")
 	swim = Input.get_axis(&"swim_up", &"swim_down")
 	glide = Input.get_axis(&"glide_up", &"glide_down")
@@ -35,6 +43,10 @@ func poll(delta: float) -> void:
 			_press_ages[action] = _press_ages[action] + delta
 	
 	quiet_time = 0.0 if has_input() else quiet_time + delta
+
+
+func stir() -> void:
+	quiet_time = 0.0
 
 
 func has_input() -> bool:
@@ -49,7 +61,7 @@ func has_input() -> bool:
 
 
 func is_held(action: StringName) -> bool:
-	return Input.is_action_pressed(action)
+	return not locked and Input.is_action_pressed(action)
 
 
 func is_just_pressed(action: StringName) -> bool:

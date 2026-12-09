@@ -359,7 +359,7 @@ setting_key = "faster_death"
 requires_apply = false
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Level Designer" type="Node" parent="." node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size")]
+[node name="Level Designer" type="Node" parent="." node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size", "dialog_tags")]
 script = ExtResource("16_level_designer")
 tooltip_delay = NodePath("Tooltip Delay")
 editor_music = NodePath("Editor Music")
@@ -367,6 +367,7 @@ loop_music = NodePath("Loop Editor Music")
 player_ghost_length = NodePath("Player Ghost Length")
 layout = NodePath("Layout")
 ui_size = NodePath("UI Size")
+dialog_tags = NodePath("Dialog Tags")
 
 [node name="Tooltip Delay" type="Node" parent="Level Designer"]
 script = ExtResource("11_float")
@@ -411,6 +412,13 @@ metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 script = ExtResource("10_list")
 options = PackedStringArray("Auto", "Compact", "Comfortable", "Large")
 setting_key = "ld_ui_size"
+requires_apply = false
+metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+
+[node name="Dialog Tags" type="Node" parent="Level Designer"]
+script = ExtResource("10_list")
+options = PackedStringArray("While Editing", "Around Cursor")
+setting_key = "ld_dialog_tags"
 requires_apply = false
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
