@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://c4ppkrtl07vma"
-path="res://.godot/imported/rainbow_star.png-45c0c3d212954b9456312a36956184f0.ctex"
+uid="uid://8mihxc4kuvdg"
+path="res://.godot/imported/power_star_box_opening_particle.png-730ff5ae0a5c05e0f9aa7cabcd63fcbd.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/item/powerups/rainbow_star.png"
-dest_files=["res://.godot/imported/rainbow_star.png-45c0c3d212954b9456312a36956184f0.ctex"]
+source_file="res://assets/textures/particle/object/box/power_star_box_opening_particle.png"
+dest_files=["res://.godot/imported/power_star_box_opening_particle.png-730ff5ae0a5c05e0f9aa7cabcd63fcbd.ctex"]
 
 [params]
 

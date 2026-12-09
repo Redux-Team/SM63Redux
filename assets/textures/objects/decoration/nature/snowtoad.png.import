@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://7kb2j1vcnrvd"
-path="res://.godot/imported/rainbow_star_particle.png-6b651f0ac8b45ac38019826637e65cb4.ctex"
+uid="uid://bpvmnok17nns6"
+path="res://.godot/imported/snowtoad.png-b588fce4a815b9c5e66def6286344554.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/particle/item/rainbow_star_particle.png"
-dest_files=["res://.godot/imported/rainbow_star_particle.png-6b651f0ac8b45ac38019826637e65cb4.ctex"]
+source_file="res://assets/textures/objects/decoration/nature/snowtoad.png"
+dest_files=["res://.godot/imported/snowtoad.png-b588fce4a815b9c5e66def6286344554.ctex"]
 
 [params]
 

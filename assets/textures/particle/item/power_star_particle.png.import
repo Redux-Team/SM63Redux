@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bpvmnok17nns6"
-path="res://.godot/imported/snoadman.png-7255367c58bedd8dba2f2efce8879d82.ctex"
+uid="uid://7kb2j1vcnrvd"
+path="res://.godot/imported/power_star_particle.png-cacfea587dce62811febc59e65cdb0b0.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/objects/decoration/nature/snoadman.png"
-dest_files=["res://.godot/imported/snoadman.png-7255367c58bedd8dba2f2efce8879d82.ctex"]
+source_file="res://assets/textures/particle/item/power_star_particle.png"
+dest_files=["res://.godot/imported/power_star_particle.png-cacfea587dce62811febc59e65cdb0b0.ctex"]
 
 [params]
 
