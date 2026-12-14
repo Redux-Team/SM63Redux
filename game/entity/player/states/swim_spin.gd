@@ -13,13 +13,10 @@ func _tick(delta: float) -> void:
 	super(delta)
 	var direction: float = _get_direction()
 	if direction != 0.0:
-		var gravity_drift: float = \
-				player.get_gravity_strength() * submerged.steer_halflife / log(2.0)
+		var gravity_drift: float = player.get_gravity_strength() * submerged.steer_halflife / log(2.0)
 		player.velocity.y = Motion.damp(
-				player.velocity.y,
-				direction * submerged.sink_speed * speed_ratio - gravity_drift,
-				submerged.steer_halflife,
-				delta,
+				player.velocity.y, direction * submerged.sink_speed * speed_ratio - gravity_drift,
+				submerged.steer_halflife, delta
 		)
 	else:
 		player.velocity.y = minf(player.velocity.y, 0.0)

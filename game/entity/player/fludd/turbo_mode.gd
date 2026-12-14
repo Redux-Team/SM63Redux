@@ -80,15 +80,13 @@ func is_striking() -> bool:
 
 
 func _aim(delta: float) -> void:
-	var aim: float = \
-			float(player.controls.is_held(&"crouch")) - float(player.controls.is_held(&"jump"))
+	var aim: float = float(player.controls.is_held(&"crouch")) - float(player.controls.is_held(&"jump"))
 	var target: float = aim * (max_down_angle if aim > 0.0 else max_up_angle)
 	_aim_degrees = Motion.damp(_aim_degrees, target, aim_halflife, delta)
 	var direction: Vector2 = Vector2.from_angle(deg_to_rad(_aim_degrees))
 	direction.x *= float(player.get_facing())
 	player.velocity = player.velocity.move_toward(
-			direction * maxf(speed, player.velocity.length()),
-			aim_acceleration * delta,
+			direction * maxf(speed, player.velocity.length()), aim_acceleration * delta
 	)
 	player.sprite.local_rotation = _aim_degrees
 

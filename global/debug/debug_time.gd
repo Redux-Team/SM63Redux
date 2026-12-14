@@ -51,13 +51,7 @@ func _physics_process(_delta: float) -> void:
 
 func _unhandled_key_input(event: InputEvent) -> void:
 	var key: InputEventKey = event as InputEventKey
-	if (
-			not key
-			or not key.pressed
-			or key.echo
-			or not Singleton.debug_display_shown
-			or not is_in_level()
-	):
+	if not key or not key.pressed or key.echo or not Singleton.debug_display_shown or not is_in_level():
 		return
 	
 	match key.keycode:

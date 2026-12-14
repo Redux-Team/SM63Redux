@@ -91,8 +91,7 @@ func _place_ticks() -> void:
 	var span: float = grabber.size.x + inset * 2.0
 	for tick: Panel in _ticks:
 		var center: float = span * 0.5 + _ticks[tick] * (size.x - span)
-		tick.position = \
-				Vector2(roundf(center - tick_size.x * 0.5), roundf((size.y - tick_size.y) * 0.5))
+		tick.position = Vector2(roundf(center - tick_size.x * 0.5), roundf((size.y - tick_size.y) * 0.5))
 		tick.size = tick_size
 
 

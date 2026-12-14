@@ -78,11 +78,7 @@ func set_icon(texture_path: String, region: Rect2) -> void:
 	]
 	if header >= 0:
 		var end: int = header + 1
-		while (
-				end < _lines.size()
-				and not _lines[end].strip_edges().is_empty()
-				and not _lines[end].begins_with("[")
-		):
+		while end < _lines.size() and not _lines[end].strip_edges().is_empty() and not _lines[end].begins_with("["):
 			end += 1
 		for i: int in end - header - 1:
 			_lines.remove_at(header + 1)

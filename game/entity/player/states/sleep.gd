@@ -87,8 +87,7 @@ func _find_butterfly() -> Butterfly:
 		if not butterfly or not butterfly.can_perch() or not butterfly.can_process():
 			continue
 		
-		var distance: float = \
-				butterfly.get_flight_position().distance_to(butterfly_perch.global_position)
+		var distance: float = butterfly.get_flight_position().distance_to(butterfly_perch.global_position)
 		if distance <= best:
 			best = distance
 			nearest = butterfly

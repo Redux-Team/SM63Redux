@@ -70,12 +70,7 @@ func confirm(title: String, text: String, action: String, callable: Callable) ->
 
 
 func reset_level() -> void:
-	confirm(
-			"Reset Level",
-			"Reset the level? Everything in it will be removed.",
-			"Reset",
-			_start_new_level,
-	)
+	confirm("Reset Level", "Reset the level? Everything in it will be removed.", "Reset", _start_new_level)
 
 
 func new_level() -> void:
@@ -119,12 +114,7 @@ func save_to(path: String) -> void:
 	
 	var error: Error = LevelFile.write(path, editor.level_handler.capture())
 	if error != OK:
-		push_error(
-				"LDFileHandler: could not save '%s' (%s)." % [
-					path,
-					error_string(error),
-				]
-		)
+		push_error("LDFileHandler: could not save '%s' (%s)." % [path, error_string(error)])
 		return
 	
 	file_path = path
@@ -192,10 +182,7 @@ func _open_initial() -> void:
 	if recovery:
 		_pending_legacy = false
 		editor.level_handler.new_level()
-		if not Singleton.defer_threaded(
-				_prepare_data.bind(recovery),
-				_finish_recovery.bind(remembered),
-		):
+		if not Singleton.defer_threaded(_prepare_data.bind(recovery), _finish_recovery.bind(remembered)):
 			_prepare_data(recovery)
 			_finish_recovery(remembered)
 	elif FileAccess.file_exists(remembered):

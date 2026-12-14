@@ -46,10 +46,7 @@ func begin(object: GameObject) -> bool:
 	_key = property.key
 	_display = object.get_node(property.targets.front()) as TextDisplay
 	text_edit.add_theme_font_override(&"font", _display.get_theme_font(&"normal_font"))
-	text_edit.add_theme_font_size_override(
-			&"font_size",
-			_display.get_theme_font_size(&"normal_font_size"),
-	)
+	text_edit.add_theme_font_size_override(&"font_size", _display.get_theme_font_size(&"normal_font_size"))
 	text_edit.text = str(object.get_value(_key))
 	_display.hide()
 	text_edit.show()
@@ -83,8 +80,7 @@ func _follow() -> void:
 	if _object == null:
 		return
 	
-	var to_screen: Transform2D = \
-			editor.world.get_canvas_transform() * _display.get_global_transform()
+	var to_screen: Transform2D = editor.world.get_canvas_transform() * _display.get_global_transform()
 	text_edit.rotation = to_screen.get_rotation()
 	text_edit.position = to_screen * _display.get_theme_stylebox(&"normal").get_offset()
 

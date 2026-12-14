@@ -1,12 +1,7 @@
 class_name Spawner
 
 
-static func spawn_near(
-		source: Node2D,
-		node: Node,
-		offset: Vector2 = Vector2.ZERO,
-		behind: bool = false,
-) -> void:
+static func spawn_near(source: Node2D, node: Node, offset: Vector2 = Vector2.ZERO, behind: bool = false) -> void:
 	var anchor: Node = source
 	while anchor and not anchor is GameObject:
 		anchor = anchor.get_parent()

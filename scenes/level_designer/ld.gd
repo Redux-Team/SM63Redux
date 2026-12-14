@@ -82,10 +82,7 @@ func set_suspended(suspended: bool) -> void:
 
 func accepts_shortcuts() -> bool:
 	var focus: Control = get_viewport().gui_get_focus_owner()
-	return (
-			not (focus is LineEdit or focus is TextEdit)
-			and interface_handler.current_panel is not LDSettingsPanel
-	)
+	return not (focus is LineEdit or focus is TextEdit) and interface_handler.current_panel is not LDSettingsPanel
 
 
 func is_shortcut(event: InputEvent, action: StringName) -> bool:
@@ -100,13 +97,7 @@ func _leave() -> void:
 	file_handler.discard_autosave()
 	Singleton.editor_session.discard()
 	Singleton.editor_session.level = null
-	(
-			Singleton.build_screen_transition()
-			.set_center()
-			.set_destination(TITLE_SCREEN)
-			.load(_dismantle)
-			.done()
-	)
+	Singleton.build_screen_transition().set_center().set_destination(TITLE_SCREEN).load(_dismantle).done()
 
 
 func _dismantle() -> void:

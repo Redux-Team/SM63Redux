@@ -43,10 +43,7 @@ func can_see(player: Player) -> bool:
 		return true
 	
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
-			entity.global_position,
-			player.global_position,
-			sight_blockers,
-			[entity.get_rid()],
+			entity.global_position, player.global_position, sight_blockers, [entity.get_rid()]
 	)
 	return entity.get_world_2d().direct_space_state.intersect_ray(query).is_empty()
 
@@ -69,10 +66,7 @@ func _track(delta: float) -> void:
 
 
 func _is_out_of_range(player: Player) -> bool:
-	return (
-			give_up_distance > 0.0
-			and entity.global_position.distance_to(player.global_position) > give_up_distance
-	)
+	return give_up_distance > 0.0 and entity.global_position.distance_to(player.global_position) > give_up_distance
 
 
 func _detect(player: Player) -> void:

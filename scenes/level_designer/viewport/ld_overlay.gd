@@ -30,17 +30,12 @@ func draw_object_outline(object: GameObject, color: Color, width: float = 1.0) -
 	var to_screen: Transform2D = editor.world.get_canvas_transform() * object.get_global_transform()
 	for outline: PackedVector2Array in object.get_outlines():
 		if outline.size() >= 2:
-			canvas.draw_polyline(
-					to_screen * TerrainPolygon.get_closed_points(outline),
-					color,
-					width,
-			)
+			canvas.draw_polyline(to_screen * TerrainPolygon.get_closed_points(outline), color, width)
 
 
 func draw_world_rect(world_rect: Rect2, color: Color, filled: bool = false) -> void:
 	var to_screen: Transform2D = editor.world.get_canvas_transform()
-	var rect: Rect2 = \
-			Rect2(to_screen * world_rect.position, world_rect.size * to_screen.get_scale())
+	var rect: Rect2 = Rect2(to_screen * world_rect.position, world_rect.size * to_screen.get_scale())
 	canvas.draw_rect(rect, color, filled)
 
 
@@ -99,30 +94,21 @@ func _draw_hover_tint(object: GameObject) -> void:
 	
 	for outline: PackedVector2Array in object.get_outlines():
 		var points: PackedVector2Array = to_screen * outline
-		if (
-				points.size() >= PolygonShape.MIN_POINTS
-				and not Geometry2D.triangulate_polygon(points).is_empty()
-		):
+		if points.size() >= PolygonShape.MIN_POINTS and not Geometry2D.triangulate_polygon(points).is_empty():
 			canvas.draw_colored_polygon(points, tint)
 
 
 func _draw_polygon_highlight(object: GameObject) -> void:
 	var shape: PolygonShape = object.shape as PolygonShape
 	var to_screen: Transform2D = editor.world.get_canvas_transform() * object.get_global_transform()
-	var pulse: float = \
-			lerpf(PULSE_MIN, 1.0, sin(Time.get_ticks_msec() / 1000.0 * PULSE_SPEED) * 0.5 + 0.5)
+	var pulse: float = lerpf(PULSE_MIN, 1.0, sin(Time.get_ticks_msec() / 1000.0 * PULSE_SPEED) * 0.5 + 0.5)
 	var tag: Color = editor.level_handler.get_object_tag_color(object)
 	var base: Color = tag if tag.a > 0.0 else polygon_selected_outline
 	var outline: Color = Color(base, base.a * pulse)
 	var fill: Color = Color(polygon_selected_fill, polygon_selected_fill.a * pulse)
 	_fill_polygon(shape, to_screen, fill)
 	for ring: PackedVector2Array in shape.get_rings():
-		canvas.draw_polyline(
-				to_screen * TerrainPolygon.get_closed_points(ring),
-				outline,
-				POLYGON_OUTLINE_WIDTH,
-				true,
-		)
+		canvas.draw_polyline(to_screen * TerrainPolygon.get_closed_points(ring), outline, POLYGON_OUTLINE_WIDTH, true)
 	
 	if object.get_value(&"collision_mode") != PolygonCollision.CollisionMode.SEMISOLID:
 		return

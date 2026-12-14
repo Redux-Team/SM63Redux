@@ -91,9 +91,7 @@ func to_data() -> Dictionary:
 	
 	var data: Dictionary = {
 		"outer": outer.duplicate(),
-		"holes": holes.map(
-				func(hole: PackedVector2Array) -> PackedVector2Array: return (hole.duplicate())
-		),
+		"holes": holes.map(func(hole: PackedVector2Array) -> PackedVector2Array: return (hole.duplicate())),
 		"toplines": entries,
 	}
 	if is_tiled():
@@ -159,22 +157,14 @@ func get_toplines() -> Array[Dictionary]:
 
 
 func set_rings(rings: Array[PackedVector2Array], overrides: Array[Dictionary]) -> void:
-	outer = (
-			(rings.front() as PackedVector2Array).duplicate()
-			if not rings.is_empty()
-			else PackedVector2Array()
-	)
+	outer = (rings.front() as PackedVector2Array).duplicate() if not rings.is_empty() else PackedVector2Array()
 	holes.clear()
 	for hole: PackedVector2Array in rings.slice(1):
 		if hole.size() >= MIN_POINTS:
 			holes.append(hole.duplicate())
 	toplines.clear()
 	for ring: int in holes.size() + 1:
-		toplines.append(
-				(overrides[ring] as Dictionary).duplicate()
-				if ring < overrides.size()
-				else {}
-		)
+		toplines.append((overrides[ring] as Dictionary).duplicate() if ring < overrides.size() else {})
 	_changed()
 
 
@@ -187,20 +177,12 @@ func get_pieces() -> Array[PackedVector2Array]:
 
 
 func get_topline_threshold() -> float:
-	return (
-			surface.get_topline_threshold()
-			if is_instance_valid(surface)
-			else PolygonSurface.DEFAULT_TOPLINE_THRESHOLD
-	)
+	return surface.get_topline_threshold() if is_instance_valid(surface) else PolygonSurface.DEFAULT_TOPLINE_THRESHOLD
 
 
 func get_topline_flags(ring: int) -> Array[bool]:
 	return TerrainPolygon.get_topline_flags(
-			get_ring_points(ring),
-			ring == 0,
-			get_topline_threshold(),
-			toplines[ring],
-			auto_toplines,
+			get_ring_points(ring), ring == 0, get_topline_threshold(), toplines[ring], auto_toplines
 	)
 
 
@@ -209,9 +191,7 @@ func is_on_topline(global_point: Vector2, tolerance: float) -> bool:
 	for segment: PackedVector2Array in get_topline_segments():
 		for i: int in segment.size() - 1:
 			if Geometry2D.get_closest_point_to_segment(
-					point,
-					segment[i],
-					segment[i + 1],
+					point, segment[i], segment[i + 1]
 			).distance_to(point) <= tolerance:
 				return true
 	
@@ -225,11 +205,7 @@ func get_topline_segments() -> Array[PackedVector2Array]:
 	
 	for ring: int in holes.size() + 1:
 		segments.append_array(
-				TerrainPolygon.get_topline_segments(
-						get_ring_points(ring),
-						get_topline_flags(ring),
-						ring == 0,
-				)
+				TerrainPolygon.get_topline_segments(get_ring_points(ring), get_topline_flags(ring), ring == 0)
 		)
 	
 	return segments

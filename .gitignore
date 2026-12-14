@@ -11,3 +11,6 @@ export_credentials.cfg
 **/.DS_Store
 **/_local/
 build/
+
+# Written by the scripts_have_no_warnings test while it runs
+/override.cfg

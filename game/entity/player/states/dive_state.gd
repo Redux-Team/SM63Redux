@@ -58,8 +58,7 @@ func _enter() -> void:
 	_stomp_time = 0.0
 	_was_grounded = player.is_on_floor()
 	_launch()
-	_body_rotation = \
-			player.get_slope_angle(deg_to_rad(floor_angle)) if _was_grounded else _get_heading()
+	_body_rotation = player.get_slope_angle(deg_to_rad(floor_angle)) if _was_grounded else _get_heading()
 	sprite.local_rotation = rad_to_deg(_body_rotation)
 	player.fludd.set_body_rotation(_body_rotation, PlayerFludd.Context.DIVE)
 
@@ -104,19 +103,14 @@ func stomp() -> void:
 
 
 func _land() -> void:
-	var speed: float = \
-			maxf(absf(player.velocity.x) - landing_speed_loss, 0.0) * landing_speed_retention
+	var speed: float = maxf(absf(player.velocity.x) - landing_speed_loss, 0.0) * landing_speed_retention
 	player.velocity.x = speed * signf(player.velocity.x)
 	_body_rotation = player.get_slope_angle(deg_to_rad(floor_angle))
 	sprite.local_rotation = rad_to_deg(_body_rotation)
 
 
 func _rotate(delta: float) -> void:
-	var target: float = (
-			player.get_slope_angle(deg_to_rad(floor_angle))
-			if player.is_on_floor()
-			else _get_heading()
-	)
+	var target: float = player.get_slope_angle(deg_to_rad(floor_angle)) if player.is_on_floor() else _get_heading()
 	_body_rotation = Motion.damp_angle(_body_rotation, target, rotation_halflife, delta)
 	sprite.local_rotation = rad_to_deg(_body_rotation)
 
@@ -149,6 +143,5 @@ func _launch() -> void:
 
 
 func _get_heading() -> float:
-	var heading: float = \
-			rad_to_deg(Vector2(player.velocity.x * player.get_facing(), player.velocity.y).angle())
+	var heading: float = rad_to_deg(Vector2(player.velocity.x * player.get_facing(), player.velocity.y).angle())
 	return deg_to_rad(clampf(heading, min_angle, max_angle))

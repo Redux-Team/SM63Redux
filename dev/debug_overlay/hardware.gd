@@ -8,7 +8,4 @@ gpu: %s
 
 
 func _process(_delta: float) -> void:
-	text = TEXT % [
-		OS.get_processor_name(),
-		RenderingServer.get_video_adapter_name(),
-	]
+	text = TEXT % [OS.get_processor_name(), RenderingServer.get_video_adapter_name()]

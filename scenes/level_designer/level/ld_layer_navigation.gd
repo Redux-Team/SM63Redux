@@ -37,8 +37,6 @@ func _on_label_input(event: InputEvent) -> void:
 	
 	var level: LDLevelHandler = editor.level_handler
 	picker.open(
-			layer_label.get_parent() as Control,
-			level.set_active_layer,
-			func(_layer: LevelLayer) -> bool: return true,
-			level.active_layer,
+			layer_label.get_parent() as Control, level.set_active_layer, func(_layer: LevelLayer) -> bool: return true,
+			level.active_layer
 	)

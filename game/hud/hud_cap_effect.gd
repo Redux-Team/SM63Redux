@@ -66,17 +66,9 @@ func _show_indicators(shown: bool, animate: bool = true) -> void:
 			indicator.modulate.a = 0.0
 			indicator.set(&"scale", hidden_scale)
 			indicator.visible = true
+		_indicator_tween.tween_property(indicator, ^"modulate:a", 1.0 if shown else 0.0, indicator_fade_time)
 		_indicator_tween.tween_property(
-				indicator,
-				^"modulate:a",
-				1.0 if shown else 0.0,
-				indicator_fade_time,
-		)
-		_indicator_tween.tween_property(
-				indicator,
-				^"scale",
-				_rest_scales[indicator] if shown else hidden_scale,
-				indicator_fade_time,
+				indicator, ^"scale", _rest_scales[indicator] if shown else hidden_scale, indicator_fade_time
 		)
 	if not shown:
 		_indicator_tween.chain().tween_callback(_hide_indicators)

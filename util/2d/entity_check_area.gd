@@ -21,9 +21,7 @@ func get_players() -> Array[Player]:
 		return _players_inside
 	
 	var players: Array[Player] = []
-	players.assign(
-			_players_inside.filter(func(player: Player) -> bool: return player.is_detectable())
-	)
+	players.assign(_players_inside.filter(func(player: Player) -> bool: return player.is_detectable()))
 	return players
 
 

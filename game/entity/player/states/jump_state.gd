@@ -33,13 +33,7 @@ func _next() -> StringName:
 			> -player.get_jump_speed(strength) * (1.0 - glide_after)
 	):
 		return &"Glide"
-	return (
-			&"Spin"
-			if can_spin
-			and controls.is_held(&"spin")
-			and player.velocity.y > spin_min_speed
-			else &""
-	)
+	return &"Spin" if can_spin and controls.is_held(&"spin") and player.velocity.y > spin_min_speed else &""
 
 
 func can_chain() -> bool:

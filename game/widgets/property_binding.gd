@@ -9,12 +9,7 @@ var _getter: Callable
 var _setter: Callable
 
 
-static func from_property(
-		target: Object,
-		property: StringName,
-		binding_label: String = "",
-		info_overrides: Dictionary = {},
-) -> PropertyBinding:
+static func from_property(target: Object, property: StringName, binding_label: String = "", info_overrides: Dictionary = {}) -> PropertyBinding:
 	var prop_info: Dictionary = {}
 	for candidate: Dictionary in target.get_property_list():
 		if candidate["name"] == property:
@@ -22,13 +17,9 @@ static func from_property(
 			break
 	var setter: Callable = func(value: Variant) -> void:
 		target.set(property, value)
-	var resolved_label: String = \
-			binding_label if not binding_label.is_empty() else String(property).capitalize()
+	var resolved_label: String = binding_label if not binding_label.is_empty() else String(property).capitalize()
 	return PropertyBinding.new(
-			target.get.bind(property),
-			setter,
-			resolved_label,
-			prop_info.merged(info_overrides, true),
+			target.get.bind(property), setter, resolved_label, prop_info.merged(info_overrides, true)
 	)
 
 
@@ -47,12 +38,7 @@ static func kind_of(property_info: Dictionary) -> StringName:
 	return StringName(type_string(property_info.get("type", TYPE_NIL)))
 
 
-func _init(
-		getter: Callable,
-		setter: Callable,
-		binding_label: String = "",
-		binding_info: Dictionary = {},
-) -> void:
+func _init(getter: Callable, setter: Callable, binding_label: String = "", binding_info: Dictionary = {}) -> void:
 	_getter = getter
 	_setter = setter
 	label = binding_label

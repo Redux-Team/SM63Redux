@@ -180,8 +180,7 @@ func _apply_filter(tile: LDObjectEntry) -> void:
 		Tooltip.set_text(tile, entry.display_name, Tooltip.Placement.UNDER)
 		return
 	
-	var score: int = \
-			_fuzzy_score(_query, entry.display_name.to_lower()) if scope != Scope.CATEGORY else 0
+	var score: int = _fuzzy_score(_query, entry.display_name.to_lower()) if scope != Scope.CATEGORY else 0
 	tile.visible = score > 0
 	tile.set_meta(&"score", score)
 	if tile.visible:
@@ -222,10 +221,7 @@ func _compare(first: ObjectRegistry.Entry, second: ObjectRegistry.Entry) -> bool
 	if first.category != second.category:
 		return (
 				first.category == LEADING_CATEGORY
-				or (
-						second.category != LEADING_CATEGORY
-						and String(first.category) < String(second.category)
-				)
+				or (second.category != LEADING_CATEGORY and String(first.category) < String(second.category))
 		)
 	if first.order != second.order:
 		return first.order < second.order

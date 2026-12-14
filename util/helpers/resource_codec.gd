@@ -54,11 +54,7 @@ static func _encode_resource(resource: Resource) -> Dictionary:
 	if not resource.resource_path.is_empty() and not resource.resource_path.contains("::"):
 		var uid: int = ResourceLoader.get_resource_uid(resource.resource_path)
 		return {
-			UID_KEY: (
-					ResourceUID.id_to_text(uid)
-					if uid != ResourceUID.INVALID_ID
-					else resource.resource_path
-			),
+			UID_KEY: (ResourceUID.id_to_text(uid) if uid != ResourceUID.INVALID_ID else resource.resource_path),
 		}
 	
 	var values: Dictionary = {}

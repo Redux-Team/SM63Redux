@@ -43,11 +43,7 @@ func _process(delta: float) -> void:
 		return
 	_elapsed = fmod(_elapsed, frame_duration)
 	var count: int = sprite_frames.get_frame_count(animation)
-	_frame = (
-			(_frame + 1) % count
-			if sprite_frames.get_animation_loop(animation)
-			else mini(_frame + 1, count - 1)
-	)
+	_frame = (_frame + 1) % count if sprite_frames.get_animation_loop(animation) else mini(_frame + 1, count - 1)
 	texture = sprite_frames.get_frame_texture(animation, _frame)
 
 

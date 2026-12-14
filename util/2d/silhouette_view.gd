@@ -46,9 +46,7 @@ func _overlaps_source() -> bool:
 		return true
 	
 	var size: Vector2 = Vector2(source.canvas_size)
-	return (source.get_anchor_transform() * Rect2(-size / 2.0, size)).intersects(
-			_object.get_global_bounds()
-	)
+	return (source.get_anchor_transform() * Rect2(-size / 2.0, size)).intersects(_object.get_global_bounds())
 
 
 func _set_active(active: bool) -> void:
@@ -56,7 +54,5 @@ func _set_active(active: bool) -> void:
 		return
 	
 	visible = active
-	_occluder.clip_children = (
-			CanvasItem.CLIP_CHILDREN_AND_DRAW if active else CanvasItem.CLIP_CHILDREN_DISABLED
-	)
+	_occluder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW if active else CanvasItem.CLIP_CHILDREN_DISABLED
 	_occluder.queue_redraw()

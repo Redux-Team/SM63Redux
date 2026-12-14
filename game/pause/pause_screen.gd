@@ -163,10 +163,7 @@ func open_settings() -> void:
 	_settings_tween.tween_property(level_info, ^"modulate:a", 0.0, FADE_TIME)
 	_settings_tween.tween_callback(button_group.hide).set_delay(FADE_TIME)
 	_settings_tween.tween_callback(settings_screen.show).set_delay(FADE_TIME)
-	(
-			_settings_tween.tween_property(settings_screen, ^"modulate:a", 1.0, FADE_TIME)
-			.from(0.0).set_delay(FADE_TIME)
-	)
+	_settings_tween.tween_property(settings_screen, ^"modulate:a", 1.0, FADE_TIME).from(0.0).set_delay(FADE_TIME)
 	_settings_tween.tween_callback(_focus_settings).set_delay(FADE_TIME)
 
 

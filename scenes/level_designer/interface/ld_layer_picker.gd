@@ -162,9 +162,6 @@ func _animate(shown: bool) -> Tween:
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_tween.tween_property(panel, ^"scale", Vector2.ONE * (1.0 if shown else START_SCALE), length)
 	_tween.tween_property(
-			panel,
-			^"modulate",
-			Color.WHITE if shown else Color.TRANSPARENT,
-			length,
+			panel, ^"modulate", Color.WHITE if shown else Color.TRANSPARENT, length
 	).set_trans(Tween.TRANS_CUBIC)
 	return _tween

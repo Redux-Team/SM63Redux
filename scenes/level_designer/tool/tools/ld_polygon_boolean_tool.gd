@@ -60,12 +60,7 @@ func _stroke_changed() -> void:
 	_clear_ghosts()
 	var stroke: PackedVector2Array = get_preview_points()
 	var layer: LevelLayer = editor.level_handler.active_layer
-	if (
-			not is_active()
-			or layer == null
-			or stroke.size() < PolygonShape.MIN_POINTS
-			or not is_simple(stroke)
-	):
+	if not is_active() or layer == null or stroke.size() < PolygonShape.MIN_POINTS or not is_simple(stroke):
 		return
 	
 	var targets: Array[GameObject] = get_targets()
@@ -100,11 +95,7 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 	var to_world: Transform2D = layer.get_objects_root().get_global_transform()
 	for result: Dictionary in _plan_cache.outputs:
 		for ring: PackedVector2Array in result["rings"]:
-			overlay.draw_world_polyline(
-					to_world * TerrainPolygon.get_closed_points(ring),
-					result_color,
-					2.0,
-			)
+			overlay.draw_world_polyline(to_world * TerrainPolygon.get_closed_points(ring), result_color, 2.0)
 
 
 func get_targets() -> Array[GameObject]:
@@ -131,8 +122,7 @@ func set_shape(history: LDHistoryHandler.Action, object: GameObject, shape: Arra
 func spawn_copy(history: LDHistoryHandler.Action, source: GameObject, shape: Array) -> GameObject:
 	var data: ObjectData = source.to_data()
 	data.uuid = StringName(Packer.generate_uuid())
-	data.position = \
-			editor.viewport_handler.snap(TerrainPolygon.get_bounds(shape.front()).get_center())
+	data.position = editor.viewport_handler.snap(TerrainPolygon.get_bounds(shape.front()).get_center())
 	data.shape = {}
 	var copy: GameObject = ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
 	var rings: Array[PackedVector2Array] = []

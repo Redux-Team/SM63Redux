@@ -41,22 +41,14 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	if pinned and pin_icon:
 		draw_texture_rect(
-				pin_icon,
-				Rect2(Vector2(size.x - PIN_SIZE - PIN_INSET, PIN_INSET), Vector2.ONE * PIN_SIZE),
-				false,
+				pin_icon, Rect2(Vector2(size.x - PIN_SIZE - PIN_INSET, PIN_INSET), Vector2.ONE * PIN_SIZE), false
 		)
 	
 	if _hold > 0.0:
 		var radius: float = minf(size.x, size.y) / 2.0 - 2.0
 		draw_arc(
-				size / 2.0,
-				radius,
-				-PI / 2.0,
-				-PI / 2.0 + TAU * _hold / HOLD_TIME,
-				32,
-				erase_color if _secondary else ring_color,
-				2.0,
-				true,
+				size / 2.0, radius, -PI / 2.0, -PI / 2.0 + TAU * _hold / HOLD_TIME, 32,
+				erase_color if _secondary else ring_color, 2.0, true
 		)
 
 

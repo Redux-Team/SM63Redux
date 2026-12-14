@@ -46,17 +46,11 @@ func get_local_bounds() -> Rect2:
 func contains_point(local_point: Vector2) -> bool:
 	for i: int in points.size() - 1:
 		if Geometry2D.get_closest_point_to_segment(
-				local_point,
-				points[i],
-				points[i + 1],
+				local_point, points[i], points[i + 1]
 		).distance_to(local_point) <= stem_width * 0.5:
 			return true
 	
-	return (
-			head != null
-			and _head_polygon().size() > 0
-			and Geometry2D.is_point_in_polygon(local_point, _head_polygon())
-	)
+	return head != null and _head_polygon().size() > 0 and Geometry2D.is_point_in_polygon(local_point, _head_polygon())
 
 
 func get_outlines() -> Array[PackedVector2Array]:
@@ -100,9 +94,7 @@ func _head_polygon() -> PackedVector2Array:
 	var transform_2d: Transform2D = \
 			Transform2D(get_head_rotation(), points[0] if not points.is_empty() else Vector2.ZERO)
 	var half: Vector2 = head_size * 0.5
-	return transform_2d * PackedVector2Array(
-			[-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)]
-	)
+	return transform_2d * PackedVector2Array([-half, Vector2(half.x, -half.y), half, Vector2(-half.x, half.y)])
 
 
 func _apply() -> void:

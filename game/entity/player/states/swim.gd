@@ -37,8 +37,7 @@ func _tick(delta: float) -> void:
 	
 	if overrides_vertical():
 		player.velocity.y = minf(
-				player.velocity.y,
-				Motion.damp(player.velocity.y, -stroke_speed, stroke_halflife, delta),
+				player.velocity.y, Motion.damp(player.velocity.y, -stroke_speed, stroke_halflife, delta)
 		)
 
 

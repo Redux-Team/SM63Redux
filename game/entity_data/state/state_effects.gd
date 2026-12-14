@@ -109,12 +109,7 @@ func exit(state: State) -> void:
 
 
 func render_tick(state: State) -> void:
-	if (
-			not sfx_frame_enabled
-			or not sfx_frame_sound
-			or sfx_frame_indices.is_empty()
-			or not state.sprite
-	):
+	if not sfx_frame_enabled or not sfx_frame_sound or sfx_frame_indices.is_empty() or not state.sprite:
 		return
 	
 	var frame: int = state.sprite.current_frame
@@ -175,11 +170,7 @@ func _pick_variant(state: State) -> StringName:
 func _play_animation(state: State) -> void:
 	if animation.is_empty() or not state.sprite:
 		return
-	if (
-			not restart_if_playing
-			and state.sprite.playing
-			and _pool().has(StringName(state.sprite.current_animation))
-	):
+	if not restart_if_playing and state.sprite.playing and _pool().has(StringName(state.sprite.current_animation)):
 		return
 	
 	var chosen: StringName = _pick_variant(state)

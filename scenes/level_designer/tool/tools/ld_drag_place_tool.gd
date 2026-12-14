@@ -46,10 +46,7 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 		var object: GameObject = create_object(Vector2.ZERO)
 		_resize_preview(object, _origin, get_snapped_mouse())
 		editor.object_handler.add_objects(
-				[object],
-				editor.level_handler.active_layer,
-				"Place %s" % editor.tool_handler.armed.display_name,
-				false,
+				[object], editor.level_handler.active_layer, "Place %s" % editor.tool_handler.armed.display_name, false
 		)
 	return true
 

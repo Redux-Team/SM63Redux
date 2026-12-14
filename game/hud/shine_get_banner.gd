@@ -90,15 +90,7 @@ func leave() -> void:
 		_left_at = _time
 
 
-func _draw_line(
-		line: String,
-		line_font: Font,
-		center_y: float,
-		line_scale: float,
-		start_of: Callable,
-		travel: float,
-		jaunt: float,
-) -> void:
+func _draw_line(line: String, line_font: Font, center_y: float, line_scale: float, start_of: Callable, travel: float, jaunt: float) -> void:
 	var x: float = (size.x - _line_width(line, line_font) * line_scale) * 0.5
 	var baseline: float = line_font.get_ascent(font_size) - line_font.get_height(font_size) * 0.5
 	var canvas: RID = get_canvas_item()
@@ -126,19 +118,11 @@ func _draw_line(
 		var offset: float = (1.0 - _ease(entrance, Tween.TRANS_BOUNCE)) * travel + lift
 		var wobble: float = sin(_time * hop_rate * 0.5 + i * 1.3) * tilt * jaunt * entrance
 		draw_set_transform(
-				center - Vector2(0.0, offset),
-				deg_to_rad((1.0 - pop) * drop_tilt * side + wobble),
-				Vector2.ONE * scale_amount,
+				center - Vector2(0.0, offset), deg_to_rad((1.0 - pop) * drop_tilt * side + wobble),
+				Vector2.ONE * scale_amount
 		)
 		var origin: Vector2 = Vector2(-width * 0.5, baseline)
-		line_font.draw_char_outline(
-				canvas,
-				origin,
-				character,
-				font_size,
-				outline_size,
-				outline_color,
-		)
+		line_font.draw_char_outline(canvas, origin, character, font_size, outline_size, outline_color)
 		line_font.draw_char(canvas, origin, character, font_size)
 
 

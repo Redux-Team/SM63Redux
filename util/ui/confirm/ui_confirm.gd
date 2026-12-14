@@ -21,13 +21,7 @@ var _tween: Tween
 var _closing: bool = false
 
 
-static func ask(
-		source: Node,
-		title: String,
-		message: String,
-		confirm_text: String,
-		on_confirm: Callable,
-) -> UIConfirm:
+static func ask(source: Node, title: String, message: String, confirm_text: String, on_confirm: Callable) -> UIConfirm:
 	var dialog: UIConfirm = (load(SCENE) as PackedScene).instantiate() as UIConfirm
 	var control: Control = source as Control
 	if control:
@@ -107,15 +101,8 @@ func _animate(target_scale: float, target_alpha: float, duration: float) -> Twee
 	var length: float = duration if Settings.ui.animations.current_value else 0.0
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_tween.tween_property(frame, ^"scale", Vector2.ONE * target_scale, length)
-	_tween.tween_property(frame, ^"modulate", Color(Color.WHITE, target_alpha), length).set_trans(
-			Tween.TRANS_CUBIC
-	)
-	_tween.tween_property(
-			backdrop,
-			^"modulate",
-			Color(Color.WHITE, target_alpha),
-			length,
-	).set_trans(Tween.TRANS_CUBIC)
+	_tween.tween_property(frame, ^"modulate", Color(Color.WHITE, target_alpha), length).set_trans(Tween.TRANS_CUBIC)
+	_tween.tween_property(backdrop, ^"modulate", Color(Color.WHITE, target_alpha), length).set_trans(Tween.TRANS_CUBIC)
 	return _tween
 
 

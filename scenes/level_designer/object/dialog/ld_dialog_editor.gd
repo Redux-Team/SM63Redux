@@ -238,11 +238,7 @@ func expression() -> String:
 	var faces: Dictionary = moods()
 	if faces.is_empty():
 		return ""
-	var value: Variant = (
-			_object.get_value(EXPRESSION_KEY)
-			if _object.get_object_property(EXPRESSION_KEY)
-			else null
-	)
+	var value: Variant = _object.get_value(EXPRESSION_KEY) if _object.get_object_property(EXPRESSION_KEY) else null
 	return str(value) if value != null and faces.has(str(value)) else faces.keys().front()
 
 

@@ -40,8 +40,7 @@ func _animate(_delta: float) -> void:
 	if _mood == &"rage":
 		var t: float = _clock * RAGE_SHAKE_SPEED
 		_shake = Vector2(
-				sin(t) + sin(t * 1.7 + 1.3) * 0.6,
-				sin(t * 1.3 + 2.1) + sin(t * 2.3 + 0.4) * 0.5,
+				sin(t) + sin(t * 1.7 + 1.3) * 0.6, sin(t * 1.3 + 2.1) + sin(t * 2.3 + 0.4) * 0.5
 		) / 1.6 * RAGE_SHAKE
 	head.scale = Vector2.ONE * (1.0 + _swell)
 

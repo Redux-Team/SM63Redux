@@ -48,11 +48,7 @@ func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 		return handle_drag(event, world_position)
 	
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-	if (
-			mouse_button == null
-			or mouse_button.button_index != MOUSE_BUTTON_LEFT
-			or not mouse_button.pressed
-	):
+	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT or not mouse_button.pressed:
 		return false
 	
 	var selection: LDSelection = editor.object_handler.selection
@@ -101,11 +97,7 @@ func nudge(offset: Vector2) -> void:
 		object.position += offset.sign() * TileGrid.CELL_SIZE if _is_tile(object) else offset
 	
 	editor.object_handler.transform_objects(
-			objects,
-			before,
-			LDObjectHandler.get_transforms(objects),
-			"Nudge Objects",
-			true,
+			objects, before, LDObjectHandler.get_transforms(objects), "Nudge Objects", true
 	)
 
 
@@ -116,8 +108,7 @@ func _drag_to(world_position: Vector2) -> void:
 	var delta: Vector2 = _snapped_delta(world_position - _start)
 	for i: int in _objects.size():
 		var object: GameObject = _objects[i]
-		var parent_inverse: Transform2D = \
-				(object.get_parent() as Node2D).get_global_transform().affine_inverse()
+		var parent_inverse: Transform2D = (object.get_parent() as Node2D).get_global_transform().affine_inverse()
 		object.position = _before[i].origin + parent_inverse.basis_xform(delta)
 
 
@@ -137,12 +128,7 @@ func _snapped_delta(delta: Vector2) -> Vector2:
 func _end_drag() -> void:
 	_dragging = false
 	editor.viewport_handler.reset_cursor()
-	editor.object_handler.transform_objects(
-			_objects,
-			_before,
-			LDObjectHandler.get_transforms(_objects),
-			"Move Objects",
-	)
+	editor.object_handler.transform_objects(_objects, _before, LDObjectHandler.get_transforms(_objects), "Move Objects")
 
 
 func _get_movable() -> Array[GameObject]:

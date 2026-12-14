@@ -30,23 +30,15 @@ func edit(entry: ObjectRegistry.Entry, values: Dictionary, on_change: Callable) 
 func _build() -> void:
 	LD.clear(container)
 	_bindings.clear()
-	var sample: GameObject = \
-			ObjectRegistry.spawn(ObjectData.create(_entry.id), GameObject.Context.EDITOR)
+	var sample: GameObject = ObjectRegistry.spawn(ObjectData.create(_entry.id), GameObject.Context.EDITOR)
 	if sample.has_flag(GameObject.Flag.ROTATABLE) or sample.has_flag(GameObject.Flag.SCALABLE):
 		_add_header("Transform")
 	if sample.has_flag(GameObject.Flag.ROTATABLE):
 		_add_row(LDToolHandler.ROTATION_KEY, 0.0, "Rotation", { "type": TYPE_FLOAT })
 	if sample.has_flag(GameObject.Flag.SCALABLE):
 		_add_row(
-				LDToolHandler.SCALE_KEY,
-				Vector2.ONE,
-				"Scale",
-				{
-					"type": TYPE_VECTOR2,
-					"widget": &"vector2_range",
-					"hint_string": "0.25,4,0.05",
-					"format": "%.2fx",
-				},
+				LDToolHandler.SCALE_KEY, Vector2.ONE, "Scale",
+				{ "type": TYPE_VECTOR2, "widget": &"vector2_range", "hint_string": "0.25,4,0.05", "format": "%.2fx" }
 		)
 	var section: StringName = &""
 	var first: bool = true
@@ -58,12 +50,7 @@ func _build() -> void:
 			first = false
 			section = property.group
 			_add_header(String(section) if not section.is_empty() else "Properties")
-		_add_row(
-				property.key,
-				property.coerce(null),
-				property.get_label(),
-				property.to_info(sample.icon),
-		)
+		_add_row(property.key, property.coerce(null), property.get_label(), property.to_info(sample.icon))
 	
 	sample.free()
 	empty_label.visible = _bindings.is_empty()

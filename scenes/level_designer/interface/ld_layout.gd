@@ -90,18 +90,8 @@ func _place(control: Control, anchors: Vector4, offsets: Vector4, grow_x: int, g
 
 func _capture(control: Control) -> Dictionary:
 	return {
-		&"anchors": Vector4(
-				control.anchor_left,
-				control.anchor_top,
-				control.anchor_right,
-				control.anchor_bottom,
-		),
-		&"offsets": Vector4(
-				control.offset_left,
-				control.offset_top,
-				control.offset_right,
-				control.offset_bottom,
-		),
+		&"anchors": Vector4(control.anchor_left, control.anchor_top, control.anchor_right, control.anchor_bottom),
+		&"offsets": Vector4(control.offset_left, control.offset_top, control.offset_right, control.offset_bottom),
 		&"grow_x": control.grow_horizontal,
 		&"grow_y": control.grow_vertical,
 		&"visible": control.visible,
@@ -113,13 +103,7 @@ func _capture(control: Control) -> Dictionary:
 func _restore() -> void:
 	for control: Control in _snapshot:
 		var state: Dictionary = _snapshot.get(control)
-		_place(
-				control,
-				state.get(&"anchors"),
-				state.get(&"offsets"),
-				state.get(&"grow_x"),
-				state.get(&"grow_y"),
-		)
+		_place(control, state.get(&"anchors"), state.get(&"offsets"), state.get(&"grow_x"), state.get(&"grow_y"))
 		control.visible = state.get(&"visible")
 		control.scale = state.get(&"scale")
 		control.pivot_offset = state.get(&"pivot")

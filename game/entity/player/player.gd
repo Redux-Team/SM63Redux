@@ -138,8 +138,7 @@ func get_terrain() -> StringName:
 			game_object
 			and game_object.shape is PolygonShape
 			and not (game_object.shape as PolygonShape).is_on_topline(
-					floor_raycast.get_collision_point(),
-					TOPLINE_TOLERANCE,
+					floor_raycast.get_collision_point(), TOPLINE_TOLERANCE
 			)
 	):
 		return &""
@@ -220,9 +219,7 @@ func stop_reading() -> void:
 
 
 func is_dive_striking() -> bool:
-	return machine.get_active_states().any(
-			func(state: State) -> bool: return (state as PlayerState).is_striking()
-	)
+	return machine.get_active_states().any(func(state: State) -> bool: return (state as PlayerState).is_striking())
 
 
 func get_slope_angle(fallback: float) -> float:
@@ -280,10 +277,7 @@ func get_floor_drag_rate() -> float:
 
 
 func get_ground_speed(base: float) -> float:
-	return (
-			(ground_speed_override if ground_speed_override > 0.0 else base)
-			* get_attribute_scale(&"ground_speed_scale")
-	)
+	return (ground_speed_override if ground_speed_override > 0.0 else base) * get_attribute_scale(&"ground_speed_scale")
 
 
 func get_ground_acceleration(base: float) -> float:
@@ -291,10 +285,7 @@ func get_ground_acceleration(base: float) -> float:
 
 
 func get_air_speed(base: float) -> float:
-	return (
-			(air_speed_override if air_speed_override > 0.0 else base)
-			* get_attribute_scale(&"air_speed_scale")
-	)
+	return (air_speed_override if air_speed_override > 0.0 else base) * get_attribute_scale(&"air_speed_scale")
 
 
 func get_jump_speed(base: float) -> float:
@@ -384,9 +375,7 @@ func _has_room_for(shape: CollisionShape2D) -> bool:
 	query.exclude = [get_rid()]
 	for hit: Dictionary in get_world_2d().direct_space_state.intersect_shape(query):
 		var body: CollisionObject2D = hit.get("collider") as CollisionObject2D
-		if not body or not body.is_shape_owner_one_way_collision_enabled(
-				body.shape_find_owner(hit.get("shape"))
-		):
+		if not body or not body.is_shape_owner_one_way_collision_enabled(body.shape_find_owner(hit.get("shape"))):
 			return false
 	
 	return true

@@ -37,13 +37,7 @@ static func play(source: Variant, bus: StringName = &"SFX") -> void:
 		_play_stream(source, bus)
 
 
-static func play_at(
-		source: Variant,
-		at: Variant,
-		bus: StringName = &"Master",
-		max_distance: float = SPATIAL_MAX_DISTANCE,
-		attenuation: float = SPATIAL_ATTENUATION,
-) -> void:
+static func play_at(source: Variant, at: Variant, bus: StringName = &"Master", max_distance: float = SPATIAL_MAX_DISTANCE, attenuation: float = SPATIAL_ATTENUATION) -> void:
 	if source is SFXBank:
 		(source as SFXBank).play_sfx_at(at, bus)
 	elif source is AudioStream:
@@ -65,13 +59,7 @@ static func play_tracked(source: AudioStream, bus: StringName = &"SFX") -> Audio
 
 ## Positional variant of [method play_tracked]. Returns the
 ## [AudioStreamPlayer2D].
-static func play_tracked_at(
-		source: AudioStream,
-		at: Variant,
-		bus: StringName = &"SFX",
-		max_distance: float = SPATIAL_MAX_DISTANCE,
-		attenuation: float = SPATIAL_ATTENUATION,
-) -> AudioStreamPlayer2D:
+static func play_tracked_at(source: AudioStream, at: Variant, bus: StringName = &"SFX", max_distance: float = SPATIAL_MAX_DISTANCE, attenuation: float = SPATIAL_ATTENUATION) -> AudioStreamPlayer2D:
 	return _play_stream_at(source, at, bus, max_distance, attenuation)
 
 
@@ -92,13 +80,7 @@ static func _play_stream(stream: AudioStream, bus: StringName) -> AudioStreamPla
 	return player
 
 
-static func _play_stream_at(
-		stream: AudioStream,
-		at: Variant,
-		bus: StringName,
-		max_distance: float = SPATIAL_MAX_DISTANCE,
-		attenuation: float = SPATIAL_ATTENUATION,
-) -> AudioStreamPlayer2D:
+static func _play_stream_at(stream: AudioStream, at: Variant, bus: StringName, max_distance: float = SPATIAL_MAX_DISTANCE, attenuation: float = SPATIAL_ATTENUATION) -> AudioStreamPlayer2D:
 	var player: AudioStreamPlayer2D = AudioStreamPlayer2D.new()
 	player.stream = stream
 	player.bus = bus

@@ -116,12 +116,7 @@ func get_gravity_scale() -> float:
 func zoom_camera_out() -> void:
 	var camera: LevelCamera = _get_camera()
 	if kickout and camera:
-		camera.tween_view(
-				celebration_zoom,
-				celebration_pan,
-				celebration_zoom_time,
-				celebration_zoom_curve,
-		)
+		camera.tween_view(celebration_zoom, celebration_pan, celebration_zoom_time, celebration_zoom_curve)
 
 
 func set_shine_front(front: bool) -> void:
@@ -187,15 +182,7 @@ func _try_land() -> bool:
 	sprite.stop()
 	sprite.current_animation = animation
 	sprite.current_frame = 0
-	machine.animation_player.play_with_capture(
-			animation,
-			-1.0,
-			-1.0,
-			1.0,
-			false,
-			Tween.TRANS_SINE,
-			Tween.EASE_IN_OUT,
-	)
+	machine.animation_player.play_with_capture(animation, -1.0, -1.0, 1.0, false, Tween.TRANS_SINE, Tween.EASE_IN_OUT)
 	if kickout:
 		SFX.play(leave_jingle, jingle_player.bus)
 	else:

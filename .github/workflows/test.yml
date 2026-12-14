@@ -22,4 +22,8 @@ jobs:
         uses: ./.github/actions/setup-godot
 
       - name: Run unit tests
-        run: timeout 900 godot --headless --path . --audio-driver Dummy --fixed-fps 60 -s res://dev/unit_tests/_cli.gd -- --verbose
+        run: timeout 900 godot --headless --path . --audio-driver Dummy --fixed-fps 60 -s res://dev/ci.gd -- test --verbose --report "$RUNNER_TEMP/tests.json"
+
+      - name: Unit test summary
+        if: ${{ !cancelled() }}
+        run: godot --headless --path . -s res://dev/ci.gd -- report "$RUNNER_TEMP/tests.json"

@@ -168,11 +168,9 @@ func refresh_layer_visuals(animate: bool = false) -> void:
 	
 	var duration: float = fade_duration if animate and Settings.ui.animations.current_value else 0.0
 	if duration > 0.0:
-		_visual_tween = \
-				create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
+		_visual_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	
-	var focus: float = \
-			active_layer.get_effective_distance() if focus_enabled and active_layer else 0.0
+	var focus: float = active_layer.get_effective_distance() if focus_enabled and active_layer else 0.0
 	if duration > 0.0:
 		_visual_tween.tween_method(_set_focus_distance, _focus_distance, focus, depth_duration)
 	else:
@@ -187,11 +185,7 @@ func refresh_layer_visuals(animate: bool = false) -> void:
 		layer.modulation_enabled = modulation_enabled
 		var target: Color = Color.WHITE
 		if focus_enabled and layer != active_layer:
-			target = (
-					ghost_tint
-					if absi(shown.find(layer) - active_index) == 1
-					else Color(1.0, 1.0, 1.0, 0.0)
-			)
+			target = ghost_tint if absi(shown.find(layer) - active_index) == 1 else Color(1.0, 1.0, 1.0, 0.0)
 		if duration <= 0.0:
 			layer.tint = target
 			continue
@@ -220,12 +214,7 @@ func get_object_tag_color(object: GameObject) -> Color:
 
 func can_merge_down(layer: LevelLayer) -> bool:
 	var target: LevelLayer = get_neighbour(layer, -1)
-	return (
-			target != null
-			and layer != get_anchor_layer()
-			and not target.locked
-			and layer.group == target.group
-	)
+	return target != null and layer != get_anchor_layer() and not target.locked and layer.group == target.group
 
 
 func merge_down(layer: LevelLayer) -> void:
@@ -295,9 +284,7 @@ func get_selectable_objects() -> Array[GameObject]:
 
 
 func get_spawns(area: LevelArea = active_area) -> Array[GameObject]:
-	return area.get_all_objects().filter(
-			func(object: GameObject) -> bool: return object.id == SPAWN_ID
-	)
+	return area.get_all_objects().filter(func(object: GameObject) -> bool: return object.id == SPAWN_ID)
 
 
 func get_active_spawn(area: LevelArea = active_area) -> GameObject:
@@ -399,12 +386,7 @@ func get_group_members(group: StringName, area: LevelArea = active_area) -> Arra
 func group_layer(layer: LevelLayer) -> StringName:
 	var group: StringName = StringName(Packer.generate_uuid())
 	var layout: Dictionary = _capture_layout(active_area)
-	(layout["groups"] as Array).append(
-			{
-				"uuid": group,
-				"name": "Group %d" % (active_area.layer_groups.size() + 1),
-			}
-	)
+	(layout["groups"] as Array).append({ "uuid": group, "name": "Group %d" % (active_area.layer_groups.size() + 1) })
 	(layout["membership"] as Dictionary)[layer] = group
 	_commit_layout("Group Layer", layout)
 	return group
@@ -433,30 +415,15 @@ func set_layer_group_property(group: StringName, property: StringName, value: Va
 	for entry: Dictionary in layout["groups"]:
 		if entry.get("uuid") == group:
 			entry[property] = value
-	_commit_layout(
-			"Edit Layer Group %s" % String(property).capitalize(),
-			layout,
-			UndoRedo.MERGE_ENDS,
-	)
+	_commit_layout("Edit Layer Group %s" % String(property).capitalize(), layout, UndoRedo.MERGE_ENDS)
 
 
 func group_contains_anchor(group: StringName) -> bool:
 	return get_group_members(group).has(get_anchor_layer())
 
 
-func move_layers(
-		moved: Array[LevelLayer],
-		target: LevelLayer,
-		in_front: bool,
-		group: StringName,
-) -> void:
-	if (
-			moved.has(target)
-			or (
-					moved.has(get_anchor_layer())
-					and get_layer_group(group).get("is_decoration", false)
-			)
-	):
+func move_layers(moved: Array[LevelLayer], target: LevelLayer, in_front: bool, group: StringName) -> void:
+	if moved.has(target) or (moved.has(get_anchor_layer()) and get_layer_group(group).get("is_decoration", false)):
 		return
 	
 	var layout: Dictionary = _capture_layout(active_area)
@@ -479,22 +446,14 @@ func set_layer_property(layer: LevelLayer, property: StringName, value: Variant)
 		return
 	
 	(
-			editor.history_handler.create(
-					"Edit Layer %s" % String(property).capitalize(),
-					UndoRedo.MERGE_ENDS,
-			)
+			editor.history_handler.create("Edit Layer %s" % String(property).capitalize(), UndoRedo.MERGE_ENDS)
 			.do(_set_layer_property.bind(layer, property, value))
 			.undo(_set_layer_property.bind(layer, property, layer.get(property)))
 			.commit()
 	)
 
 
-func set_background(
-		area: LevelArea,
-		data: Dictionary,
-		action_name: String = "Edit Background",
-		merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE,
-) -> void:
+func set_background(area: LevelArea, data: Dictionary, action_name: String = "Edit Background", merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE) -> void:
 	(
 			editor.history_handler.create(action_name, merge)
 			.do(_apply_background.bind(area, data))
@@ -504,10 +463,7 @@ func set_background(
 
 
 func add_area() -> void:
-	var area: LevelArea = LevelArea.build(
-			AreaData.create("Area %d" % (areas.size() + 1)),
-			GameObject.Context.EDITOR,
-	)
+	var area: LevelArea = LevelArea.build(AreaData.create("Area %d" % (areas.size() + 1)), GameObject.Context.EDITOR)
 	_ensure_player(area)
 	(
 			editor.history_handler.create("Add Area")
@@ -606,11 +562,7 @@ func _capture_layout(area: LevelArea) -> Dictionary:
 	}
 
 
-func _commit_layout(
-		action_name: String,
-		layout: Dictionary,
-		merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE,
-) -> void:
+func _commit_layout(action_name: String, layout: Dictionary, merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE) -> void:
 	(
 			editor.history_handler.create(action_name, merge)
 			.do(_apply_layout.bind(active_area, layout))

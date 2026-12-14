@@ -34,10 +34,7 @@ static func is_aligned(points: PackedVector2Array) -> bool:
 	return true
 
 
-static func rasterize(
-		outer: PackedVector2Array,
-		holes: Array[PackedVector2Array],
-) -> Dictionary[Vector2i, bool]:
+static func rasterize(outer: PackedVector2Array, holes: Array[PackedVector2Array]) -> Dictionary[Vector2i, bool]:
 	var cells: Dictionary[Vector2i, bool] = {}
 	if outer.size() < 3:
 		return cells
@@ -108,10 +105,7 @@ static func trace(cells: Dictionary[Vector2i, bool]) -> Array[Shape]:
 		for i: int in outers.size():
 			var candidate: PackedVector2Array = outers[i].points
 			var area: float = absf(TerrainPolygon.signed_area(candidate))
-			if (
-					Geometry2D.is_point_in_polygon(probe, candidate)
-					and (owner_index < 0 or area < owner_area)
-			):
+			if Geometry2D.is_point_in_polygon(probe, candidate) and (owner_index < 0 or area < owner_area):
 				owner_index = i
 				owner_area = area
 		if owner_index >= 0:
@@ -165,10 +159,7 @@ static func enclosed(cells: Dictionary[Vector2i, bool]) -> Dictionary[Vector2i, 
 	return result
 
 
-static func region(
-		cells: Dictionary[Vector2i, bool],
-		start: Vector2i,
-) -> Dictionary[Vector2i, bool]:
+static func region(cells: Dictionary[Vector2i, bool], start: Vector2i) -> Dictionary[Vector2i, bool]:
 	var holes: Dictionary[Vector2i, bool] = enclosed(cells)
 	var result: Dictionary[Vector2i, bool] = {}
 	if not holes.has(start):
@@ -288,9 +279,7 @@ static func _open_pinches(rings: Array[Ring]) -> void:
 		for i: int in ring.points.size():
 			var point: Vector2 = ring.points[i]
 			if counts.get(point, 0) >= 2:
-				ring.points[i] = point + (
-						cell_to_world(ring.owners[i]) + half - point
-				).normalized() * PINCH_EPSILON
+				ring.points[i] = point + (cell_to_world(ring.owners[i]) + half - point).normalized() * PINCH_EPSILON
 
 
 static func _interior_probe(ring: PackedVector2Array) -> Vector2:

@@ -73,10 +73,7 @@ func pierce() -> void:
 
 
 func _sync_hitbox() -> void:
-	var armed: bool = (
-			not player.is_swimming()
-			and (fall.is_active() or machine.is_active(&"GroundPoundSlam"))
-	)
+	var armed: bool = not player.is_swimming() and (fall.is_active() or machine.is_active(&"GroundPoundSlam"))
 	if armed == _armed:
 		return
 	

@@ -16,8 +16,7 @@ func _process(_delta: float) -> void:
 	if handler == null or not is_active() or editor.level_handler.active_layer == null:
 		return
 	
-	var view: Transform2D = \
-			editor.level_handler.active_layer.get_objects_root().get_global_transform()
+	var view: Transform2D = editor.level_handler.active_layer.get_objects_root().get_global_transform()
 	if view != _view:
 		_view = view
 		_view_changed()

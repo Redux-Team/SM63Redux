@@ -38,8 +38,7 @@ var has_knockback: bool = false
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "override_disable")
 var override_disable_on_hit: bool = false
 @export var override_disable_duration: float = 0.0
-@export var override_disable_target: HurtBoxComponent.DisableTarget = \
-		HurtBoxComponent.DisableTarget.HURTBOX
+@export var override_disable_target: HurtBoxComponent.DisableTarget = HurtBoxComponent.DisableTarget.HURTBOX
 
 var _toggle_count: int = 0
 

@@ -81,19 +81,13 @@ func _tick(delta: float) -> void:
 	if player.is_on_floor():
 		_airborne_time = 0.0
 		player.velocity.x = Motion.drift(
-				player.velocity.x,
-				player.get_floor_normal().x * slope_acceleration,
-				player.get_floor_drag_rate(),
-				delta,
+				player.velocity.x, player.get_floor_normal().x * slope_acceleration, player.get_floor_drag_rate(), delta
 		)
 		return
 	
 	_airborne_time += delta
 	player.velocity.x = Motion.approach(
-			player.velocity.x,
-			clampf(player.velocity.x, -max_air_speed, max_air_speed),
-			air_speed_deceleration,
-			delta,
+			player.velocity.x, clampf(player.velocity.x, -max_air_speed, max_air_speed), air_speed_deceleration, delta
 	)
 	player.velocity.y = maxf(player.velocity.y, -max_rise_speed)
 
@@ -102,19 +96,11 @@ func _next() -> StringName:
 	var grounded: bool = player.is_on_floor()
 	if not grounded and _airborne_time > glide_delay and player.can_glide():
 		return &"Glide"
-	if (
-			grounded
-			and player.is_moving_against_facing()
-			and controls.take_buffered(&"jump", jump_buffer)
-	):
+	if grounded and player.is_moving_against_facing() and controls.take_buffered(&"jump", jump_buffer):
 		return &"Backflip"
 	if grounded and controls.is_held(&"jump") and player.get_facing_velocity() > rollout_min_speed:
 		return &"RolloutF"
-	if (
-			grounded
-			and absf(player.velocity.x) <= _get_exit_speed()
-			and not player.fludd.is_committing()
-	):
+	if grounded and absf(player.velocity.x) <= _get_exit_speed() and not player.fludd.is_committing():
 		return &"Idle"
 	return &""
 
@@ -135,10 +121,7 @@ func _rotate(delta: float) -> void:
 		_body_rotation = Motion.damp_angle(_body_rotation, _slope_angle, rotation_halflife, delta)
 	elif not player.is_on_floor():
 		_body_rotation = Motion.damp_angle(
-				_body_rotation,
-				deg_to_rad(nosedive_angle) * player.get_facing(),
-				nosedive_halflife,
-				delta,
+				_body_rotation, deg_to_rad(nosedive_angle) * player.get_facing(), nosedive_halflife, delta
 		)
 	else:
 		_body_rotation = Motion.damp_angle(_body_rotation, 0.0, rotation_halflife, delta)
@@ -150,6 +133,5 @@ func _get_exit_speed() -> float:
 	if not player.is_crouching():
 		return exit_speed
 	
-	var settle_speed: float = \
-			absf(player.get_floor_normal().x) * slope_acceleration / player.get_floor_drag_rate()
+	var settle_speed: float = absf(player.get_floor_normal().x) * slope_acceleration / player.get_floor_drag_rate()
 	return maxf(crouch_exit_speed, settle_speed * slope_exit_margin)

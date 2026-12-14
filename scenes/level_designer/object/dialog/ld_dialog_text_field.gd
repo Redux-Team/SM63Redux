@@ -89,10 +89,7 @@ func _on_edited() -> void:
 	while prefix < limit and old[prefix] == new[prefix]:
 		prefix += 1
 	var suffix: int = 0
-	while (
-			suffix < limit - prefix
-			and old[old.length() - 1 - suffix] == new[new.length() - 1 - suffix]
-	):
+	while suffix < limit - prefix and old[old.length() - 1 - suffix] == new[new.length() - 1 - suffix]:
 		suffix += 1
 	
 	var inserted: String = new.substr(prefix, new.length() - suffix - prefix)
@@ -300,10 +297,7 @@ func _place_overlay() -> void:
 	_overlay.add_theme_font_size_override(&"normal_font_size", get_theme_font_size(&"font_size"))
 	_overlay.add_theme_color_override(&"default_color", get_theme_color(&"font_color"))
 	_overlay.add_theme_constant_override(&"line_separation", spacing)
-	_overlay.position = Vector2(
-			style.get_margin(SIDE_LEFT),
-			style.get_margin(SIDE_TOP) + spacing / 2.0,
-	)
+	_overlay.position = Vector2(style.get_margin(SIDE_LEFT), style.get_margin(SIDE_TOP) + spacing / 2.0)
 	_overlay.size.x = size.x - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
 
 

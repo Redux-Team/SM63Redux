@@ -94,7 +94,6 @@ static func _build_texture() -> ImageTexture:
 		data.append_array(row.slice(split))
 		data.append_array(row.slice(0, split))
 	
-	var image: Image = \
-			Image.create_from_data(_TEXTURE_SIZE, _TEXTURE_SIZE, false, Image.FORMAT_RGBA8, data)
+	var image: Image = Image.create_from_data(_TEXTURE_SIZE, _TEXTURE_SIZE, false, Image.FORMAT_RGBA8, data)
 	
 	return ImageTexture.create_from_image(image)

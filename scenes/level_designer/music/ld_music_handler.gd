@@ -63,11 +63,7 @@ func _next_track() -> void:
 
 
 func _stream_for(track: MusicTrack) -> AudioStream:
-	return (
-			track.get_looped_stream()
-			if Settings.level_designer.loop_music.current_value
-			else track.get_stream()
-	)
+	return track.get_looped_stream() if Settings.level_designer.loop_music.current_value else track.get_stream()
 
 
 func _announce() -> void:
@@ -91,29 +87,13 @@ func _announce() -> void:
 	
 	song_panel.position.y = hidden
 	_tween.tween_property(
-			song_panel,
-			^"position:y",
-			shown,
-			SLIDE_TIME,
+			song_panel, ^"position:y", shown, SLIDE_TIME
 	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	_tween.tween_method(
-			_set_reveal,
-			0.0,
-			1.0,
-			REVEAL_TIME,
-	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_tween.tween_method(_set_reveal, 0.0, 1.0, REVEAL_TIME).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 	_tween.tween_interval(HOLD_TIME)
-	_tween.tween_method(
-			_set_reveal,
-			1.0,
-			0.0,
-			SLIDE_TIME,
-	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
+	_tween.tween_method(_set_reveal, 1.0, 0.0, SLIDE_TIME).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_property(
-			song_panel,
-			^"position:y",
-			hidden,
-			SLIDE_TIME,
+			song_panel, ^"position:y", hidden, SLIDE_TIME
 	).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_IN)
 	_tween.tween_callback(song_panel.hide)
 
@@ -128,16 +108,11 @@ func _set_reveal(amount: float) -> void:
 	var start: float = anchor.position.x
 	var room: float = anchor.size.x
 	var reveal: float = clampf(
-			amount * song_label.size.x,
-			0.0,
-			maxf((room - chrome.x - song_row.get_theme_constant(&"separation")), 0.0),
+			amount * song_label.size.x, 0.0, maxf((room - chrome.x - song_row.get_theme_constant(&"separation")), 0.0)
 	)
 	song_clip.visible = reveal > 0.0
 	song_clip.custom_minimum_size = Vector2(reveal, line)
-	var width: float = (
-			chrome.x
-			+ (reveal + song_row.get_theme_constant(&"separation") if song_clip.visible else 0.0)
-	)
+	var width: float = chrome.x + (reveal + song_row.get_theme_constant(&"separation") if song_clip.visible else 0.0)
 	song_panel.size = Vector2(width, chrome.y)
 	song_panel.position.x = start
 

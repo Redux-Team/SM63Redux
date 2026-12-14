@@ -115,10 +115,7 @@ func _fly_to(target: Vector2, delta: float) -> bool:
 	var approach: float = clampf(distance / arrive_radius, 0.0, 1.0)
 	var aim: Vector2 = target + Vector2.UP * hover_height * approach
 	var heading: Vector2 = sprite.global_position.direction_to(aim)
-	var bob: Vector2 = Vector2(
-			sin(_flight_time * flutter_rate),
-			0.5 * cos(_flight_time * flutter_rate * 1.3),
-	)
+	var bob: Vector2 = Vector2(sin(_flight_time * flutter_rate), 0.5 * cos(_flight_time * flutter_rate * 1.3))
 	var desired: Vector2 = heading * fly_speed * approach + bob * flutter * approach
 	_velocity = _velocity.lerp(desired, 1.0 - pow(2.0, -delta / steer_halflife))
 	sprite.global_position += _velocity * delta
@@ -129,9 +126,7 @@ func _fly_to(target: Vector2, delta: float) -> bool:
 
 func _pick_colors() -> void:
 	var shader: ShaderMaterial = sprite.material as ShaderMaterial
-	var palette: Texture2D = (
-			shader.get_shader_parameter(&"palette_texture") as Texture2D if shader else null
-	)
+	var palette: Texture2D = shader.get_shader_parameter(&"palette_texture") as Texture2D if shader else null
 	if palette == null:
 		return
 	var random: RandomNumberGenerator = RandomNumberGenerator.new()

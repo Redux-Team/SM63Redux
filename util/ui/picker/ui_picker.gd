@@ -69,26 +69,13 @@ var _closing: bool = false
 var _syncing: bool = false
 
 
-static func open(
-		source: Control,
-		title: String,
-		options: Array[PickerOption],
-		current: Variant,
-		on_pick: Callable,
-		tile_size: Vector2 = DEFAULT_TILE,
-) -> UIPicker:
+static func open(source: Control, title: String, options: Array[PickerOption], current: Variant, on_pick: Callable, tile_size: Vector2 = DEFAULT_TILE) -> UIPicker:
 	var picker: UIPicker = _spawn(source, title)
 	picker._open_grid(options, current, on_pick, tile_size)
 	return picker
 
 
-static func open_color(
-		source: Control,
-		title: String,
-		color: Color,
-		on_change: Callable,
-		edit_alpha: bool = true,
-) -> UIPicker:
+static func open_color(source: Control, title: String, color: Color, on_change: Callable, edit_alpha: bool = true) -> UIPicker:
 	var picker: UIPicker = _spawn(source, title)
 	picker._open_color(color, on_change, edit_alpha)
 	return picker
@@ -127,11 +114,7 @@ static func _folder_options(folder: String, paths: PackedStringArray) -> Array[P
 		var texture: Texture2D = load(paths[i]) as Texture2D
 		var short: String = names[i].substr(shared).capitalize()
 		var label: String = "Layer %d" % (i + 1) if short.is_valid_int() else short
-		options.append(
-				PickerOption.new(texture, label, texture)
-				.in_group(group)
-				.with_tooltip(names[i].capitalize())
-		)
+		options.append(PickerOption.new(texture, label, texture).in_group(group).with_tooltip(names[i].capitalize()))
 	return options
 
 
@@ -198,12 +181,7 @@ func close() -> void:
 	_animate(_ui_scale * START_SCALE, 0.0, CLOSE_DURATION).finished.connect(_finish)
 
 
-func _open_grid(
-		options: Array[PickerOption],
-		current: Variant,
-		on_pick: Callable,
-		tile_size: Vector2,
-) -> void:
+func _open_grid(options: Array[PickerOption], current: Variant, on_pick: Callable, tile_size: Vector2) -> void:
 	_current = current
 	_on_pick = on_pick
 	_tile_size = tile_size
@@ -265,8 +243,7 @@ func _layout() -> void:
 		var headers: float = HEADER_HEIGHT * _visible_headers()
 		var height: float = minf(maxf(rows, 1.0), MAX_ROWS) * step.y - TILE_GAP + headers
 		scroll.custom_minimum_size = Vector2(
-				columns * step.x - TILE_GAP + SCROLL_INSET,
-				minf(height + SCROLL_INSET, screen.y),
+				columns * step.x - TILE_GAP + SCROLL_INSET, minf(height + SCROLL_INSET, screen.y)
 		)
 	
 	frame.reset_size()
@@ -280,23 +257,12 @@ func _animate(target_scale: float, target_alpha: float, duration: float) -> Twee
 	
 	var animated: bool = Settings.ui.animations.current_value
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	_tween.tween_property(frame, ^"scale", Vector2.ONE * target_scale, duration if animated else 0.0)
 	_tween.tween_property(
-			frame,
-			^"scale",
-			Vector2.ONE * target_scale,
-			duration if animated else 0.0,
-	)
-	_tween.tween_property(
-			frame,
-			^"modulate",
-			Color(Color.WHITE, target_alpha),
-			duration if animated else 0.0,
+			frame, ^"modulate", Color(Color.WHITE, target_alpha), duration if animated else 0.0
 	).set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(
-			backdrop,
-			^"modulate",
-			Color(Color.WHITE, target_alpha),
-			duration if animated else 0.0,
+			backdrop, ^"modulate", Color(Color.WHITE, target_alpha), duration if animated else 0.0
 	).set_trans(Tween.TRANS_CUBIC)
 	return _tween
 
@@ -378,11 +344,7 @@ func _make_preview(option: PickerOption) -> Control:
 		image.stretch_mode = TextureRect.STRETCH_KEEP_CENTERED
 	else:
 		image.texture = option.texture
-		image.stretch_mode = (
-				TextureRect.STRETCH_TILE
-				if option.tiled
-				else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-		)
+		image.stretch_mode = TextureRect.STRETCH_TILE if option.tiled else TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	return image
 
 

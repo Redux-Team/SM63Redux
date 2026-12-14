@@ -136,12 +136,7 @@ func _update_clip() -> void:
 	
 	var bottom: float = slant * size.y / size.x * (1.0 - expansion)
 	var clip: GdssClipPath = GdssClipPath.new()
-	clip.points = PackedVector2Array([
-		Vector2(0.0, 0.0),
-		Vector2(1.0, 0.0),
-		Vector2(1.0, 1.0),
-		Vector2(bottom, 1.0),
-	])
+	clip.points = PackedVector2Array([Vector2(0.0, 0.0), Vector2(1.0, 0.0), Vector2(1.0, 1.0), Vector2(bottom, 1.0)])
 	var current: Variant = GDSS.get_prop_overrides(self).get("clip_path")
 	if current is GdssClipPath and (current as GdssClipPath).points == clip.points:
 		return
@@ -155,8 +150,5 @@ func _set_min_width(control: Control, width: float) -> void:
 
 
 func _set_margin(margin: StringName, value: int) -> void:
-	if (
-			not margin_container.has_theme_constant_override(margin)
-			or margin_container.get_theme_constant(margin) != value
-	):
+	if not margin_container.has_theme_constant_override(margin) or margin_container.get_theme_constant(margin) != value:
 		margin_container.add_theme_constant_override(margin, value)

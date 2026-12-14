@@ -29,10 +29,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _setup() -> void:
 	LD.bind_button(deselect_button, clear)
-	LD.bind_button(
-			delete_button,
-			func() -> void: editor.object_handler.remove_objects(get_objects())
-	)
+	LD.bind_button(delete_button, func() -> void: editor.object_handler.remove_objects(get_objects()))
 	changed.connect(_refresh_buttons)
 	_refresh_buttons()
 	editor.level_handler.level_opened.connect(clear)
@@ -110,20 +107,12 @@ func _prune() -> void:
 
 
 func _is_selectable(object: GameObject) -> bool:
-	return (
-			is_instance_valid(object)
-			and object.is_inside_tree()
-			and object.has_flag(GameObject.Flag.SELECTABLE)
-	)
+	return is_instance_valid(object) and object.is_inside_tree() and object.has_flag(GameObject.Flag.SELECTABLE)
 
 
 func _refresh_buttons() -> void:
 	LD.set_disabled(deselect_button, _objects.is_empty())
 	LD.set_disabled(
 			delete_button,
-			not _objects.any(
-					func(object: GameObject) -> bool: return (
-							object.has_flag(GameObject.Flag.DELETABLE)
-					)
-			),
+			not _objects.any(func(object: GameObject) -> bool: return (object.has_flag(GameObject.Flag.DELETABLE))),
 	)

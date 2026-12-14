@@ -41,9 +41,7 @@ const PAUSES: Dictionary[String, float] = {
 	":": 0.14,
 }
 
-static var _control_tag: RegEx = RegEx.create_from_string(
-		"\\[(/?)(speed|pause)(?:=([0-9]*\\.?[0-9]+))?\\]"
-)
+static var _control_tag: RegEx = RegEx.create_from_string("\\[(/?)(speed|pause)(?:=([0-9]*\\.?[0-9]+))?\\]")
 static var _any_tag: RegEx = RegEx.create_from_string("\\[[^\\[\\]]*\\]")
 
 @export var box: Control
@@ -86,12 +84,7 @@ var _board: PanelContainer
 var _lines: int = LINES
 
 
-static func format_page(
-		page: String,
-		highlight: Color,
-		speeds: Dictionary[int, float],
-		pauses: Dictionary[int, float],
-) -> String:
+static func format_page(page: String, highlight: Color, speeds: Dictionary[int, float], pauses: Dictionary[int, float]) -> String:
 	var source: String = TextDisplay.format(page)
 	var kept: String = ""
 	var stack: Array[float] = [1.0]
@@ -143,12 +136,7 @@ static func lines_for(style: StyleBox) -> int:
 	return maxi(floori((room + LINE_SPACING) / line), 1)
 
 
-static func box_breaks(
-		page: String,
-		width: float = TEXT_WIDTH,
-		lines: int = LINES,
-		text_size: int = TEXT_SIZE,
-) -> PackedInt32Array:
+static func box_breaks(page: String, width: float = TEXT_WIDTH, lines: int = LINES, text_size: int = TEXT_SIZE) -> PackedInt32Array:
 	var ruler: RichTextLabel = RichTextLabel.new()
 	ruler.bbcode_enabled = true
 	ruler.scroll_active = false
@@ -393,9 +381,7 @@ func _reveal_lines() -> void:
 func _stop_typing() -> void:
 	_set_typing(false)
 	var more: bool = _shown < _total or _page + 1 < _pages.size()
-	var choices: bool = (
-			_message["then"] == DialogGraph.Then.CHOICES and not _message["choices"].is_empty()
-	)
+	var choices: bool = _message["then"] == DialogGraph.Then.CHOICES and not _message["choices"].is_empty()
 	if not more and choices:
 		progress.show_page(_page, DialogProgress.Prompt.NONE)
 		_show_choices()
@@ -429,8 +415,7 @@ func _show_choices() -> void:
 		choice_list.add_child(button)
 		if animated:
 			button.modulate.a = 0.0
-			var fade: PropertyTweener = \
-					button.create_tween().tween_property(button, ^"modulate:a", 1.0, OPEN_TIME)
+			var fade: PropertyTweener = button.create_tween().tween_property(button, ^"modulate:a", 1.0, OPEN_TIME)
 			fade.set_delay(i * CHOICE_STAGGER)
 	_select(0)
 	_place_choices.call_deferred()
@@ -607,9 +592,7 @@ func _layout() -> void:
 	var screen: float = get_viewport().get_visible_rect().size.x
 	var frame: PanelContainer = _frame()
 	var style: StyleBox = frame.get_theme_stylebox(&"panel")
-	var width: float = (
-			text_width_for(style) + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
-	)
+	var width: float = text_width_for(style) + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
 	if portrait.visible and portrait.texture:
 		var row: HBoxContainer = portrait.get_parent() as HBoxContainer
 		width += portrait.texture.get_width() + row.get_theme_constant(&"separation")

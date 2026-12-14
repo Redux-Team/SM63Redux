@@ -107,10 +107,7 @@ func ignores(node: Node) -> bool:
 
 
 func can_grab() -> bool:
-	return (
-			player.fludd.equipped_nozzle == PlayerFludd.Nozzle.NONE
-			and grab_states.has(player.machine.get_state_name())
-	)
+	return player.fludd.equipped_nozzle == PlayerFludd.Nozzle.NONE and grab_states.has(player.machine.get_state_name())
 
 
 func find_target() -> Carryable:
@@ -238,11 +235,7 @@ func _try_touch_kick() -> void:
 			carryable.kick(carryable.kick_velocity * Vector2(side, 1.0), player)
 			return
 		
-		if (
-				not feet.intersects(body)
-				or feet.end.y <= body.get_center().y
-				or closing.x * direction < touch_kick_speed
-		):
+		if not feet.intersects(body) or feet.end.y <= body.get_center().y or closing.x * direction < touch_kick_speed:
 			continue
 		
 		_ignore(carryable.entity)

@@ -1,4 +1,4 @@
-// really really useful: https://docs.renovatebot.com/key-concepts/how-renovate-works/
+// Really useful: https://docs.renovatebot.com/key-concepts/how-renovate-works/
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["helpers:pinGitHubActionDigests"],
@@ -14,15 +14,6 @@
       "depNameTemplate": "godotengine/godot-builds",
       "datasourceTemplate": "github-releases",
       "extractVersionTemplate": "^(?<version>\\d+\\.\\d+(\\.\\d+)?)-stable$"
-    },
-    {
-      "customType": "regex",
-      "description": "actionlint version installed by the lint job",
-      "managerFilePatterns": ["/^\\.github/workflows/ci\\.yml$/"],
-      "matchStrings": ["# renovate: actionlint\\s+ACTIONLINT_VERSION: (?<currentValue>\\S+)"],
-      "depNameTemplate": "rhysd/actionlint",
-      "datasourceTemplate": "github-releases",
-      "extractVersionTemplate": "^v(?<version>.+)$"
     }
   ],
   "packageRules": [

@@ -206,8 +206,7 @@ func get_effective_distance() -> float:
 
 
 func _apply_decoration() -> void:
-	_objects_root.process_mode = \
-			Node.PROCESS_MODE_DISABLED if is_effective_decoration() else Node.PROCESS_MODE_INHERIT
+	_objects_root.process_mode = Node.PROCESS_MODE_DISABLED if is_effective_decoration() else Node.PROCESS_MODE_INHERIT
 	_apply_distance()
 
 

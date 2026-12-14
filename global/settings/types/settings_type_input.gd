@@ -59,14 +59,8 @@ func binding() -> PropertyBinding:
 	var setter: Callable = func(val: Variant) -> void:
 		Settings.rebind_action(self, val)
 	return PropertyBinding.new(
-			getter,
-			setter,
-			display_name(),
-			{
-				"type": TYPE_ARRAY,
-				"hint": PROPERTY_HINT_ARRAY_TYPE,
-				"hint_string": "InputEvent",
-			},
+			getter, setter, display_name(),
+			{ "type": TYPE_ARRAY, "hint": PROPERTY_HINT_ARRAY_TYPE, "hint_string": "InputEvent" }
 	)
 
 

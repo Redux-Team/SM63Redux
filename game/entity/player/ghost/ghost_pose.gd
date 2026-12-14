@@ -33,8 +33,5 @@ func resembles(other: GhostPose) -> bool:
 			regions == other.regions
 			and textures == other.textures
 			and transforms.size() == other.transforms.size()
-			and (
-					transforms.is_empty()
-					or transforms[0].origin.distance_squared_to(other.transforms[0].origin) < 1.0
-			)
+			and (transforms.is_empty() or transforms[0].origin.distance_squared_to(other.transforms[0].origin) < 1.0)
 	)

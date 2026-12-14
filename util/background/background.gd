@@ -132,10 +132,8 @@ func _get_content_scale() -> float:
 
 
 func _get_design_size() -> Vector2:
-	var width: int = \
-			ProjectSettings.get_setting_with_override(&"display/window/size/viewport_width")
-	var height: int = \
-			ProjectSettings.get_setting_with_override(&"display/window/size/viewport_height")
+	var width: int = ProjectSettings.get_setting_with_override(&"display/window/size/viewport_width")
+	var height: int = ProjectSettings.get_setting_with_override(&"display/window/size/viewport_height")
 	return Vector2(width, height)
 
 

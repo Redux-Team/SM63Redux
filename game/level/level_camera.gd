@@ -109,11 +109,7 @@ func _process(delta: float) -> void:
 	)
 	var turbo: bool = target is Player and (target as Player).fludd.is_turbo_active()
 	var reach: float = turbo_look_ahead_max if turbo else look_ahead_max
-	var lead: float = clampf(
-			(target.velocity.x * (turbo_look_ahead_time if turbo else look_ahead_time)),
-			-reach,
-			reach,
-	)
+	var lead: float = clampf((target.velocity.x * (turbo_look_ahead_time if turbo else look_ahead_time)), -reach, reach)
 	_lead.x = Motion.damp(_lead.x, lead, look_ahead_halflife, delta)
 	var falling: float = _fall_amount()
 	var halflife: float = bias_halflife if target.is_on_floor() else fall_halflife
@@ -121,11 +117,9 @@ func _process(delta: float) -> void:
 	var lag: float = maxf(target.velocity.y, 0.0) * follow_halflife / LN2
 	_catch_up = Motion.damp(_catch_up, falling * fall_catch_up * lag, follow_halflife, delta)
 	_desired = _focus + _lead + Vector2(0.0, _catch_up)
-	var resolved: Vector2 = \
-			_resolved_previous.lerp(_resolved_current, Engine.get_physics_interpolation_fraction())
+	var resolved: Vector2 = _resolved_previous.lerp(_resolved_current, Engine.get_physics_interpolation_fraction())
 	var free: Vector2 = Vector2(
-			resolved.x if _blocked.x > 0.0 else _desired.x,
-			resolved.y if _blocked.y > 0.0 else _desired.y,
+			resolved.x if _blocked.x > 0.0 else _desired.x, resolved.y if _blocked.y > 0.0 else _desired.y
 	)
 	global_position = free.clamp(_limit_min, _limit_max)
 
@@ -144,10 +138,7 @@ func _physics_process(_delta: float) -> void:
 	_resolved_previous = _resolved_current
 	_resolved_current = _resolve(_desired)
 	var correction: Vector2 = _resolved_current - _desired
-	_blocked = Vector2(
-			float(absf(correction.x) > BLOCK_EPSILON),
-			float(absf(correction.y) > BLOCK_EPSILON),
-	)
+	_blocked = Vector2(float(absf(correction.x) > BLOCK_EPSILON), float(absf(correction.y) > BLOCK_EPSILON))
 	_measure_limits()
 
 
@@ -196,12 +187,7 @@ func tween_view(view_scale: float, pan: Vector2, duration: float, curve: Curve =
 	if _zoom_tween:
 		_zoom_tween.kill()
 	_zoom_tween = create_tween()
-	_zoom_tween.tween_method(
-			_apply_view.bind(_zoom_scale, view_scale, _pan, pan, curve),
-			0.0,
-			1.0,
-			duration,
-	)
+	_zoom_tween.tween_method(_apply_view.bind(_zoom_scale, view_scale, _pan, pan, curve), 0.0, 1.0, duration)
 
 
 func shake(strength: float, duration: float, ease_out: float = INF, ease_in: float = 0.0) -> void:
@@ -234,8 +220,7 @@ func _measure_limits() -> void:
 	var reach: Dictionary[Vector2, float] = {}
 	var hit: KinematicCollision2D = KinematicCollision2D.new()
 	for direction: Vector2 in LIMIT_DIRECTIONS:
-		var blocked: bool = \
-				_stopper.test_move(_stopper.global_transform, direction * LIMIT_REACH, hit)
+		var blocked: bool = _stopper.test_move(_stopper.global_transform, direction * LIMIT_REACH, hit)
 		reach[direction] = hit.get_travel().length() if blocked else INF
 	
 	_limit_min = Vector2(origin.x - reach[Vector2.LEFT], origin.y - reach[Vector2.UP])
@@ -251,10 +236,8 @@ func _vertical_bias(falling: float) -> float:
 
 func _measure_room() -> float:
 	var query: PhysicsRayQueryParameters2D = PhysicsRayQueryParameters2D.create(
-			target.global_position,
-			target.global_position + Vector2(0.0, fall_probe_length),
-			target.collision_mask,
-			[target.get_rid()],
+			target.global_position, target.global_position + Vector2(0.0, fall_probe_length), target.collision_mask,
+			[target.get_rid()]
 	)
 	var hit: Dictionary = get_world_2d().direct_space_state.intersect_ray(query)
 	if hit.is_empty():
@@ -283,14 +266,7 @@ func _fall_amount() -> float:
 	return smoothstep(fall_start_ratio, fall_full_ratio, target.velocity.y / cap)
 
 
-func _apply_view(
-		progress: float,
-		from_scale: float,
-		to_scale: float,
-		from_pan: Vector2,
-		to_pan: Vector2,
-		curve: Curve,
-) -> void:
+func _apply_view(progress: float, from_scale: float, to_scale: float, from_pan: Vector2, to_pan: Vector2, curve: Curve) -> void:
 	var weight: float = curve.sample(progress) if curve else 1.0 - pow(1.0 - progress, 3.0)
 	_zoom_scale = lerpf(from_scale, to_scale, weight)
 	_pan = from_pan.lerp(to_pan, weight)

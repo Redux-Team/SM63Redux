@@ -28,9 +28,7 @@ func _style_options(preview: Texture2D) -> Array[PickerOption]:
 		if texture == null and weightmap is Dictionary and not (weightmap as Dictionary).is_empty():
 			texture = (weightmap as Dictionary).keys().front() as Texture2D
 		var option: PickerOption = PickerOption.new(
-				String(style.get(&"style_name")),
-				String(style.get(&"style_name")),
-				texture,
+				String(style.get(&"style_name")), String(style.get(&"style_name")), texture
 		)
 		if style_kind == PolygonStyleRegistry.Kind.BASE:
 			option.with_tiling()

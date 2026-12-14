@@ -40,9 +40,7 @@ func _setup() -> void:
 	level.background_changed.connect(_refresh.unbind(1))
 	_name_binding = PropertyBinding.new(
 			func() -> Variant: return _selected.area_name if _selected else "",
-			func(value: Variant) -> void: level.rename_area(_selected, value),
-			"Name",
-			{ "type": TYPE_STRING },
+			func(value: Variant) -> void: level.rename_area(_selected, value), "Name", { "type": TYPE_STRING }
 	)
 	var widget: PropertyWidget = PropertyWidget.create(_name_binding)
 	LDForm.compact(widget)
@@ -132,8 +130,7 @@ func _area_row(area: LevelArea, index: int) -> Button:
 	body.add_child(thumbnail)
 	
 	var name_label: Label = _row_label(
-			area.area_name if not area.area_name.is_empty() else "Area %d" % (index + 1),
-			NAME_CLASS,
+			area.area_name if not area.area_name.is_empty() else "Area %d" % (index + 1), NAME_CLASS
 	)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	name_label.size_flags_vertical = Control.SIZE_SHRINK_CENTER
@@ -189,9 +186,6 @@ func _on_remove() -> void:
 		return
 	
 	UIConfirm.ask(
-			view,
-			"Remove Area",
-			"Remove %s and the %s in it?" % [area.area_name, _objects_text(area)],
-			"Remove",
-			level.remove_area.bind(area),
+			view, "Remove Area", "Remove %s and the %s in it?" % [area.area_name, _objects_text(area)], "Remove",
+			level.remove_area.bind(area)
 	)

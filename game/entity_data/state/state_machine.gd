@@ -189,10 +189,7 @@ func _poll() -> void:
 	
 	var target: State = _states.get(requested)
 	if not target:
-		push_error(
-				"StateMachine (%s): '%s' requested unknown state '%s'"
-				% [_owner_name(), _current.name, requested]
-		)
+		push_error("StateMachine (%s): '%s' requested unknown state '%s'" % [_owner_name(), _current.name, requested])
 		return
 	if target != _current:
 		_switch_to(target)

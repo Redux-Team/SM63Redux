@@ -41,8 +41,4 @@ func get_water_sink_halflife() -> float:
 
 
 func get_water_fall_speed(pounding: bool) -> float:
-	return (
-			water_pound_fall_speed
-			if pounding and water_pound_fall_speed > 0.0
-			else water_max_fall_speed
-	)
+	return water_pound_fall_speed if pounding and water_pound_fall_speed > 0.0 else water_max_fall_speed

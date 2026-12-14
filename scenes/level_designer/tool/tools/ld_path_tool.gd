@@ -79,13 +79,7 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 		return false
 	
 	var point: Vector2 = _snapped_mouse()
-	if (
-			_points.is_empty()
-			or (
-					_points[_points.size() - 1].distance_to(point)
-					>= LDPolygonStrokeTool.MIN_POINT_DISTANCE
-			)
-	):
+	if _points.is_empty() or (_points[_points.size() - 1].distance_to(point) >= LDPolygonStrokeTool.MIN_POINT_DISTANCE):
 		_points.append(point)
 	return true
 
@@ -112,10 +106,7 @@ func _finish(points: PackedVector2Array) -> void:
 		if editor.tool_handler.should_randomize(property):
 			object.set_value(property.key, property.random_value())
 	editor.object_handler.add_objects(
-			[object],
-			editor.level_handler.active_layer,
-			"Place %s" % editor.tool_handler.armed.display_name,
-			false,
+			[object], editor.level_handler.active_layer, "Place %s" % editor.tool_handler.armed.display_name, false
 	)
 
 
@@ -124,10 +115,7 @@ func _with_cursor() -> PackedVector2Array:
 	var cursor_point: Vector2 = _snapped_mouse()
 	if (
 			not points.is_empty()
-			and (
-					points[points.size() - 1].distance_to(cursor_point)
-					>= LDPolygonStrokeTool.MIN_POINT_DISTANCE
-			)
+			and (points[points.size() - 1].distance_to(cursor_point) >= LDPolygonStrokeTool.MIN_POINT_DISTANCE)
 	):
 		points.append(cursor_point)
 	
@@ -135,9 +123,7 @@ func _with_cursor() -> PackedVector2Array:
 
 
 func _snapped_mouse() -> Vector2:
-	return editor.viewport_handler.snap(
-			editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer)
-	)
+	return editor.viewport_handler.snap(editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer))
 
 
 func _reset() -> void:

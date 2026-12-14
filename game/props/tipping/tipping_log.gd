@@ -36,10 +36,7 @@ func _physics_process(_delta: float) -> void:
 	var pivot: Node2D = self
 	if object:
 		pivot = object
-	_angular_velocity += (
-			(net_torque / TORQUE_DENOMINATOR)
-			/ (INERTIA * 0.4 * maxi(shape.units if shape else 1, 1))
-	)
+	_angular_velocity += (net_torque / TORQUE_DENOMINATOR) / (INERTIA * 0.4 * maxi(shape.units if shape else 1, 1))
 	pivot.rotation += _angular_velocity
 	if ride_area.has_rider():
 		_angular_velocity = lerpf(_angular_velocity, 0.0, LERP_FACTOR)

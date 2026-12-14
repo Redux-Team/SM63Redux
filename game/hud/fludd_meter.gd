@@ -66,11 +66,7 @@ func _on_nozzle_changed(nozzle: PlayerFludd.Nozzle) -> void:
 
 
 func _on_spraying_changed(spraying: bool) -> void:
-	_bob_rate = (
-			bob_speed_spraying
-			if spraying and bob_nozzles.has(_fludd.equipped_nozzle)
-			else bob_speed
-	)
+	_bob_rate = bob_speed_spraying if spraying and bob_nozzles.has(_fludd.equipped_nozzle) else bob_speed
 
 
 func _on_fuel_changed(fuel: float) -> void:

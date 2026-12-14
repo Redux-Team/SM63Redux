@@ -58,10 +58,7 @@ func set_font_index(index: int) -> void:
 
 
 func _fit() -> void:
-	size = (
-			Vector2(get_content_width(), get_content_height())
-			+ get_theme_stylebox(&"normal").get_minimum_size()
-	)
+	size = Vector2(get_content_width(), get_content_height()) + get_theme_stylebox(&"normal").get_minimum_size()
 	position = -size * 0.5
 	var object: GameObject = GameObject.of(self)
 	if object:

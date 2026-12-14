@@ -199,11 +199,7 @@ func _get_drag_data(at: Vector2) -> Variant:
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	icon.custom_minimum_size = Vector2(24, 24)
 	var label: Label = Label.new()
-	label.text = (
-			_selected.front().display_name
-			if _selected.size() == 1
-			else "%d objects" % _selected.size()
-	)
+	label.text = _selected.front().display_name if _selected.size() == 1 else "%d objects" % _selected.size()
 	preview.add_child(icon)
 	preview.add_child(label)
 	tree.set_drag_preview(preview)
@@ -223,8 +219,7 @@ func _can_drop_data(at: Vector2, data: Variant) -> bool:
 	elif target.collapsed and Time.get_ticks_msec() - _hover_since > EXPAND_DELAY_MSEC:
 		target.collapsed = false
 	if is_entry:
-		var anchor: ObjectRegistry.Entry = \
-				ObjectRegistry.get_entry((target.get_metadata(0) as Dictionary)["entry"])
+		var anchor: ObjectRegistry.Entry = ObjectRegistry.get_entry((target.get_metadata(0) as Dictionary)["entry"])
 		return not ((data as Dictionary)["entries"] as Array).has(anchor)
 	
 	return true
@@ -238,21 +233,12 @@ func _drop_data(at: Vector2, data: Variant) -> void:
 	var meta: Dictionary = target.get_metadata(0)
 	if meta.has("entry"):
 		var anchor: ObjectRegistry.Entry = ObjectRegistry.get_entry(meta["entry"])
-		_move(
-				moved,
-				anchor.category,
-				anchor.group,
-				anchor,
-				tree.get_drop_section_at_position(at) > 0,
-		)
+		_move(moved, anchor.category, anchor.group, anchor, tree.get_drop_section_at_position(at) > 0)
 	elif meta.has("group"):
 		_move(moved, meta["category"], meta["group"], null, true)
 	else:
 		_write(moved, &"category", meta.get("category"))
-		status_label.text = "Moved %d object(s) to %s" % [
-			moved.size(),
-			meta.get("category"),
-		]
+		status_label.text = "Moved %d object(s) to %s" % [moved.size(), meta.get("category")]
 
 
 func _fit_window() -> void:
@@ -262,8 +248,7 @@ func _fit_window() -> void:
 	
 	var usable: Rect2i = DisplayServer.screen_get_usable_rect(window.current_screen)
 	var window_size: Vector2i = (Vector2(usable.size) * WINDOW_FILL).floor()
-	window.content_scale_factor = \
-			clampf(DisplayServer.screen_get_scale(window.current_screen), 1.0, 2.0)
+	window.content_scale_factor = clampf(DisplayServer.screen_get_scale(window.current_screen), 1.0, 2.0)
 	window.size = window_size
 	window.position = usable.position + Vector2i(Vector2(usable.size - window_size) / 2.0)
 
@@ -282,10 +267,7 @@ func _reload() -> void:
 	_commit()
 	_rebuild_tree()
 	_sync_details()
-	status_label.text = "%d objects. %s" % [
-		ObjectRegistry.get_entries().size(),
-		HINT,
-	]
+	status_label.text = "%d objects. %s" % [ObjectRegistry.get_entries().size(), HINT]
 
 
 func _rebuild_tree() -> void:
@@ -311,18 +293,16 @@ func _rebuild_tree() -> void:
 		var category_item: TreeItem = categories.get(entry.category)
 		if category_item == null:
 			category_item = _make_header(
-					root,
-					(String(entry.category) if not entry.category.is_empty() else "(no category)"),
-					{ "category": entry.category },
+					root, (String(entry.category) if not entry.category.is_empty() else "(no category)"),
+					{ "category": entry.category }
 			)
 			categories[entry.category] = category_item
 		var group_key: String = "%s/%s" % [entry.category, entry.group]
 		var group_item: TreeItem = groups.get(group_key)
 		if group_item == null:
 			group_item = _make_header(
-					category_item,
-					(String(entry.group) if not entry.group.is_empty() else "(no group)"),
-					{ "category": entry.category, "group": entry.group },
+					category_item, (String(entry.group) if not entry.group.is_empty() else "(no group)"),
+					{ "category": entry.category, "group": entry.group }
 			)
 			groups[group_key] = group_item
 		
@@ -393,10 +373,7 @@ func _entries_under(item: TreeItem) -> Array[ObjectRegistry.Entry]:
 
 
 func _on_item_collapsed(item: TreeItem) -> void:
-	if (
-			search.text.strip_edges().is_empty()
-			and not (item.get_metadata(0) as Dictionary).has("entry")
-	):
+	if search.text.strip_edges().is_empty() and not (item.get_metadata(0) as Dictionary).has("entry"):
 		_collapsed[_header_key(item)] = item.collapsed
 
 
@@ -458,9 +435,7 @@ func _sync_details() -> void:
 	for i: int in icon_region_spins.size():
 		var spin: SpinBox = icon_region_spins[i]
 		spin.editable = single and atlas != null
-		spin.set_value_no_signal(
-				[region.position.x, region.position.y, region.size.x, region.size.y][i]
-		)
+		spin.set_value_no_signal([region.position.x, region.position.y, region.size.x, region.size.y][i])
 	icon_full_button.disabled = not single
 	order_spin.value = first.order
 	order_spin.editable = single
@@ -476,9 +451,7 @@ func _shared(read: Callable) -> String:
 	var value: Variant = read.call(_selected.front())
 	return (
 			str(value)
-			if _selected.all(
-					func(entry: ObjectRegistry.Entry) -> bool: return (read.call(entry) == value)
-			)
+			if _selected.all(func(entry: ObjectRegistry.Entry) -> bool: return (read.call(entry) == value))
 			else ""
 	)
 
@@ -510,9 +483,7 @@ func _apply(key: StringName) -> void:
 			(key == &"category" or key == &"group" or key == &"biome")
 			and String(value).is_empty()
 			and _selected.size() > 1
-			and _shared(
-					func(entry: ObjectRegistry.Entry) -> Variant: return (String(entry.get(key)))
-			).is_empty()
+			and _shared(func(entry: ObjectRegistry.Entry) -> Variant: return (String(entry.get(key)))).is_empty()
 	):
 		return
 	
@@ -530,12 +501,7 @@ func _on_flag_toggled(index: int) -> void:
 	_reload()
 
 
-func _write(
-		entries: Array[ObjectRegistry.Entry],
-		key: StringName,
-		value: Variant,
-		reload: bool = true,
-) -> void:
+func _write(entries: Array[ObjectRegistry.Entry], key: StringName, value: Variant, reload: bool = true) -> void:
 	var written: int = 0
 	for entry: ObjectRegistry.Entry in entries:
 		if entry.get(key) == value:
@@ -554,13 +520,7 @@ func _write(
 			_reload()
 
 
-func _move(
-		moved: Array[ObjectRegistry.Entry],
-		category: StringName,
-		group: StringName,
-		anchor: ObjectRegistry.Entry,
-		after: bool,
-) -> void:
+func _move(moved: Array[ObjectRegistry.Entry], category: StringName, group: StringName, anchor: ObjectRegistry.Entry, after: bool) -> void:
 	_write(moved, &"category", category, false)
 	_write(moved, &"group", group, false)
 	var entries: Array[ObjectRegistry.Entry] = ObjectRegistry.get_entries()
@@ -568,9 +528,7 @@ func _move(
 			func(entry: ObjectRegistry.Entry) -> bool: return (
 					entry.category == category
 					and entry.group == group
-					and not moved.any(
-							func(other: ObjectRegistry.Entry) -> bool: return (other.id == entry.id)
-					)
+					and not moved.any(func(other: ObjectRegistry.Entry) -> bool: return (other.id == entry.id))
 			)
 	)
 	members.sort_custom(_compare)
@@ -583,20 +541,14 @@ func _move(
 	for i: int in members.size():
 		_write([members[i]], &"order", (i + 1) * ORDER_STEP, false)
 	_reload()
-	status_label.text = "Moved %d object(s) to %s > %s" % [
-		moved.size(),
-		category,
-		group,
-	]
+	status_label.text = "Moved %d object(s) to %s > %s" % [moved.size(), category, group]
 
 
 func _duplicate_selected() -> void:
 	var source: ObjectRegistry.Entry = _selected.front()
 	var id: StringName = _unique_id(source.id)
 	var copy: ObjectSceneFile = ObjectSceneFile.open(source.path).duplicate_as(
-			source.path.get_base_dir().path_join("%s.tscn" % id),
-			id,
-			source.display_name + " Copy",
+			source.path.get_base_dir().path_join("%s.tscn" % id), id, source.display_name + " Copy"
 	)
 	_record(copy.path)
 	copy.save()
@@ -609,18 +561,15 @@ func _create_from_texture(texture_path: String) -> void:
 		status_label.text = "Not a texture: %s" % texture_path
 		return
 	
-	var category: StringName = \
-			_selected.front().category if not _selected.is_empty() else &"Decoration"
+	var category: StringName = _selected.front().category if not _selected.is_empty() else &"Decoration"
 	var group: StringName = _selected.front().group if not _selected.is_empty() else &"Misc"
-	var id: StringName = \
-			_unique_id(StringName(texture_path.get_file().get_basename().to_snake_case()))
+	var id: StringName = _unique_id(StringName(texture_path.get_file().get_basename().to_snake_case()))
 	var folder: String = OBJECTS_ROOT.path_join(
 			String(category).to_snake_case()
 	).path_join(String(group).to_snake_case())
 	DirAccess.make_dir_recursive_absolute(folder)
 	var texture_size: Vector2 = texture.get_size()
-	var region: Rect2 = \
-			Rect2(((texture_size - Vector2.ONE * ICON_SIZE) * 0.5).round(), Vector2.ONE * ICON_SIZE)
+	var region: Rect2 = Rect2(((texture_size - Vector2.ONE * ICON_SIZE) * 0.5).round(), Vector2.ONE * ICON_SIZE)
 	var text: String = SCENE_TEMPLATE.format({
 		"texture": texture_path,
 		"region": "Rect2(%d, %d, %d, %d)" % [
@@ -644,11 +593,7 @@ func _create_from_texture(texture_path: String) -> void:
 
 func _confirm_delete() -> void:
 	delete_dialog.dialog_text = "Delete %s? This removes the scene file%s." % [
-		(
-				_selected.front().display_name
-				if _selected.size() == 1
-				else "%d objects" % _selected.size()
-		),
+		(_selected.front().display_name if _selected.size() == 1 else "%d objects" % _selected.size()),
 		"" if _selected.size() == 1 else "s",
 	]
 	delete_dialog.popup_centered()
@@ -665,11 +610,7 @@ func _delete_selected() -> void:
 
 func _select_after_reload(id: StringName) -> void:
 	ObjectRegistry.scan(true)
-	_selected.assign(
-			[ObjectRegistry.get_entry(id)].filter(
-					func(entry: Variant) -> bool: return entry != null
-			)
-	)
+	_selected.assign([ObjectRegistry.get_entry(id)].filter(func(entry: Variant) -> bool: return entry != null))
 	_reload()
 	status_label.text = "Created %s" % id
 
@@ -738,19 +679,14 @@ func _on_texture_selected(texture_path: String) -> void:
 
 
 func _apply_icon_region() -> void:
-	var atlas: AtlasTexture = \
-			_selected.front().get_icon() as AtlasTexture if _selected.size() == 1 else null
+	var atlas: AtlasTexture = _selected.front().get_icon() as AtlasTexture if _selected.size() == 1 else null
 	if _syncing or atlas == null or atlas.atlas == null:
 		return
 	
 	var values: Array[float] = []
 	for spin: SpinBox in icon_region_spins:
 		values.append(spin.value)
-	_set_icons(
-			_selected,
-			atlas.atlas.resource_path,
-			Rect2(values[0], values[1], values[2], values[3]),
-	)
+	_set_icons(_selected, atlas.atlas.resource_path, Rect2(values[0], values[1], values[2], values[3]))
 
 
 func _apply_full_icon() -> void:
@@ -788,22 +724,15 @@ func _open_menu(item: TreeItem) -> void:
 	_menu_header = item if item and not meta.has("entry") else null
 	if _menu_header:
 		var is_group: bool = meta.has("group")
-		_add_menu_item(
-				"Rename %s..." % ("Group" if is_group else "Category"),
-				_rename_header.bind(_menu_header),
-		)
+		_add_menu_item("Rename %s..." % ("Group" if is_group else "Category"), _rename_header.bind(_menu_header))
 		if not _selected.is_empty():
-			_add_menu_item(
-					"Move Selection Here",
-					_move_selection_to.bind(meta.get("category"), meta.get("group", &"")),
-			)
+			_add_menu_item("Move Selection Here", _move_selection_to.bind(meta.get("category"), meta.get("group", &"")))
 		if is_group:
 			_add_menu_item(
 					"Set Biome for Group...",
 					_prompt.bind(
-							"Biome",
-							String(_entries_under(_menu_header).front().biome),
-							_set_key.bind(_entries_under(_menu_header), &"biome"),
+							"Biome", String(_entries_under(_menu_header).front().biome),
+							_set_key.bind(_entries_under(_menu_header), &"biome")
 					),
 			)
 	if not _selected.is_empty():
@@ -812,32 +741,20 @@ func _open_menu(item: TreeItem) -> void:
 		_add_menu_item(
 				"New Group from Selection...",
 				_prompt.bind(
-						"New Group",
-						"",
-						func(text: String) -> void: _move_selection_to(
-								_selected.front().category,
-								StringName(text),
-						)
+						"New Group", "",
+						func(text: String) -> void: _move_selection_to(_selected.front().category, StringName(text))
 				),
 		)
 		_add_menu_item(
 				"New Category from Selection...",
 				_prompt.bind(
-						"New Category",
-						"",
-						func(text: String) -> void: _move_selection_to(
-								StringName(text),
-								_selected.front().group,
-						)
+						"New Category", "",
+						func(text: String) -> void: _move_selection_to(StringName(text), _selected.front().group)
 				),
 		)
 		_add_menu_item(
 				"Set Biome...",
-				_prompt.bind(
-						"Biome",
-						String(_selected.front().biome),
-						_set_key.bind(_selected.duplicate(), &"biome"),
-				),
+				_prompt.bind("Biome", String(_selected.front().biome), _set_key.bind(_selected.duplicate(), &"biome")),
 		)
 		var targets: PopupMenu = PopupMenu.new()
 		targets.name = "MoveTo"
@@ -850,10 +767,7 @@ func _open_menu(item: TreeItem) -> void:
 		for pair: String in pairs:
 			targets.add_item(pair.replace("/", " > "), _menu_actions.size())
 			_menu_actions.append(
-					_move_selection_to.bind(
-							StringName(pair.get_slice("/", 0)),
-							StringName(pair.get_slice("/", 1)),
-					)
+					_move_selection_to.bind(StringName(pair.get_slice("/", 0)), StringName(pair.get_slice("/", 1)))
 			)
 		targets.id_pressed.connect(_on_menu_pressed)
 		context_menu.add_child(targets)
@@ -890,9 +804,8 @@ func _rename_header(header: TreeItem) -> void:
 	var meta: Dictionary = header.get_metadata(0)
 	var key: StringName = &"group" if meta.has("group") else &"category"
 	_prompt(
-			"Rename %s" % String(key).capitalize(),
-			String(meta.get(String(key))),
-			_set_key.bind(_entries_under(header), key),
+			"Rename %s" % String(key).capitalize(), String(meta.get(String(key))),
+			_set_key.bind(_entries_under(header), key)
 	)
 
 
@@ -909,11 +822,7 @@ func _move_selection_to(category: StringName, group: StringName) -> void:
 
 func _set_key(text: String, entries: Array[ObjectRegistry.Entry], key: StringName) -> void:
 	_write(entries, key, StringName(text))
-	status_label.text = "Set %s to \"%s\" on %d object(s)" % [
-		key,
-		text,
-		entries.size(),
-	]
+	status_label.text = "Set %s to \"%s\" on %d object(s)" % [key, text, entries.size()]
 
 
 func _prompt(title: String, initial: String, callback: Callable) -> void:

@@ -271,8 +271,7 @@ func _settle_in_wedge() -> void:
 	var limit: float = floor_max_angle
 	var kept: Vector2 = velocity
 	floor_max_angle = maxf(
-			absf(one_side.angle_to(up_direction)),
-			absf(other_side.angle_to(up_direction)),
+			absf(one_side.angle_to(up_direction)), absf(other_side.angle_to(up_direction))
 	) + WEDGE_ANGLE_MARGIN
 	velocity = -up_direction * WEDGE_PRESS
 	move_and_slide()
@@ -285,14 +284,10 @@ func _try_step() -> void:
 		return
 	
 	var reach: Vector2 = Vector2(
-			(signf(velocity.x) * maxf(absf(velocity.x) * get_physics_process_delta_time(), 1.0)),
-			0.0,
+			(signf(velocity.x) * maxf(absf(velocity.x) * get_physics_process_delta_time(), 1.0)), 0.0
 	)
 	var blocked: KinematicCollision2D = KinematicCollision2D.new()
-	if (
-			not test_move(global_transform, reach, blocked)
-			or blocked.get_angle(up_direction) <= floor_max_angle
-	):
+	if not test_move(global_transform, reach, blocked) or blocked.get_angle(up_direction) <= floor_max_angle:
 		return
 	
 	var lift: Vector2 = up_direction * (step_height + safe_margin * 2.0)

@@ -62,10 +62,7 @@ func set_tool(tool: LDTool) -> void:
 	
 	var highlighted: BaseButton = active_tool.button if active_tool.button else default_tool.button
 	for other: LDTool in get_tools():
-		LD.set_active(
-				other.button,
-				(other.button == highlighted or other.button == active_tool.group_button),
-		)
+		LD.set_active(other.button, (other.button == highlighted or other.button == active_tool.group_button))
 
 
 func arm(entry: ObjectRegistry.Entry, values: Dictionary = {}) -> void:
@@ -92,10 +89,7 @@ func matches_placement(object: GameObject) -> bool:
 		if should_randomize(property):
 			continue
 		
-		if (
-				object.get_value(property.key)
-				!= placement_values.get(property.key, property.coerce(null))
-		):
+		if object.get_value(property.key) != placement_values.get(property.key, property.coerce(null)):
 			return false
 	
 	return true
@@ -149,11 +143,7 @@ func enter_edit_tool(object: GameObject) -> void:
 func cycle_tool(direction: int) -> void:
 	var available: Array[LDTool] = get_tools().filter(
 			func(tool: LDTool) -> bool:
-				return (
-					tool.button
-					and tool.button.is_visible_in_tree()
-					and not tool.button.disabled
-				)
+				return (tool.button and tool.button.is_visible_in_tree() and not tool.button.disabled)
 	)
 	if available.is_empty():
 		return
@@ -186,6 +176,5 @@ func _on_button_pressed(button: BaseButton) -> void:
 				return tool.button == button or tool.group_button == button
 	)
 	var kind: ObjectShape.Kind = armed.get_shape_kind() if armed else ObjectShape.Kind.NONE
-	var picked: LDTool = \
-			_pick(tools.filter(func(tool: LDTool) -> bool: return (tool.shape_kinds.has(kind))))
+	var picked: LDTool = _pick(tools.filter(func(tool: LDTool) -> bool: return (tool.shape_kinds.has(kind))))
 	set_tool(picked if picked else tools.front())

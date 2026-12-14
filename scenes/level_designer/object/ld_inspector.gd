@@ -46,8 +46,7 @@ static func make_row(binding: PropertyBinding, default: Variant, icon: Texture2D
 	row.add_child(reset)
 	var sync: Callable = func(value: Variant) -> void:
 		reset.modulate.a = 0.0 if value == default else 1.0
-		reset.mouse_filter = \
-				Control.MOUSE_FILTER_IGNORE if value == default else Control.MOUSE_FILTER_STOP
+		reset.mouse_filter = Control.MOUSE_FILTER_IGNORE if value == default else Control.MOUSE_FILTER_STOP
 	binding.changed.connect(sync)
 	sync.call(binding.get_value())
 	return row
@@ -81,11 +80,7 @@ static func get_shared_properties(objects: Array[GameObject]) -> Array[ObjectPro
 	
 	var sorted: Array[ObjectProperty] = []
 	for group: StringName in order:
-		sorted.append_array(
-				shared.filter(
-						func(property: ObjectProperty) -> bool: return (property.group == group)
-				)
-		)
+		sorted.append_array(shared.filter(func(property: ObjectProperty) -> bool: return (property.group == group)))
 	return sorted
 
 
@@ -153,10 +148,7 @@ func _rebuild() -> void:
 		var setter: Callable = func(value: Variant) -> void:
 			editor.object_handler.set_values(_objects, key, value)
 		var binding: PropertyBinding = PropertyBinding.new(
-				getter,
-				setter,
-				property.get_label(),
-				property.to_info(objects.front().icon),
+				getter, setter, property.get_label(), property.to_info(objects.front().icon)
 		)
 		rows[key] = _add(binding, property.coerce(null))
 		added[key] = binding
@@ -210,18 +202,10 @@ func _signature_of(objects: Array[GameObject]) -> Array:
 	
 	var signature: Array = [objects.size()]
 	for property: ObjectProperty in get_shared_properties(objects):
-		signature.append_array([
-			property.key,
-			property.to_info(objects.front().icon),
-			property.coerce(null),
-		])
+		signature.append_array([property.key, property.to_info(objects.front().icon), property.coerce(null)])
 	
 	return signature
 
 
 func _is_alive(object: GameObject) -> bool:
-	return (
-			is_instance_valid(object)
-			and object.is_inside_tree()
-			and not object.is_queued_for_deletion()
-	)
+	return is_instance_valid(object) and object.is_inside_tree() and not object.is_queued_for_deletion()

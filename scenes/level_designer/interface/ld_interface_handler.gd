@@ -49,13 +49,7 @@ func show_panel(panel: LDPanel) -> void:
 	
 	current_panel = panel
 	panel.fit_view()
-	window.show_view(
-			panel.view,
-			panel.get_title(),
-			panel.window_scale,
-			panel.dim_backdrop,
-			panel.presentation,
-	)
+	window.show_view(panel.view, panel.get_title(), panel.window_scale, panel.dim_backdrop, panel.presentation)
 	panel._on_open()
 	panel_changed.emit(panel)
 

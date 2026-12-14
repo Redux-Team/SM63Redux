@@ -1,4 +1,4 @@
-# todo: android and maybe ios? ios would likely only work locally on proper hardware though, so probably not worth it for the time being
+# TODO: Android, and maybe iOS. iOS would likely only build locally on Apple hardware, so it's probably not worth it yet.
 name: Export
 
 on:
@@ -56,16 +56,7 @@ jobs:
       - name: Stamp version
         env:
           LABEL: ${{ inputs.label }}
-        run: |
-          version="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
-          IFS=. read -r major minor patch _ <<< "$(grep -oE '^[0-9]+(\.[0-9]+){0,2}' <<< "$version")"
-          numeric="${major:-0}.${minor:-0}.${patch:-0}"
-          sed -i -E \
-            -e "s/^(application\/(file_version|product_version|version))=.*/\1=\"$numeric.0\"/" \
-            -e "s/^(application\/short_version)=.*/\1=\"$numeric\"/" \
-            export_presets.cfg
-          echo "VERSION=$version" >> "$GITHUB_ENV"
-          echo "LABEL=${LABEL:-$(git rev-parse --short HEAD)}" >> "$GITHUB_ENV"
+        run: godot --headless --path . -s res://dev/ci.gd -- stamp "$LABEL"
 
       - name: Export ${{ matrix.preset }}
         env:
@@ -74,11 +65,8 @@ jobs:
         run: |
           mkdir -p "$(dirname "$OUTPUT")"
           timeout 900 godot --headless --path . --audio-driver Dummy --export-release "$PRESET" "$OUTPUT" 2>&1 | tee "$RUNNER_TEMP/export.log"
-          if ! .github/scripts/check-godot-log.sh "$RUNNER_TEMP/import.log"; then
-            echo "::error::Exporting $PRESET reported errors."
-            exit 1
-          fi
           test -s "$OUTPUT"
+          godot --headless --path . -s res://dev/ci.gd -- log "$RUNNER_TEMP/export.log"
 
       - name: Boot the exported build
         if: matrix.platform == 'linux'
@@ -86,10 +74,7 @@ jobs:
           OUTPUT: ${{ matrix.output }}
         run: |
           timeout 120 "./$OUTPUT" --headless --audio-driver Dummy --quit-after 600 2>&1 | tee "$RUNNER_TEMP/boot.log"
-          if grep -E '^(ERROR|SCRIPT ERROR)' "$RUNNER_TEMP/boot.log" | grep -v -e 'still in use at exit' -e 'leaked at exit'; then
-            echo "::error::The exported build reported errors while booting."
-            exit 1
-          fi
+          godot --headless --path . -s res://dev/ci.gd -- log "$RUNNER_TEMP/boot.log"
 
       - name: Package
         env:

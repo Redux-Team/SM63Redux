@@ -111,10 +111,7 @@ static func inner_point(polygon: PackedVector2Array) -> Vector2:
 	return (polygon[triangles[0]] + polygon[triangles[1]] + polygon[triangles[2]]) / 3.0
 
 
-static func _outside(
-		polygon: PackedVector2Array,
-		cutter: PackedVector2Array,
-) -> Array[PackedVector2Array]:
+static func _outside(polygon: PackedVector2Array, cutter: PackedVector2Array) -> Array[PackedVector2Array]:
 	var result: Array[PackedVector2Array] = []
 	for shape: Array in split(Geometry2D.clip_polygons(polygon, cutter)):
 		result.append(shape.front())

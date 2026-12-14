@@ -35,11 +35,7 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 		return false
 	
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-	if (
-			mouse_button == null
-			or mouse_button.button_index != MOUSE_BUTTON_LEFT
-			or not mouse_button.pressed
-	):
+	if mouse_button == null or mouse_button.button_index != MOUSE_BUTTON_LEFT or not mouse_button.pressed:
 		return false
 	
 	_hover = _cell_at_cursor()
@@ -93,6 +89,4 @@ func _refresh() -> void:
 
 
 func _cell_at_cursor() -> Vector2i:
-	return TileGrid.world_to_cell(
-			editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer)
-	)
+	return TileGrid.world_to_cell(editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer))

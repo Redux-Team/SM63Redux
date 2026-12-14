@@ -41,15 +41,7 @@ enum Flag {
 @export var unique: bool = false
 @export var cullable: bool = true
 @export var inspect_transform: bool = true
-@export_flags(
-		"Selectable",
-		"Deletable",
-		"Layerable",
-		"Copyable",
-		"Movable",
-		"Rotatable",
-		"Scalable",
-)
+@export_flags("Selectable", "Deletable", "Layerable", "Copyable", "Movable", "Rotatable", "Scalable")
 var flags: int = 31
 @export var properties: Array[ObjectProperty]
 @export_group("Nodes")
@@ -74,11 +66,7 @@ static func of(node: Node) -> GameObject:
 	return current as GameObject
 
 
-static func spawn(
-		scene: PackedScene,
-		spawn_context: Context,
-		data: ObjectData = null,
-) -> GameObject:
+static func spawn(scene: PackedScene, spawn_context: Context, data: ObjectData = null) -> GameObject:
 	var object: GameObject = scene.instantiate() as GameObject
 	if object == null:
 		push_error("GameObject: '%s' does not have a GameObject root." % scene.resource_path)

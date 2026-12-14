@@ -57,5 +57,4 @@ func _place_plume(mode: FluddMode) -> void:
 	var offset: Vector2 = mode.plume_offset if mode else Vector2.ZERO
 	plume.position = _plume_origin + offset
 	var particle_offset: Vector2 = mode.particle_offset if mode else Vector2.ZERO
-	plume_particles.global_position = \
-			plume.global_position + Vector2(particle_offset.x * facing, particle_offset.y)
+	plume_particles.global_position = plume.global_position + Vector2(particle_offset.x * facing, particle_offset.y)

@@ -83,35 +83,17 @@ func _swim(delta: float) -> void:
 	var input: float = player.move_input
 	var floor_drag: float = player.get_floor_drag_rate() if player.is_on_floor() else 0.0
 	if is_zero_approx(input) or not player.can_walk:
-		player.velocity.x = Motion.drift(
-				player.velocity.x,
-				0.0,
-				player.get_floor_drag_rate() + floor_drag,
-				delta,
-		)
+		player.velocity.x = Motion.drift(player.velocity.x, 0.0, player.get_floor_drag_rate() + floor_drag, delta)
 	elif not player.is_crouching():
 		drive(
-				input,
-				player.get_ground_speed(swim_speed) * water_resistance,
-				acceleration,
-				turn_acceleration,
-				turn_speed_threshold,
-				floor_drag,
-				delta,
+				input, player.get_ground_speed(swim_speed) * water_resistance, acceleration, turn_acceleration,
+				turn_speed_threshold, floor_drag, delta
 		)
 	
 	var cap: float = player.get_ground_speed(swim_speed) * water_resistance
 	if absf(player.velocity.x) > cap:
 		player.velocity.x = (
-				maxf(
-						Motion.drift(
-								absf(player.velocity.x),
-								0.0,
-								Motion.rate(overspeed_halflife),
-								delta,
-						),
-						cap,
-				)
+				maxf(Motion.drift(absf(player.velocity.x), 0.0, Motion.rate(overspeed_halflife), delta), cap)
 				* signf(player.velocity.x)
 		)
 	

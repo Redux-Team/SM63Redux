@@ -281,20 +281,13 @@ func _build_shelf() -> void:
 
 func _refresh_shelf() -> void:
 	for row: int in ROW_COUNT:
-		GDSS.set_classes(
-				_shelf_lines[row],
-				PackedStringArray([ACTIVE_ROW_CLASS if row == _row else ROW_CLASS]),
-		)
+		GDSS.set_classes(_shelf_lines[row], PackedStringArray([ACTIVE_ROW_CLASS if row == _row else ROW_CLASS]))
 		for index: int in slots.size():
 			var slot: Dictionary = _rows[row][index]
 			var entry: ObjectRegistry.Entry = ObjectRegistry.get_entry(slot["id"])
 			var button: Button = _shelf_slots[row][index]
 			_set_icon(button, entry, slot["values"])
-			Tooltip.set_text(
-					button,
-					entry.display_name if entry else "Empty slot",
-					Tooltip.Placement.ABOVE,
-			)
+			Tooltip.set_text(button, entry.display_name if entry else "Empty slot", Tooltip.Placement.ABOVE)
 
 
 func _set_icon(button: Button, entry: ObjectRegistry.Entry, values: Dictionary) -> void:
@@ -345,12 +338,7 @@ func _tuck_rail(tucked: bool) -> void:
 	_rail_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT)
 	_rail_tween.set_trans(Tween.TRANS_CUBIC)
 	_rail_tween.tween_property(tool_rail, ^"position", hidden if tucked else _rail_home, length)
-	_rail_tween.tween_property(
-			tool_rail,
-			^"modulate",
-			Color.TRANSPARENT if tucked else Color.WHITE,
-			length,
-	)
+	_rail_tween.tween_property(tool_rail, ^"modulate", Color.TRANSPARENT if tucked else Color.WHITE, length)
 
 
 func _overlaps_rail() -> bool:
@@ -389,11 +377,7 @@ func _load() -> void:
 			)
 			var slot: Dictionary = {
 				"id": _placeable_id(String(data.get("id", ""))),
-				"values": (
-						(data["values"] as Dictionary).duplicate()
-						if data.get("values") is Dictionary
-						else {}
-				),
+				"values": ((data["values"] as Dictionary).duplicate() if data.get("values") is Dictionary else {}),
 				"pinned": bool(data.get("pinned", false)),
 				"used": int(data.get("used", 0)),
 			}
@@ -446,13 +430,8 @@ func _refresh() -> void:
 				else ""
 		)
 		Tooltip.set_text(
-				slot,
-				(
-						"%s (%d)\n%s%s" % [entry.display_name, key, hint, custom]
-						if entry
-						else "Empty slot (%d)" % key
-				),
-				Tooltip.Placement.ABOVE,
+				slot, ("%s (%d)\n%s%s" % [entry.display_name, key, hint, custom] if entry else "Empty slot (%d)" % key),
+				Tooltip.Placement.ABOVE
 		)
 		LD.set_active(slot, entry != null and entry == armed)
 	

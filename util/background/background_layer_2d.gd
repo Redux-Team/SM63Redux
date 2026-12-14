@@ -140,8 +140,7 @@ func _update(node: Node, visible_rect: Rect2) -> void:
 	var period: Vector2 = (tile * Vector2(grid)).maxf(1.0)
 	var repeat_size: Vector2 = _get_repeat_size(period)
 	var repeat_times: int = _get_repeat_times(period, visible_rect.size)
-	var origin: Vector2 = \
-			_get_origin(visible_rect.size, draw_size, period, repeat_size, repeat_times)
+	var origin: Vector2 = _get_origin(visible_rect.size, draw_size, period, repeat_size, repeat_times)
 	var sprite_scale: Vector2 = draw_size / texture.get_size().maxf(1.0)
 	var cursor: int = 0
 	for iy: int in grid.y:
@@ -186,13 +185,7 @@ func _build_edge(ix: int, iy: int, edge: int) -> Sprite2D:
 	return sprite
 
 
-func _fit_edge(
-		sprite: Sprite2D,
-		edge: int,
-		cell: Vector2,
-		visible_size: Vector2,
-		draw_size: Vector2,
-) -> void:
+func _fit_edge(sprite: Sprite2D, edge: int, cell: Vector2, visible_size: Vector2, draw_size: Vector2) -> void:
 	var strip: Vector2 = draw_size / texture.get_size().maxf(1.0)
 	match edge:
 		Edge.TOP:
@@ -230,13 +223,7 @@ func _get_custom_periods() -> Vector2i:
 	return Vector2i(ceili(float(repeat_amount.x) / grid.x), ceili(float(repeat_amount.y) / grid.y))
 
 
-func _get_origin(
-		visible_size: Vector2,
-		draw_size: Vector2,
-		period: Vector2,
-		repeat_size: Vector2,
-		repeat_times: int,
-) -> Vector2:
+func _get_origin(visible_size: Vector2, draw_size: Vector2, period: Vector2, repeat_size: Vector2, repeat_times: int) -> Vector2:
 	var ratio: Vector2 = ANCHOR_RATIOS.get(anchor, anchor_ratio)
 	var origin: Vector2 = (visible_size - draw_size) * ratio + anchor_offset
 	if repeat_mode == RepeatMode.CUSTOM:

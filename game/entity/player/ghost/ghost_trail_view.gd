@@ -54,10 +54,6 @@ func _paint() -> void:
 	for pose: GhostPose in trail.poses.slice(0, trail.poses.size() if _shown < 0 else _shown):
 		for i: int in pose.textures.size():
 			_canvas.draw_set_transform_matrix(pose.transforms.get(i))
-			_canvas.draw_texture_rect_region(
-					pose.textures.get(i),
-					pose.rects.get(i),
-					pose.regions.get(i),
-			)
+			_canvas.draw_texture_rect_region(pose.textures.get(i), pose.rects.get(i), pose.regions.get(i))
 	
 	_canvas.draw_set_transform_matrix(Transform2D.IDENTITY)

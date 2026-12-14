@@ -118,13 +118,7 @@ func _process(delta: float) -> void:
 	shader.set_shader_parameter(&"body_region", _get_region(line.texture))
 	shader.set_shader_parameter(&"top_region", _get_region(top_cap))
 	shader.set_shader_parameter(
-			&"uv_length",
-			(
-					line.width
-					* _get_width_padding()
-					* line.texture.get_width()
-					/ line.texture.get_height()
-			),
+			&"uv_length", (line.width * _get_width_padding() * line.texture.get_width() / line.texture.get_height())
 	)
 	shader.set_shader_parameter(&"width_padding", _get_width_padding())
 	shader.set_shader_parameter(&"tail_width_scale", tail_width_scale)
@@ -182,10 +176,8 @@ func _get_region(texture: Texture2D) -> Vector4:
 		return Vector4(0.0, 0.0, 1.0, 1.0)
 	var size: Vector2 = atlas.atlas.get_size()
 	return Vector4(
-			atlas.region.position.x / size.x,
-			atlas.region.position.y / size.y,
-			atlas.region.size.x / size.x,
-			atlas.region.size.y / size.y,
+			atlas.region.position.x / size.x, atlas.region.position.y / size.y, atlas.region.size.x / size.x,
+			atlas.region.size.y / size.y
 	)
 
 
@@ -195,14 +187,8 @@ func _get_natural_length(texture: Texture2D) -> float:
 
 func _is_discontinuous() -> bool:
 	var turn: float = absf(_previous.y.angle_to(_current.y))
-	var shift: Vector2 = \
-			(_current.origin - _carrier_current) - (_previous.origin - _carrier_previous)
-	return (
-			turn > deg_to_rad(break_angle)
-			or carrier
-			and break_distance > 0.0
-			and shift.length() > break_distance
-	)
+	var shift: Vector2 = (_current.origin - _carrier_current) - (_previous.origin - _carrier_previous)
+	return turn > deg_to_rad(break_angle) or carrier and break_distance > 0.0 and shift.length() > break_distance
 
 
 func _break(delta: float) -> void:
@@ -261,11 +247,7 @@ func _advance(segment: Segment, space: PhysicsDirectSpaceState2D, delta: float) 
 	var last: Vector2 = _get_origin(_current)
 	for index: int in segment.samples.size():
 		var sample: Sample = segment.samples[index]
-		var next: Vector2 = (
-				sample.position
-				+ sample.velocity * delta
-				+ 0.5 * segment.profile.gravity * delta * delta
-		)
+		var next: Vector2 = sample.position + sample.velocity * delta + 0.5 * segment.profile.gravity * delta * delta
 		var hit: Dictionary = space.intersect_ray(
 				PhysicsRayQueryParameters2D.create(sample.position, next, collision_mask)
 		)
@@ -296,9 +278,7 @@ func _split(segment: Segment, from: int, space: PhysicsDirectSpaceState2D, delta
 	
 	var head: Sample = segment.samples[from]
 	var ahead: Vector2 = head.position + head.velocity * delta * DETACH_LOOKAHEAD_STEPS
-	if not space.intersect_ray(
-			PhysicsRayQueryParameters2D.create(head.position, ahead, collision_mask)
-	).is_empty():
+	if not space.intersect_ray(PhysicsRayQueryParameters2D.create(head.position, ahead, collision_mask)).is_empty():
 		return
 	
 	var detached: Segment = Segment.new(line.duplicate() as Line2D, segment.profile)
@@ -348,8 +328,7 @@ func _draw_segment(segment: Segment, origin: Vector2, fraction: float, delta: fl
 	if hitting:
 		_append_spaced(points, segment.impact)
 	
-	var limited: PackedVector2Array = \
-			points if hitting else _limit(points, segment.profile.max_length)
+	var limited: PackedVector2Array = points if hitting else _limit(points, segment.profile.max_length)
 	segment.tail = Motion.damp(segment.tail, 0.0 if hitting else 1.0, tail_halflife, delta)
 	segment.line.points = limited if limited.size() > 1 else PackedVector2Array()
 	segment.line.set_instance_shader_parameter(&"line_length", _get_length(limited))

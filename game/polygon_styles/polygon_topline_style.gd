@@ -24,25 +24,13 @@ extends Resource
 
 func make_line_style() -> TerrainPolygon.LineStyle:
 	return TerrainPolygon.LineStyle.new(
-			width,
-			texture,
-			color,
-			scroll_speed,
-			ripple_amplitude,
-			ripple_frequency,
-			ripple_speed,
+			width, texture, color, scroll_speed, ripple_amplitude, ripple_frequency, ripple_speed
 	)
 
 
 func make_shadow_style() -> TerrainPolygon.LineStyle:
 	return TerrainPolygon.LineStyle.new(
-			shadow_width,
-			shadow_texture,
-			shadow_color,
-			scroll_speed,
-			ripple_amplitude,
-			ripple_frequency,
-			ripple_speed,
+			shadow_width, shadow_texture, shadow_color, scroll_speed, ripple_amplitude, ripple_frequency, ripple_speed
 	)
 
 

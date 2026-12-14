@@ -485,15 +485,9 @@ func _match_preview(frame: PanelContainer, preview: RichTextLabel, text_edit: Te
 	frame.add_theme_stylebox_override(&"panel", style)
 	frame.custom_minimum_size.y = TEXT_HEIGHT
 	preview.add_theme_font_override(&"normal_font", text_edit.get_theme_font(&"font"))
-	preview.add_theme_font_size_override(
-			&"normal_font_size",
-			text_edit.get_theme_font_size(&"font_size"),
-	)
+	preview.add_theme_font_size_override(&"normal_font_size", text_edit.get_theme_font_size(&"font_size"))
 	preview.add_theme_color_override(&"default_color", text_edit.get_theme_color(&"font_color"))
-	preview.add_theme_constant_override(
-			&"line_separation",
-			text_edit.get_theme_constant(&"line_spacing"),
-	)
+	preview.add_theme_constant_override(&"line_separation", text_edit.get_theme_constant(&"line_spacing"))
 	_layout.call_deferred()
 
 
@@ -512,10 +506,7 @@ func _show_preview(preview: RichTextLabel, text: String) -> void:
 		var speeds: Dictionary[int, float] = {}
 		var pauses: Dictionary[int, float] = {}
 		var marked: String = _mark_breaks(page, DialogBox.box_breaks(
-				page,
-				panel.text_width(),
-				panel.box_lines(),
-				panel.text_size(),
+				page, panel.text_width(), panel.box_lines(), panel.text_size()
 		))
 		var shown: String = DialogBox.format_page(marked, highlight, speeds, pauses)
 		formatted.append(shown.replace(BOX_BREAK, PAGE_BREAK))
@@ -703,11 +694,7 @@ func _card_at(at: Vector2) -> PanelContainer:
 
 func _add_answer(message: Dictionary) -> void:
 	if message["then"] != DialogGraph.Then.CHOICES or message["choices"].is_empty():
-		var carried: String = (
-				graph().resolve_next(message)
-				if message["then"] == DialogGraph.Then.CONTINUE
-				else ""
-		)
+		var carried: String = graph().resolve_next(message) if message["then"] == DialogGraph.Then.CONTINUE else ""
 		message["then"] = DialogGraph.Then.CHOICES
 		message["choices"] = [{ "text": "", "next": carried }]
 	else:
@@ -724,9 +711,7 @@ func _remove_answer(message: Dictionary, index: int) -> void:
 
 func _track(field: Control, card: PanelContainer) -> void:
 	panel.track(field)
-	field.focus_entered.connect(
-			func() -> void: GDSS.set_classes(card, PackedStringArray([ACTIVE_CLASS]))
-	)
+	field.focus_entered.connect(func() -> void: GDSS.set_classes(card, PackedStringArray([ACTIVE_CLASS])))
 	field.focus_exited.connect(
 			func() -> void:
 				if is_instance_valid(card):
@@ -942,12 +927,7 @@ func _draw_link(from: Vector2, to: Vector2, color: Color) -> void:
 	var points: PackedVector2Array = []
 	for i: int in EDGE_SAMPLES + 1:
 		var t: float = float(i) / EDGE_SAMPLES
-		points.append(from.bezier_interpolate(
-				from + Vector2(bend, 0.0),
-				end - Vector2(bend, 0.0),
-				end,
-				t,
-		))
+		points.append(from.bezier_interpolate(from + Vector2(bend, 0.0), end - Vector2(bend, 0.0), end, t))
 	_edges.draw_polyline(points, color, EDGE_WIDTH)
 	var side: Vector2 = Vector2(0.0, ARROW_SIZE * 0.6)
 	_edges.draw_colored_polygon(PackedVector2Array([tip, base + side, base - side]), color)

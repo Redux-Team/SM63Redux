@@ -43,12 +43,7 @@ var override_damage_state: bool = false
 
 
 func matches(hitbox: HitBox, hurtbox: HurtBox = null, entity: Entity = null) -> bool:
-	if (
-			accepted_hitbox_ids
-			and not hitbox.hitbox_ids.any(
-					func(id: String) -> bool: return id in accepted_hitbox_ids
-			)
-	):
+	if accepted_hitbox_ids and not hitbox.hitbox_ids.any(func(id: String) -> bool: return id in accepted_hitbox_ids):
 		return false
 	if hitbox.hitbox_ids.any(func(id: String) -> bool: return id in ignored_hitbox_ids):
 		return false
@@ -76,9 +71,7 @@ func process(hitbox: HitBox, hurtbox: HurtBox, entity: Entity) -> void:
 		
 		var amount: float = hitbox.damage_amount
 		if hitbox.damage_curve:
-			amount = hitbox.damage_curve.sample(
-					hitbox.global_position.distance_to(hurtbox.global_position)
-			)
+			amount = hitbox.damage_curve.sample(hitbox.global_position.distance_to(hurtbox.global_position))
 		amount *= entity.get_attribute_scale(&"damage_scale")
 		if amount > 0.0:
 			health_component.damage(amount, hitbox.damage_type)

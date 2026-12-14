@@ -126,15 +126,8 @@ func _refresh() -> void:
 	var anchored: bool = layer == level.get_anchor_layer()
 	var grouped: bool = not _selected_group.is_empty()
 	var group_anchored: bool = grouped and level.group_contains_anchor(_selected_group)
-	var group_decoration: bool = grouped and level.get_layer_group(_selected_group).get(
-			"is_decoration",
-			false,
-	)
-	count_label.text = (
-			"Showing only %s" % level.get_layer_label(level.solo_layer)
-			if level.solo_layer
-			else ""
-	)
+	var group_decoration: bool = grouped and level.get_layer_group(_selected_group).get("is_decoration", false)
+	count_label.text = "Showing only %s" % level.get_layer_label(level.solo_layer) if level.solo_layer else ""
 	count_label.visible = level.solo_layer != null
 	LD.set_disabled(group_button, grouped or not layer.group.is_empty())
 	LD.set_disabled(move_up_button, grouped or layer == layers.back())
@@ -188,11 +181,7 @@ func _add_tab(widget: PropertyWidget) -> void:
 func _lock_tabs(tabs: PropertyWidget, locked: bool) -> void:
 	tabs.modulate.a = LOCKED_ALPHA if locked else 1.0
 	for button: Node in tabs.find_children("*", "Button", true, false):
-		(button as Control).mouse_filter = (
-				Control.MOUSE_FILTER_IGNORE
-				if locked
-				else Control.MOUSE_FILTER_STOP
-		)
+		(button as Control).mouse_filter = Control.MOUSE_FILTER_IGNORE if locked else Control.MOUSE_FILTER_STOP
 
 
 func _build_fields() -> void:
@@ -205,37 +194,23 @@ func _build_fields() -> void:
 		swatches.append("#" + color.to_html())
 	
 	_add_field(&"layer_name", "Name", { "type": TYPE_STRING })
-	_add_field(
-			&"color_tag",
-			"Tag",
-			{ "type": TYPE_INT, "widget": &"swatches", "hint_string": ",".join(swatches) },
-	)
+	_add_field(&"color_tag", "Tag", { "type": TYPE_INT, "widget": &"swatches", "hint_string": ",".join(swatches) })
 	_add_field(&"enabled", "Enabled", { "type": TYPE_BOOL })
 	_add_field(&"modulation", "Tint", { "type": TYPE_COLOR })
 	_add_field(&"silhouette", "Show Silhouette", { "type": TYPE_BOOL })
 	_add_bound(
-			TAB_KEY,
-			"Type",
-			func() -> Variant: return int(level.active_layer.is_decoration),
-			func(value: Variant) -> void: level.set_layer_property(
-					level.active_layer,
-					&"is_decoration",
-					bool(value),
-			),
-			DECORATION_TABS,
+			TAB_KEY, "Type", func() -> Variant: return int(level.active_layer.is_decoration),
+			func(value: Variant) -> void: level.set_layer_property(level.active_layer, &"is_decoration", bool(value)),
+			DECORATION_TABS
 	)
 	_add_field(&"distance", "Distance", DEPTH_INFO)
 	_add_group_field(&"name", "Group Name", "", { "type": TYPE_STRING })
 	_add_group_bound(
 			TAB_KEY,
 			"Type",
-			func() -> Variant: return int(
-					level.get_layer_group(_selected_group).get(TAB_KEY, false)
-			),
+			func() -> Variant: return int(level.get_layer_group(_selected_group).get(TAB_KEY, false)),
 			func(value: Variant) -> void: level.set_layer_group_property(
-					_selected_group,
-					&"is_decoration",
-					bool(value),
+					_selected_group, &"is_decoration", bool(value)
 			),
 			DECORATION_TABS,
 	)
@@ -253,16 +228,10 @@ func _build_fields() -> void:
 	_group_actions.alignment = BoxContainer.ALIGNMENT_END
 	_group_actions.add_theme_constant_override(&"separation", 6)
 	_sections["Layer"].content.add_child(_group_actions)
-	_detail_button(
-			"Edit Group",
-			func() -> void: edit_group(level.active_layer.group),
-			_group_actions,
-	)
+	_detail_button("Edit Group", func() -> void: edit_group(level.active_layer.group), _group_actions)
 	_detail_button("Remove from Group", _leave_group, _group_actions)
 	_ungroup_button = _detail_button(
-			"Ungroup",
-			func() -> void: level.ungroup_layers(_selected_group),
-			_sections[GROUP_SECTION].content,
+			"Ungroup", func() -> void: level.ungroup_layers(_selected_group), _sections[GROUP_SECTION].content
 	)
 	var push: Control = Control.new()
 	push.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -273,36 +242,24 @@ func _build_fields() -> void:
 	detail_container.add_child(_actions)
 	_action_button("Select", select_icon, "Select every object on this layer", _select_objects)
 	_action_button(
-			"Duplicate",
-			duplicate_icon,
-			"Duplicate this layer and its objects",
-			func() -> void: level.duplicate_layer(level.active_layer),
+			"Duplicate", duplicate_icon, "Duplicate this layer and its objects",
+			func() -> void: level.duplicate_layer(level.active_layer)
 	)
 	_visible_button = _action_button(
 			"Hide",
 			hidden_icon,
 			"Hide this layer in the editor",
 			func() -> void: level.set_layer_property(
-					level.active_layer,
-					&"editor_visible",
-					not level.active_layer.editor_visible,
+					level.active_layer, &"editor_visible", not level.active_layer.editor_visible
 			),
 	)
 	_lock_button = _action_button(
-			"Lock",
-			lock_icon,
-			"Stop objects on this layer from being edited",
-			func() -> void: level.set_layer_property(
-					level.active_layer,
-					&"locked",
-					not level.active_layer.locked,
-			),
+			"Lock", lock_icon, "Stop objects on this layer from being edited",
+			func() -> void: level.set_layer_property(level.active_layer, &"locked", not level.active_layer.locked)
 	)
 	_merge_button = _action_button(
-			"Merge Down",
-			merge_icon,
-			"Merge into the layer behind",
-			func() -> void: level.merge_down(level.active_layer),
+			"Merge Down", merge_icon, "Merge into the layer behind",
+			func() -> void: level.merge_down(level.active_layer)
 	)
 	Tooltip.set_text(_merge_button, "Merge into the layer behind", Tooltip.Placement.UNDER)
 
@@ -327,9 +284,7 @@ func _select_objects() -> void:
 	var level: LDLevelHandler = editor.level_handler
 	var selectable: Array[GameObject] = level.get_selectable_objects()
 	editor.object_handler.selection.set_objects(
-			level.active_layer.get_objects().filter(
-					func(object: GameObject) -> bool: return selectable.has(object)
-			)
+			level.active_layer.get_objects().filter(func(object: GameObject) -> bool: return selectable.has(object))
 	)
 
 
@@ -345,19 +300,12 @@ func _detail_button(text: String, on_press: Callable, parent: Control) -> Button
 	return button
 
 
-func _add_group_field(
-		property: StringName,
-		label: String,
-		default: Variant,
-		info: Dictionary,
-) -> void:
+func _add_group_field(property: StringName, label: String, default: Variant, info: Dictionary) -> void:
 	var level: LDLevelHandler = editor.level_handler
 	_add_group_bound(
 			property,
 			label,
-			func() -> Variant: return (
-					level.get_layer_group(_selected_group).get(property, default)
-			),
+			func() -> Variant: return (level.get_layer_group(_selected_group).get(property, default)),
 			func(value: Variant) -> void:
 				if property != &"name" or not String(value).is_empty():
 					level.set_layer_group_property(_selected_group, property, value),
@@ -365,13 +313,7 @@ func _add_group_field(
 	)
 
 
-func _add_group_bound(
-		key: StringName,
-		label: String,
-		getter: Callable,
-		setter: Callable,
-		info: Dictionary,
-) -> void:
+func _add_group_bound(key: StringName, label: String, getter: Callable, setter: Callable, info: Dictionary) -> void:
 	var binding: PropertyBinding = PropertyBinding.new(getter, setter, label, info)
 	var widget: PropertyWidget = PropertyWidget.create(binding)
 	LDForm.compact(widget)
@@ -386,25 +328,12 @@ func _add_group_bound(
 func _add_field(property: StringName, label: String, info: Dictionary) -> void:
 	var level: LDLevelHandler = editor.level_handler
 	_add_bound(
-			property,
-			label,
-			func() -> Variant: return level.active_layer.get(property),
-			func(value: Variant) -> void: level.set_layer_property(
-					level.active_layer,
-					property,
-					value,
-			),
-			info,
+			property, label, func() -> Variant: return level.active_layer.get(property),
+			func(value: Variant) -> void: level.set_layer_property(level.active_layer, property, value), info
 	)
 
 
-func _add_bound(
-		key: StringName,
-		label: String,
-		getter: Callable,
-		setter: Callable,
-		info: Dictionary,
-) -> void:
+func _add_bound(key: StringName, label: String, getter: Callable, setter: Callable, info: Dictionary) -> void:
 	var binding: PropertyBinding = PropertyBinding.new(getter, setter, label, info)
 	var widget: PropertyWidget = PropertyWidget.create(binding)
 	LDForm.compact(widget)

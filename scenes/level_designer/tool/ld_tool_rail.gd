@@ -72,12 +72,7 @@ func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
 	if placement_icons.has(kind):
 		placement_button.icon = placement_icons[kind]
 	_placement_tip = placement_tooltips.get(
-			kind,
-			(
-					_placement_tip
-					if not _placement_tip.is_empty()
-					else Tooltip.get_text(placement_button)
-			),
+			kind, (_placement_tip if not _placement_tip.is_empty() else Tooltip.get_text(placement_button))
 	)
 	_set_shown(placement_button, entry != null)
 	_refresh_flyout()
@@ -95,9 +90,7 @@ func _orient_separators() -> void:
 			continue
 		
 		var index: int = separator.get_index()
-		var turned: Separator = (
-				(HSeparator.new() as Separator) if bar.vertical else VSeparator.new()
-		)
+		var turned: Separator = (HSeparator.new() as Separator) if bar.vertical else VSeparator.new()
 		bar.remove_child(separator)
 		turned.name = separator.name
 		separator.queue_free()
@@ -140,11 +133,7 @@ func _refresh_flyout() -> void:
 	if separator:
 		separator.visible = before and after
 	_available = before or after
-	Tooltip.set_text(
-			placement_button,
-			"" if _available else _placement_tip,
-			Tooltip.Placement.RIGHT,
-	)
+	Tooltip.set_text(placement_button, "" if _available else _placement_tip, Tooltip.Placement.RIGHT)
 	if not _available:
 		_close_flyout()
 	flyout.reset_size()
@@ -214,8 +203,7 @@ func _animate_flyout(target_scale: Vector2, target_alpha: float) -> Tween:
 	if target_alpha > 0.0 and flyout.modulate.a <= 0.01:
 		flyout.scale = Vector2(0.6, 1.0) if bar.vertical else Vector2(1.0, 0.6)
 	var duration: float = FLYOUT_DURATION if Settings.ui.animations.current_value else 0.0
-	_flyout_tween = \
-			create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	_flyout_tween = create_tween().set_parallel().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_flyout_tween.tween_property(flyout, ^"scale", target_scale, duration)
 	_flyout_tween.tween_property(flyout, ^"modulate:a", target_alpha, duration)
 	return _flyout_tween
@@ -232,15 +220,13 @@ func _place_flyout() -> void:
 	if bar.vertical:
 		flyout.pivot_offset = Vector2(0.0, flyout.size.y * 0.5)
 		flyout.global_position = Vector2(
-				rail.end.x + FLYOUT_GAP * 2.0,
-				button_rect.get_center().y - flyout_size.y * 0.5,
+				rail.end.x + FLYOUT_GAP * 2.0, button_rect.get_center().y - flyout_size.y * 0.5
 		)
 		return
 	
 	flyout.pivot_offset = Vector2(flyout.size.x * 0.5, flyout.size.y)
 	flyout.global_position = Vector2(
-			button_rect.get_center().x - flyout_size.x * 0.5,
-			rail.position.y - FLYOUT_GAP * 2.0 - flyout_size.y,
+			button_rect.get_center().x - flyout_size.x * 0.5, rail.position.y - FLYOUT_GAP * 2.0 - flyout_size.y
 	)
 
 
@@ -257,10 +243,7 @@ func _animate() -> void:
 	var duration: float = ANIM_DURATION if Settings.ui.animations.current_value else 0.0
 	_tween = create_tween().set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 	_tween.tween_property(
-			clip,
-			^"custom_minimum_size:y" if bar.vertical else ^"custom_minimum_size:x",
-			_bar_length(),
-			duration,
+			clip, ^"custom_minimum_size:y" if bar.vertical else ^"custom_minimum_size:x", _bar_length(), duration
 	)
 	_tween.finished.connect(_settle)
 

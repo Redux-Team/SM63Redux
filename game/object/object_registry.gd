@@ -63,9 +63,7 @@ static func _scan_directory(path: String, reload: bool = false) -> void:
 
 static func _register(path: String, reload: bool = false) -> void:
 	var scene: PackedScene = ResourceLoader.load(
-			path,
-			"",
-			(ResourceLoader.CACHE_MODE_REPLACE if reload else ResourceLoader.CACHE_MODE_REUSE),
+			path, "", (ResourceLoader.CACHE_MODE_REPLACE if reload else ResourceLoader.CACHE_MODE_REUSE)
 	) as PackedScene
 	if scene == null:
 		return
@@ -81,13 +79,7 @@ static func _register(path: String, reload: bool = false) -> void:
 		return
 	
 	if _entries.has(entry.id):
-		push_error(
-				"ObjectRegistry: id '%s' is used by both '%s' and '%s'." % [
-					entry.id,
-					_entries[entry.id].path,
-					path,
-				]
-		)
+		push_error("ObjectRegistry: id '%s' is used by both '%s' and '%s'." % [entry.id, _entries[entry.id].path, path])
 		return
 	
 	_entries[entry.id] = entry

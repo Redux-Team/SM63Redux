@@ -21,7 +21,4 @@ func _populate() -> void:
 		add_child(copy)
 		copy.show()
 		copy.play()
-		copy.position += Vector2(
-				randi_range(-shown + 1, shown - 1),
-				randi_range(-shown + 1, shown - 1),
-		)
+		copy.position += Vector2(randi_range(-shown + 1, shown - 1), randi_range(-shown + 1, shown - 1))

@@ -47,9 +47,7 @@ func _refresh() -> void:
 			"corner": Vector2i(corner.round()),
 		}
 		parts.append(part)
-		signature.append_array(
-				[sprite.texture, region, part["corner"], sprite.flip_h, sprite.flip_v]
-		)
+		signature.append_array([sprite.texture, region, part["corner"], sprite.flip_h, sprite.flip_v])
 	if signature == _signature:
 		return
 	
@@ -61,12 +59,7 @@ func _refresh() -> void:
 	var bounds: Rect2i = Rect2i(parts[0]["corner"], (parts[0]["frame"] as Rect2i).size)
 	for part: Dictionary in parts:
 		bounds = bounds.merge(Rect2i(part["corner"], (part["frame"] as Rect2i).size))
-	var image: Image = Image.create_empty(
-			bounds.size.x + PAD * 2,
-			bounds.size.y + PAD * 2,
-			false,
-			Image.FORMAT_RGBA8,
-	)
+	var image: Image = Image.create_empty(bounds.size.x + PAD * 2, bounds.size.y + PAD * 2, false, Image.FORMAT_RGBA8)
 	for part: Dictionary in parts:
 		var sprite: Sprite2D = part["sprite"]
 		var piece: Image = _image_of(sprite.texture).get_region(part["frame"])

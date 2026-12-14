@@ -48,10 +48,7 @@ static func get_bounds(points: PackedVector2Array) -> Rect2:
 	return bounds
 
 
-static func split_into_pieces(
-		outer: PackedVector2Array,
-		holes: Array[PackedVector2Array],
-) -> Array[PackedVector2Array]:
+static func split_into_pieces(outer: PackedVector2Array, holes: Array[PackedVector2Array]) -> Array[PackedVector2Array]:
 	var cleaned: PackedVector2Array = clean_polygon(outer)
 	if cleaned.size() < 3:
 		return []
@@ -104,40 +101,19 @@ static func is_top_edge(a: Vector2, b: Vector2, threshold: float, flipped: bool)
 	return edge_normal(a, b).y * (-1.0 if flipped else 1.0) < -threshold
 
 
-static func get_topline_flags(
-		points: PackedVector2Array,
-		solid_clockwise: bool,
-		threshold: float,
-		overrides: Dictionary,
-		automatic: bool = true,
-) -> Array[bool]:
+static func get_topline_flags(points: PackedVector2Array, solid_clockwise: bool, threshold: float, overrides: Dictionary, automatic: bool = true) -> Array[bool]:
 	var flags: Array[bool] = []
 	var count: int = points.size()
 	var flipped: bool = is_clockwise(points) != solid_clockwise
 	for i: int in count:
 		flags.append(
-				overrides.get(
-						i,
-						(
-								automatic
-								and is_top_edge(
-										points[i],
-										points[(i + 1) % count],
-										threshold,
-										flipped,
-								)
-						),
-				)
+				overrides.get(i, (automatic and is_top_edge(points[i], points[(i + 1) % count], threshold, flipped)))
 		)
 	
 	return flags
 
 
-static func get_topline_segments(
-		points: PackedVector2Array,
-		flags: Array[bool],
-		solid_clockwise: bool,
-) -> Array[PackedVector2Array]:
+static func get_topline_segments(points: PackedVector2Array, flags: Array[bool], solid_clockwise: bool) -> Array[PackedVector2Array]:
 	var count: int = points.size()
 	var ordered: PackedVector2Array = points
 	var ordered_flags: Array[bool] = flags
@@ -172,10 +148,7 @@ static func get_topline_segments(
 	return segments
 
 
-static func subdivide_for_line2d(
-		points: PackedVector2Array,
-		texture: Texture2D,
-) -> PackedVector2Array:
+static func subdivide_for_line2d(points: PackedVector2Array, texture: Texture2D) -> PackedVector2Array:
 	if texture == null or points.size() < 2:
 		return points
 	
@@ -233,11 +206,7 @@ static func offset_polyline(points: PackedVector2Array, distance: float) -> Pack
 	return result
 
 
-static func inset_polyline(
-		points: PackedVector2Array,
-		start: float,
-		end: float,
-) -> PackedVector2Array:
+static func inset_polyline(points: PackedVector2Array, start: float, end: float) -> PackedVector2Array:
 	if points.size() < 2:
 		return points
 	
@@ -273,47 +242,26 @@ static func build_line2d(style: LineStyle, points: PackedVector2Array) -> Line2D
 	return line
 
 
-static func add_topline_segment(
-		container: Node2D,
-		segment: PackedVector2Array,
-		style: LineStyle,
-		caps: CapStyle,
-) -> void:
+static func add_topline_segment(container: Node2D, segment: PackedVector2Array, style: LineStyle, caps: CapStyle) -> void:
 	if segment.size() < 2 or style.width <= 0.0:
 		return
 	
-	container.add_child(
-			build_line2d(style, inset_polyline(segment, caps.left_offset(), caps.right_offset()))
-	)
+	container.add_child(build_line2d(style, inset_polyline(segment, caps.left_offset(), caps.right_offset())))
 	if caps.left_texture:
 		var direction: Vector2 = (segment[0] - segment[1]).normalized()
 		container.add_child(
-				_build_cap(
-						caps.left_texture,
-						segment[0] + direction * caps.left_offset(),
-						direction.angle() + PI,
-				)
+				_build_cap(caps.left_texture, segment[0] + direction * caps.left_offset(), direction.angle() + PI)
 		)
 	
 	if caps.right_texture:
 		var last: int = segment.size() - 1
 		var direction: Vector2 = (segment[last] - segment[last - 1]).normalized()
 		container.add_child(
-				_build_cap(
-						caps.right_texture,
-						segment[last] + direction * caps.right_offset(),
-						direction.angle(),
-				)
+				_build_cap(caps.right_texture, segment[last] + direction * caps.right_offset(), direction.angle())
 		)
 
 
-static func add_topline_shadow(
-		container: Node2D,
-		segment: PackedVector2Array,
-		style: LineStyle,
-		caps: CapStyle,
-		gap: float,
-) -> void:
+static func add_topline_shadow(container: Node2D, segment: PackedVector2Array, style: LineStyle, caps: CapStyle, gap: float) -> void:
 	if segment.size() < 2 or style.texture == null or style.width <= 0.0:
 		return
 	
@@ -344,15 +292,7 @@ class LineStyle:
 	var ripple_speed: float
 	
 	
-	func _init(
-			line_width: float,
-			line_texture: Texture2D,
-			line_color: Color,
-			scroll: float = 0.0,
-			amplitude: float = 0.0,
-			frequency: float = 1.0,
-			speed: float = 1.0,
-	) -> void:
+	func _init(line_width: float, line_texture: Texture2D, line_color: Color, scroll: float = 0.0, amplitude: float = 0.0, frequency: float = 1.0, speed: float = 1.0) -> void:
 		width = line_width
 		texture = line_texture
 		color = line_color

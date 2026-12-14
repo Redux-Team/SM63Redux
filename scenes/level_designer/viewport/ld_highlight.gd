@@ -213,11 +213,7 @@ func _apply_overlay(sprite: Sprite2D, state: HighlightState) -> void:
 		_overlays[sprite] = overlay
 	
 	var tag: Color = _tag_of(_owning_object(sprite), state)
-	overlay.material = (
-			_tagged_material(state, tag, true)
-			if tag.a > 0.0
-			else _overlay_materials[state]
-	)
+	overlay.material = _tagged_material(state, tag, true) if tag.a > 0.0 else _overlay_materials[state]
 
 
 func _apply_group(object: GameObject, state: HighlightState, sprites: Array[Sprite2D]) -> void:
@@ -237,11 +233,7 @@ func _apply_group(object: GameObject, state: HighlightState, sprites: Array[Spri
 		object.add_child(group)
 		_groups[object] = group
 	var tag: Color = _tag_of(object, state)
-	group.material = (
-			_tagged_material(state, tag, true)
-			if tag.a > 0.0
-			else _overlay_materials[state]
-	)
+	group.material = _tagged_material(state, tag, true) if tag.a > 0.0 else _overlay_materials[state]
 
 
 func _sync_overlays() -> void:
@@ -272,20 +264,14 @@ func _copy_frame(sprite: Sprite2D, overlay: Sprite2D) -> void:
 	overlay.set_instance_shader_parameter(
 			&"frame_uv",
 			Vector4(
-					frame.position.x / texture_size.x,
-					frame.position.y / texture_size.y,
-					frame.end.x / texture_size.x,
-					frame.end.y / texture_size.y,
+					frame.position.x / texture_size.x, frame.position.y / texture_size.y, frame.end.x / texture_size.x,
+					frame.end.y / texture_size.y
 			),
 	)
 
 
 func _frame_rect(sprite: Sprite2D, texture_size: Vector2) -> Rect2:
-	var area: Rect2 = (
-			sprite.region_rect
-			if sprite.region_enabled
-			else Rect2(Vector2.ZERO, texture_size)
-	)
+	var area: Rect2 = sprite.region_rect if sprite.region_enabled else Rect2(Vector2.ZERO, texture_size)
 	var cell: Vector2 = area.size / Vector2(maxi(sprite.hframes, 1), maxi(sprite.vframes, 1))
 	var column: int = sprite.frame % maxi(sprite.hframes, 1)
 	@warning_ignore("integer_division")
@@ -293,12 +279,7 @@ func _frame_rect(sprite: Sprite2D, texture_size: Vector2) -> Rect2:
 	return Rect2(area.position + cell * Vector2(column, row), cell)
 
 
-func _make_material(
-		state: HighlightState,
-		palette_source: ShaderMaterial,
-		overlay: bool = false,
-		tag: Color = Color(0, 0, 0, 0),
-) -> ShaderMaterial:
+func _make_material(state: HighlightState, palette_source: ShaderMaterial, overlay: bool = false, tag: Color = Color(0, 0, 0, 0)) -> ShaderMaterial:
 	var material: ShaderMaterial = ShaderMaterial.new()
 	material.shader = SHADER
 	material.set_shader_parameter(&"state", state)
@@ -307,9 +288,6 @@ func _make_material(
 		material.set_shader_parameter(&"selected_outline", tag)
 		material.set_shader_parameter(&"selected_fill", Color(tag, 0.25))
 	if palette_source:
-		material.set_shader_parameter(
-				&"palette_texture",
-				palette_source.get_shader_parameter(&"palette_texture"),
-		)
+		material.set_shader_parameter(&"palette_texture", palette_source.get_shader_parameter(&"palette_texture"))
 	
 	return material

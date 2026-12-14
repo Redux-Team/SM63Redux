@@ -71,8 +71,7 @@ func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	var delta: float = (now - _last_ticks_usec) / 1_000_000.0
 	_last_ticks_usec = now
-	var target: Control = \
-			_current_target() if Settings.level_designer.is_tooltip_enabled() else null
+	var target: Control = _current_target() if Settings.level_designer.is_tooltip_enabled() else null
 	if target != _dismissed:
 		_dismissed = null
 	elif target:
@@ -83,9 +82,7 @@ func _process(_delta: float) -> void:
 			_hide_now()
 	if target != _target:
 		var was_shown: bool = _shown
-		var vanished: bool = _target != null and (
-				_target == _dismissed or not _is_presentable(_target)
-		)
+		var vanished: bool = _target != null and (_target == _dismissed or not _is_presentable(_target))
 		_target = target
 		_hover_time = 0.0
 		if was_shown:
@@ -212,8 +209,7 @@ func _duration() -> float:
 
 
 func _place() -> void:
-	var anchor: Rect2 = \
-			_target.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, _target.size)
+	var anchor: Rect2 = _target.get_global_transform_with_canvas() * Rect2(Vector2.ZERO, _target.size)
 	var size: Vector2 = bubble.size
 	var screen: Rect2 = root.get_viewport_rect().grow(-margin)
 	var placement: Array = [anchor, size, screen, _slide, _target]
@@ -230,13 +226,11 @@ func _place() -> void:
 				break
 	
 	_mode = mode
-	var position: Vector2 = \
-			_bubble_position(mode, anchor, size).clamp(screen.position, screen.end - size).round()
+	var position: Vector2 = _bubble_position(mode, anchor, size).clamp(screen.position, screen.end - size).round()
 	bubble.position = position + _slide
 	
 	var vertical: bool = mode == Placement.UNDER or mode == Placement.ABOVE
-	var arrow_size: Vector2 = \
-			Vector2(ARROW_WIDTH, ARROW_LENGTH) if vertical else Vector2(ARROW_LENGTH, ARROW_WIDTH)
+	var arrow_size: Vector2 = Vector2(ARROW_WIDTH, ARROW_LENGTH) if vertical else Vector2(ARROW_LENGTH, ARROW_WIDTH)
 	var inset: float = ARROW_WIDTH
 	var center: Vector2 = anchor.get_center()
 	var tip: Vector2 = center

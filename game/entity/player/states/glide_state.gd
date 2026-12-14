@@ -49,10 +49,7 @@ func _tick(delta: float) -> void:
 	var drag: float = drag_rate + climb_drag * maxf(-player.velocity.normalized().y, 0.0)
 	player.velocity *= exp(-drag * delta)
 	if player.velocity.length() < min_speed:
-		player.velocity = (
-				Vector2(player.get_facing(), 0.0).rotated(get_heading() * player.get_facing())
-				* min_speed
-		)
+		player.velocity = Vector2(player.get_facing(), 0.0).rotated(get_heading() * player.get_facing()) * min_speed
 	
 	player.debug_forces[&"lift"] = (player.velocity - before) / delta + player.velocity * drag
 	player.debug_forces[&"drag"] = -player.velocity * drag
@@ -103,8 +100,7 @@ func _ease_entry(delta: float) -> void:
 	if time > entry_time or forward >= entry_speed:
 		return
 	
-	player.velocity.x = \
-			Motion.damp(forward, entry_speed, entry_halflife, delta) * player.get_facing()
+	player.velocity.x = Motion.damp(forward, entry_speed, entry_halflife, delta) * player.get_facing()
 
 
 func _steer(delta: float) -> void:

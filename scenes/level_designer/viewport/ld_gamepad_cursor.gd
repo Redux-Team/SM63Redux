@@ -14,29 +14,18 @@ func _process(delta: float) -> void:
 	if not _active:
 		return
 	
-	var direction: Vector2 = Input.get_vector(
-			&"ld_cursor_left",
-			&"ld_cursor_right",
-			&"ld_cursor_up",
-			&"ld_cursor_down",
-	)
+	var direction: Vector2 = Input.get_vector(&"ld_cursor_left", &"ld_cursor_right", &"ld_cursor_up", &"ld_cursor_down")
 	if direction.is_zero_approx():
 		return
 	
-	_position = (_position + direction * speed * delta).clamp(
-			Vector2.ZERO,
-			canvas.get_viewport_rect().size,
-	)
+	_position = (_position + direction * speed * delta).clamp(Vector2.ZERO, canvas.get_viewport_rect().size)
 	get_viewport().warp_mouse(_position)
 	canvas.queue_redraw()
 
 
 func _input(event: InputEvent) -> void:
 	var motion: InputEventJoypadMotion = event as InputEventJoypadMotion
-	if (
-			not _active
-			and (event is InputEventJoypadButton or (motion and absf(motion.axis_value) > 0.5))
-	):
+	if not _active and (event is InputEventJoypadButton or (motion and absf(motion.axis_value) > 0.5)):
 		_set_active(true)
 	elif (
 			event is InputEventMouseMotion

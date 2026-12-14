@@ -55,5 +55,4 @@ func _sync_trail() -> void:
 		trail.lifetime_scale = 1.0
 		return
 	
-	trail.lifetime_scale = \
-			lerpf(trail_min_scale, 1.0, clampf((duration - time) / trail_shrink_time, 0.0, 1.0))
+	trail.lifetime_scale = lerpf(trail_min_scale, 1.0, clampf((duration - time) / trail_shrink_time, 0.0, 1.0))

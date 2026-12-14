@@ -24,10 +24,7 @@ func release(rewards: bool = true) -> void:
 	
 	for i: int in count:
 		var offset: Vector2 = (
-				Vector2(
-						randf_range(-spread, spread),
-						randf_range(-vertical_spread, vertical_spread),
-				)
+				Vector2(randf_range(-spread, spread), randf_range(-vertical_spread, vertical_spread))
 				if count > 1
 				else Vector2.ZERO
 		)

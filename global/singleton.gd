@@ -72,11 +72,7 @@ func set_screen_transition_visible(visible: bool) -> void:
 	_screen_transition.visible = visible
 
 
-func spawn_sibling(
-		root_node: Node,
-		node: Node,
-		shared_properties: PackedStringArray = ["position", "scale"],
-) -> void:
+func spawn_sibling(root_node: Node, node: Node, shared_properties: PackedStringArray = ["position", "scale"]) -> void:
 	var parent: Node = root_node.get_parent()
 	if not is_instance_valid(parent) or not parent.is_inside_tree():
 		node.free()
@@ -109,11 +105,7 @@ func set_discord_mode(mode: DiscordMode) -> void:
 	_push_discord_activity()
 
 
-func set_discord_activity(
-		details: String = "",
-		state: String = "",
-		large_image: String = "",
-) -> void:
+func set_discord_activity(details: String = "", state: String = "", large_image: String = "") -> void:
 	_discord_activity.clear()
 	if not details.is_empty():
 		_discord_activity["details"] = details
@@ -129,8 +121,7 @@ func _on_node_added(node: Node) -> void:
 
 
 func _apply_debug_display(node: Node) -> void:
-	node.process_mode = \
-			Node.PROCESS_MODE_INHERIT if debug_display_shown else Node.PROCESS_MODE_DISABLED
+	node.process_mode = Node.PROCESS_MODE_INHERIT if debug_display_shown else Node.PROCESS_MODE_DISABLED
 	if node is CanvasItem or node is CanvasLayer:
 		node.set(&"visible", debug_display_shown)
 

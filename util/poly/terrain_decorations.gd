@@ -18,13 +18,7 @@ func _notification(what: int) -> void:
 		_clear()
 
 
-func rebuild(
-		outer: PackedVector2Array,
-		holes: Array[PackedVector2Array],
-		style: PolygonDecorationStyle,
-		rng_seed: int,
-		enabled: bool,
-) -> void:
+func rebuild(outer: PackedVector2Array, holes: Array[PackedVector2Array], style: PolygonDecorationStyle, rng_seed: int, enabled: bool) -> void:
 	if not prepare(outer, holes, style, rng_seed, enabled) and not _canvas_items.is_empty():
 		return
 	
@@ -33,13 +27,7 @@ func rebuild(
 		_draw_placements(_placements)
 
 
-func prepare(
-		outer: PackedVector2Array,
-		holes: Array[PackedVector2Array],
-		style: PolygonDecorationStyle,
-		rng_seed: int,
-		enabled: bool,
-) -> bool:
+func prepare(outer: PackedVector2Array, holes: Array[PackedVector2Array], style: PolygonDecorationStyle, rng_seed: int, enabled: bool) -> bool:
 	var active: bool = (
 			enabled
 			and style != null
@@ -58,12 +46,7 @@ func prepare(
 	return true
 
 
-func _scatter(
-		outer: PackedVector2Array,
-		holes: Array[PackedVector2Array],
-		style: PolygonDecorationStyle,
-		rng_seed: int,
-) -> Dictionary[Texture2D, PackedVector2Array]:
+func _scatter(outer: PackedVector2Array, holes: Array[PackedVector2Array], style: PolygonDecorationStyle, rng_seed: int) -> Dictionary[Texture2D, PackedVector2Array]:
 	var placements: Dictionary[Texture2D, PackedVector2Array] = {}
 	var eroded: Array[PackedVector2Array] = Geometry2D.offset_polygon(outer, -style.edge_buffer)
 	if eroded.is_empty() or eroded.front().size() < 3:
@@ -132,12 +115,7 @@ func _scatter(
 	return placements
 
 
-func _any_winner(
-		rng: RandomNumberGenerator,
-		cell_seed: int,
-		textures: Array[Texture2D],
-		weightmap: Dictionary[Texture2D, float],
-) -> bool:
+func _any_winner(rng: RandomNumberGenerator, cell_seed: int, textures: Array[Texture2D], weightmap: Dictionary[Texture2D, float]) -> bool:
 	for index: int in textures.size():
 		if textures[index] == null:
 			continue
@@ -154,16 +132,9 @@ func _draw_placements(placements: Dictionary[Texture2D, PackedVector2Array]) -> 
 		var size: Vector2 = Vector2(texture.get_size())
 		var item: RID = RenderingServer.canvas_item_create()
 		RenderingServer.canvas_item_set_parent(item, get_canvas_item())
-		RenderingServer.canvas_item_set_default_texture_filter(
-				item,
-				RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST,
-		)
+		RenderingServer.canvas_item_set_default_texture_filter(item, RenderingServer.CANVAS_ITEM_TEXTURE_FILTER_NEAREST)
 		for point: Vector2 in placements[texture]:
-			RenderingServer.canvas_item_add_texture_rect(
-					item,
-					Rect2(point - size * 0.5, size),
-					texture.get_rid(),
-			)
+			RenderingServer.canvas_item_add_texture_rect(item, Rect2(point - size * 0.5, size), texture.get_rid())
 		_canvas_items.append(item)
 
 

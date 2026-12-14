@@ -93,11 +93,7 @@ static func _convert_area(area: Dictionary, editor: Dictionary) -> Dictionary:
 		"camera_zoom": (_vec(zoom).x if zoom is Array or zoom is Vector2 else float(zoom)),
 		"active_layer": int(area.get("active_layer", 0)),
 		"background": _convert_background(area.get("background", editor.get("background", {}))),
-		"music": (
-				area.get("music", {})
-				if area.get("music") is Dictionary
-				else { "subtracks": area.get("music", []) }
-		),
+		"music": (area.get("music", {}) if area.get("music") is Dictionary else { "subtracks": area.get("music", []) }),
 		"layer_groups": [],
 		"layers": layers,
 	}
@@ -126,11 +122,7 @@ static func _convert_layer(layer: Dictionary) -> Dictionary:
 static func _layer_distance(layer: Dictionary) -> float:
 	var legacy: Variant = layer.get("layer_scale", layer.get("parallax_scale"))
 	if legacy != null and not layer.get("is_decoration", false):
-		return clampf(
-				1.0 / maxf(_vec(legacy).x, 0.01) - 1.0,
-				LAYER_DISTANCE_MIN,
-				LAYER_DISTANCE_MAX,
-		)
+		return clampf(1.0 / maxf(_vec(legacy).x, 0.01) - 1.0, LAYER_DISTANCE_MIN, LAYER_DISTANCE_MAX)
 	
 	return clampf(float(layer.get("distance", 0.0)), LAYER_DISTANCE_MIN, LAYER_DISTANCE_MAX)
 
@@ -142,8 +134,7 @@ static func _convert_object(object: Dictionary, offset: Vector2 = Vector2.ZERO) 
 		push_warning("LevelConverter: dropped unknown object '%s'." % id)
 		return {}
 	
-	var properties: Dictionary = \
-			object.get("properties", {}) if object.get("properties") is Dictionary else {}
+	var properties: Dictionary = object.get("properties", {}) if object.get("properties") is Dictionary else {}
 	var values: Dictionary[StringName, Variant] = {}
 	for key: Variant in properties:
 		var name: String = str(key)
@@ -177,17 +168,12 @@ static func _convert_value(key: String, value: Variant) -> Variant:
 	return value
 
 
-static func _convert_shape(
-		kind: ObjectShape.Kind,
-		object: Dictionary,
-		properties: Dictionary,
-) -> Dictionary:
+static func _convert_shape(kind: ObjectShape.Kind, object: Dictionary, properties: Dictionary) -> Dictionary:
 	match kind:
 		ObjectShape.Kind.POLYGON:
 			return _convert_polygon(object)
 		ObjectShape.Kind.PATH:
-			var points: PackedVector2Array = \
-					Packer.to_packed_vec2(properties.get("path_points", PackedVector2Array()))
+			var points: PackedVector2Array = Packer.to_packed_vec2(properties.get("path_points", PackedVector2Array()))
 			return { "points": points } if points.size() >= PathShape.MIN_POINTS else {}
 		ObjectShape.Kind.TELESCOPING:
 			var units: Variant = properties.get("t_size_x", properties.get("t_size_y"))
@@ -195,8 +181,7 @@ static func _convert_shape(
 		ObjectShape.Kind.BLOCK:
 			return {
 				"size": Vector2(
-						int(properties.get("b_size_x", BLOCK_DEFAULT)),
-						int(properties.get("b_size_y", BLOCK_DEFAULT)),
+						int(properties.get("b_size_x", BLOCK_DEFAULT)), int(properties.get("b_size_y", BLOCK_DEFAULT))
 				),
 			}
 	
@@ -214,8 +199,7 @@ static func _convert_polygon(object: Dictionary) -> Dictionary:
 		if points.size() >= PolygonShape.MIN_POINTS:
 			rings.append(points)
 	
-	var forced: Dictionary = \
-			object.get("topline_forced", {}) if object.get("topline_forced") is Dictionary else {}
+	var forced: Dictionary = object.get("topline_forced", {}) if object.get("topline_forced") is Dictionary else {}
 	var toplines: Array[Vector3i] = []
 	for ring: int in rings.size():
 		var points: PackedVector2Array = rings[ring]
@@ -246,10 +230,7 @@ static func _expand_stamps(stamps: Variant, areas: Array[Dictionary], legacy_are
 			if not stamp is Dictionary:
 				continue
 			
-			for instance: Dictionary in _stamp_instances(
-					(stamp as Dictionary).get("instances", {}),
-					area_name,
-			):
+			for instance: Dictionary in _stamp_instances((stamp as Dictionary).get("instances", {}), area_name):
 				var base: Vector2 = _vec(instance.get("position", Vector2.ZERO))
 				for entry: Variant in (stamp as Dictionary).get("objects", []):
 					if not entry is Dictionary:
@@ -281,9 +262,7 @@ static func _stamp_instances(instances: Variant, area_name: String) -> Array[Dic
 				func(instance: Variant) -> bool:
 					return (
 						instance is Dictionary
-						and str(
-							(instance as Dictionary).get("area_name", area_name)
-						) in ["", area_name]
+						and str((instance as Dictionary).get("area_name", area_name)) in ["", area_name]
 					)
 		)
 	for instance: Variant in source:

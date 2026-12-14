@@ -98,18 +98,11 @@ static func _make_id() -> String:
 
 
 func to_json() -> String:
-	return JSON.stringify({
-		"messages": messages,
-		"starts": starts,
-		"ends": ends,
-		"again": again,
-	})
+	return JSON.stringify({ "messages": messages, "starts": starts, "ends": ends, "again": again })
 
 
 func is_empty() -> bool:
-	return not messages.any(
-			func(message: Dictionary) -> bool: return not split_pages(message["text"]).is_empty()
-	)
+	return not messages.any(func(message: Dictionary) -> bool: return not split_pages(message["text"]).is_empty())
 
 
 func duplicate_graph() -> DialogGraph:
@@ -274,9 +267,7 @@ func pin_links() -> void:
 
 func add_message(after: int = -1, owner: String = "") -> Dictionary:
 	var message: Dictionary = _clean({})
-	message["start"] = owner if not owner.is_empty() else (
-			starts[0]["id"] if not starts.is_empty() else ""
-	)
+	message["start"] = owner if not owner.is_empty() else (starts[0]["id"] if not starts.is_empty() else "")
 	var at: int = messages.size() if after < 0 else after + 1
 	messages.insert(at, message)
 	return message

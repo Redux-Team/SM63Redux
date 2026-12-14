@@ -39,59 +39,26 @@ func _draw(to_canvas_item: RID, pos: Vector2, modulate: Color, transpose: bool) 
 		return
 	var tex_size: Vector2 = texture.get_size()
 	var clip: Rect2 = _get_clip_rect(tex_size)
-	_draw_clipped(
-			to_canvas_item,
-			Rect2(pos + clip.position, clip.size),
-			clip,
-			modulate,
-			transpose,
-			false,
-	)
+	_draw_clipped(to_canvas_item, Rect2(pos + clip.position, clip.size), clip, modulate, transpose, false)
 
 
-func _draw_rect(
-		to_canvas_item: RID,
-		rect: Rect2,
-		_tile: bool,
-		modulate: Color,
-		transpose: bool,
-) -> void:
+func _draw_rect(to_canvas_item: RID, rect: Rect2, _tile: bool, modulate: Color, transpose: bool) -> void:
 	if texture == null:
 		return
 	var tex_size: Vector2 = texture.get_size()
 	var clip: Rect2 = _get_clip_rect(rect.size)
-	var uv_rect: Rect2 = \
-			Rect2(clip.position / rect.size * tex_size, clip.size / rect.size * tex_size)
-	_draw_clipped(
-			to_canvas_item,
-			Rect2(rect.position + clip.position, clip.size),
-			uv_rect,
-			modulate,
-			transpose,
-			false,
-	)
+	var uv_rect: Rect2 = Rect2(clip.position / rect.size * tex_size, clip.size / rect.size * tex_size)
+	_draw_clipped(to_canvas_item, Rect2(rect.position + clip.position, clip.size), uv_rect, modulate, transpose, false)
 
 
-func _draw_rect_region(
-		to_canvas_item: RID,
-		rect: Rect2,
-		src_rect: Rect2,
-		modulate: Color,
-		transpose: bool,
-		clip_uv: bool,
-) -> void:
+func _draw_rect_region(to_canvas_item: RID, rect: Rect2, src_rect: Rect2, modulate: Color, transpose: bool, clip_uv: bool) -> void:
 	if texture == null:
 		return
 	var clip: Rect2 = _get_clip_rect(rect.size)
 	var scale: Vector2 = src_rect.size / rect.size
 	var uv_rect: Rect2 = Rect2(src_rect.position + clip.position * scale, clip.size * scale)
 	_draw_clipped(
-			to_canvas_item,
-			Rect2(rect.position + clip.position, clip.size),
-			uv_rect,
-			modulate,
-			transpose,
-			clip_uv,
+			to_canvas_item, Rect2(rect.position + clip.position, clip.size), uv_rect, modulate, transpose, clip_uv
 	)
 
 
@@ -105,23 +72,10 @@ func _get_clip_rect(display_size: Vector2) -> Rect2:
 	return Rect2(origin, clipped_size)
 
 
-func _draw_clipped(
-		to_canvas_item: RID,
-		dest: Rect2,
-		src: Rect2,
-		modulate: Color,
-		transpose: bool,
-		clip_uv: bool,
-) -> void:
+func _draw_clipped(to_canvas_item: RID, dest: Rect2, src: Rect2, modulate: Color, transpose: bool, clip_uv: bool) -> void:
 	if texture is ScrollingTexture2D or texture is ClippingTexture2D:
 		texture._draw_rect_region(to_canvas_item, dest, src, modulate, transpose, clip_uv)
 	else:
 		RenderingServer.canvas_item_add_texture_rect_region(
-				to_canvas_item,
-				dest,
-				texture.get_rid(),
-				src,
-				modulate,
-				transpose,
-				clip_uv,
+				to_canvas_item, dest, texture.get_rid(), src, modulate, transpose, clip_uv
 		)

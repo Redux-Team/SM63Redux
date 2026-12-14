@@ -60,11 +60,7 @@ func _init() -> void:
 		all_banks.append(self)
 
 
-func play_sfx(
-		bus: StringName = bank_group,
-		entity: Entity = null,
-		sprite: SpriteRig2D = null,
-) -> void:
+func play_sfx(bus: StringName = bank_group, entity: Entity = null, sprite: SpriteRig2D = null) -> void:
 	_entity = entity
 	_sprite = sprite
 	var current_time: float = Time.get_ticks_msec() / 1000.0
@@ -94,12 +90,7 @@ func play_sfx(
 	player.play()
 
 
-func play_sfx_at(
-		at: Variant,
-		bus: StringName = bank_group,
-		entity: Entity = null,
-		sprite: SpriteRig2D = null,
-) -> void:
+func play_sfx_at(at: Variant, bus: StringName = bank_group, entity: Entity = null, sprite: SpriteRig2D = null) -> void:
 	_entity = entity
 	_sprite = sprite
 	var current_time: float = Time.get_ticks_msec() / 1000.0

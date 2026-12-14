@@ -21,10 +21,7 @@ static func is_simple(points: PackedVector2Array) -> bool:
 				continue
 			
 			if Geometry2D.segment_intersects_segment(
-					points[i],
-					points[(i + 1) % count],
-					points[j],
-					points[(j + 1) % count],
+					points[i], points[(i + 1) % count], points[j], points[(j + 1) % count]
 			) != null:
 				return false
 	
@@ -110,12 +107,7 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 	for i: int in _points.size():
 		overlay.draw_world_circle(
 				to_world * _points[i],
-				(
-						CLOSE_RADIUS
-						if i == 0 and _points.size() >= PolygonShape.MIN_POINTS
-						else POINT_RADIUS
-				),
-				stroke_color,
+				(CLOSE_RADIUS if i == 0 and _points.size() >= PolygonShape.MIN_POINTS else POINT_RADIUS), stroke_color
 		)
 	overlay.draw_world_polyline(to_world * preview, stroke_color)
 
@@ -129,16 +121,12 @@ func get_preview_points() -> PackedVector2Array:
 
 
 func snapped_mouse() -> Vector2:
-	return editor.viewport_handler.snap(
-			editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer)
-	)
+	return editor.viewport_handler.snap(editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer))
 
 
 func to_screen(layer_point: Vector2) -> Vector2:
 	var layer: LevelLayer = editor.level_handler.active_layer
-	return editor.viewport_handler.to_screen(
-			layer.get_objects_root().get_global_transform() * layer_point
-	)
+	return editor.viewport_handler.to_screen(layer.get_objects_root().get_global_transform() * layer_point)
 
 
 func reset() -> void:

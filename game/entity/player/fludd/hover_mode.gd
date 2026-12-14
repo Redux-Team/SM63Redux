@@ -76,18 +76,10 @@ func _tick(delta: float) -> void:
 		PlayerFludd.Context.FLOOR_SLIDE when player.is_on_floor():
 			_push(slide_force, slide_vertical_factor, slide_lift, slide_drag_halflife, 0.0, delta)
 		PlayerFludd.Context.DIVE, PlayerFludd.Context.FLOOR_SLIDE:
-			_push(
-					dive_force,
-					dive_vertical_factor,
-					dive_lift,
-					dive_drag_halflife_x,
-					dive_drag_halflife_y,
-					delta,
-			)
+			_push(dive_force, dive_vertical_factor, dive_lift, dive_drag_halflife_x, dive_drag_halflife_y, delta)
 		PlayerFludd.Context.SUBMERGED:
 			fludd.begin_spray_loop()
-			player.velocity.y = \
-					Motion.damp(player.velocity.y, -submerged_speed, submerged_halflife, delta)
+			player.velocity.y = Motion.damp(player.velocity.y, -submerged_speed, submerged_halflife, delta)
 		_:
 			_hover(delta)
 			_steer(delta)
@@ -100,17 +92,11 @@ func _exit() -> void:
 
 func _hover(delta: float) -> void:
 	var velocity_y: float = player.velocity.y
-	if (
-			velocity_y < 0.0
-			and is_equal_approx(fludd.power, PlayerFludd.POWER_MAX)
-			and not player.is_on_floor()
-	):
+	if velocity_y < 0.0 and is_equal_approx(fludd.power, PlayerFludd.POWER_MAX) and not player.is_on_floor():
 		player.velocity.y = maxf(velocity_y * full_power_impulse, -max_impulse_speed)
 	elif velocity_y < -lift_threshold and not _settled:
-		var lift: float = \
-				lerpf(lift_factor_empty, lift_factor_full, fludd.power / PlayerFludd.POWER_MAX)
-		player.velocity.y = \
-				minf(Motion.damp(velocity_y, -lift_speed * lift, lift_halflife, delta), velocity_y)
+		var lift: float = lerpf(lift_factor_empty, lift_factor_full, fludd.power / PlayerFludd.POWER_MAX)
+		player.velocity.y = minf(Motion.damp(velocity_y, -lift_speed * lift, lift_halflife, delta), velocity_y)
 	else:
 		_settled = true
 		player.velocity.y = Motion.damp(velocity_y, -settle_speed, settle_halflife, delta)
@@ -118,31 +104,15 @@ func _hover(delta: float) -> void:
 
 func _steer(delta: float) -> void:
 	player.air_speed_override = max_speed
-	var target: float = \
-			0.0 if is_zero_approx(player.move_input) else signf(player.velocity.x) * max_speed
+	var target: float = 0.0 if is_zero_approx(player.move_input) else signf(player.velocity.x) * max_speed
 	if is_zero_approx(player.move_input) or absf(player.velocity.x) > max_speed:
 		player.velocity.x = Motion.damp(player.velocity.x, target, speed_halflife, delta)
 
 
-func _push(
-		force: float,
-		vertical_factor: float,
-		lift: float,
-		halflife_x: float,
-		halflife_y: float,
-		delta: float,
-) -> void:
+func _push(force: float, vertical_factor: float, lift: float, halflife_x: float, halflife_y: float, delta: float) -> void:
 	var rotation: float = fludd.body_rotation
 	var facing: float = float(player.get_facing())
-	player.velocity.x = Motion.drift(
-			player.velocity.x,
-			cos(rotation) * force * facing,
-			Motion.rate(halflife_x),
-			delta,
-	)
+	player.velocity.x = Motion.drift(player.velocity.x, cos(rotation) * force * facing, Motion.rate(halflife_x), delta)
 	player.velocity.y = Motion.drift(
-			player.velocity.y,
-			sin(rotation) * force * vertical_factor - lift,
-			Motion.rate(halflife_y),
-			delta,
+			player.velocity.y, sin(rotation) * force * vertical_factor - lift, Motion.rate(halflife_y), delta
 	)

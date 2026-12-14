@@ -67,13 +67,7 @@ func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 			_update_hover()
 			return false
 		
-		_moved = (
-				_moved
-				or (
-						(event as InputEventMouseMotion).position.distance_to(_press_screen)
-						> DRAG_THRESHOLD
-				)
-		)
+		_moved = _moved or ((event as InputEventMouseMotion).position.distance_to(_press_screen) > DRAG_THRESHOLD)
 		if _moved:
 			_on_handle_dragged(_pressed, world_position)
 		return true
@@ -100,10 +94,7 @@ func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 		return false
 	
 	if _hovered and _hovered.enabled:
-		if (
-				_hovered.key == _last_click_key
-				and (Time.get_ticks_msec() / 1000.0 - _last_click_time <= DOUBLE_CLICK_TIME)
-		):
+		if _hovered.key == _last_click_key and (Time.get_ticks_msec() / 1000.0 - _last_click_time <= DOUBLE_CLICK_TIME):
 			_last_click_key = null
 			_on_handle_reset(_hovered)
 		else:
@@ -126,10 +117,8 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 	var delta: float = get_process_delta_time()
 	for handle: LDHandle in _handles.values():
 		handle.draw(
-				overlay.canvas,
-				editor.viewport_handler.to_screen(handle.world),
-				handle.get_state(handle == _hovered, handle == _pressed),
-				delta,
+				overlay.canvas, editor.viewport_handler.to_screen(handle.world),
+				handle.get_state(handle == _hovered, handle == _pressed), delta
 		)
 
 
@@ -189,9 +178,7 @@ func to_parent(object: GameObject, world_position: Vector2, snap: bool = true) -
 
 
 func screen_distance(world_a: Vector2, world_b: Vector2) -> float:
-	return editor.viewport_handler.to_screen(world_a).distance_to(
-			editor.viewport_handler.to_screen(world_b)
-	)
+	return editor.viewport_handler.to_screen(world_a).distance_to(editor.viewport_handler.to_screen(world_b))
 
 
 @abstract func _get_targets(objects: Array[GameObject]) -> Array[GameObject]
@@ -253,8 +240,7 @@ func _sync_handles() -> void:
 
 func _update_hover() -> void:
 	_sync_handles()
-	var mouse: Vector2 = \
-			editor.viewport_handler.to_screen(editor.viewport_handler.get_world_mouse())
+	var mouse: Vector2 = editor.viewport_handler.to_screen(editor.viewport_handler.get_world_mouse())
 	var nearest: float = INF
 	_hovered = null
 	for handle: LDHandle in _handles.values():
@@ -277,12 +263,7 @@ func _get_idle_cursor() -> Control.CursorShape:
 func _forward(event: InputEvent, world_position: Vector2) -> bool:
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 	var handled: bool = select_tool._tool_input(event, world_position)
-	if (
-			mouse_button
-			and mouse_button.button_index == MOUSE_BUTTON_LEFT
-			and not mouse_button.pressed
-			and _forwarding
-	):
+	if mouse_button and mouse_button.button_index == MOUSE_BUTTON_LEFT and not mouse_button.pressed and _forwarding:
 		_forwarding = false
 		refresh()
 		if targets.is_empty() and is_active():

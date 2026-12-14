@@ -66,8 +66,7 @@ func get_segment_length() -> float:
 	if patch == null or patch.texture == null:
 		return 16.0
 	
-	var texture_size: Vector2 = \
-			patch.texture.get_size() if not patch.region_rect.has_area() else patch.region_rect.size
+	var texture_size: Vector2 = patch.texture.get_size() if not patch.region_rect.has_area() else patch.region_rect.size
 	if axis == Axis.HORIZONTAL:
 		return maxf((texture_size.x - patch.patch_margin_left - patch.patch_margin_right), 1.0)
 	
@@ -115,9 +114,6 @@ func _apply() -> void:
 	for target: Node2D in stretch_targets:
 		target.set(&"size", size)
 	for anchor: Node2D in start_anchors:
-		anchor.position = (
-				_anchor_offsets.get_or_add(anchor, anchor.position)
-				- get_axis_vector() * length * 0.5
-		)
+		anchor.position = _anchor_offsets.get_or_add(anchor, anchor.position) - get_axis_vector() * length * 0.5
 	
 	changed.emit()

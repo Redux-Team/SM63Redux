@@ -53,10 +53,7 @@ func _capture() -> Dictionary:
 				"frames": state.frames,
 				"vars": _capture_vars(state),
 			})
-		snapshot["machine"] = {
-			"current": entity.machine.get_state_name(),
-			"states": states,
-		}
+		snapshot["machine"] = { "current": entity.machine.get_state_name(), "states": states }
 	
 	return snapshot
 

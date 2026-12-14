@@ -82,8 +82,7 @@ func _ready() -> void:
 		var used: Rect2i = band_texture.get_image().get_used_rect()
 		_material.set_shader_parameter(&"band_texture", band_texture)
 		_material.set_shader_parameter(
-				&"band_rect",
-				Vector4i(used.position.x, used.position.y, used.size.x, used.size.y),
+				&"band_rect", Vector4i(used.position.x, used.position.y, used.size.x, used.size.y)
 		)
 	_material.set_shader_parameter(&"deform_texture", deform_texture)
 	for parameter: StringName in [
@@ -157,10 +156,7 @@ func disturb(global_point: Vector2, velocity: Vector2, push: float, drag: float)
 	if target == null:
 		return
 	
-	var force: float = (
-			velocity.dot(-target.normal) * push
-			+ absf(velocity.dot(target.normal.orthogonal())) * drag
-	)
+	var force: float = velocity.dot(-target.normal) * push + absf(velocity.dot(target.normal.orthogonal())) * drag
 	if is_zero_approx(force):
 		return
 	
@@ -171,10 +167,7 @@ func disturb(global_point: Vector2, velocity: Vector2, push: float, drag: float)
 
 func _apply_fill() -> void:
 	var base: PolygonBaseStyle = surface.get_base_style()
-	_material.set_shader_parameter(
-			&"fill_color",
-			(base.color if base else Color.WHITE) * surface.fill_color,
-	)
+	_material.set_shader_parameter(&"fill_color", (base.color if base else Color.WHITE) * surface.fill_color)
 
 
 func _rebuild() -> void:
@@ -182,22 +175,12 @@ func _rebuild() -> void:
 	_rows.clear()
 	_rings.clear()
 	_strips.clear()
-	_add_runs(
-			TerrainPolygon.ensure_clockwise(TerrainPolygon.clean_polygon(shape.outer)),
-			bounds,
-			false,
-	)
+	_add_runs(TerrainPolygon.ensure_clockwise(TerrainPolygon.clean_polygon(shape.outer)), bounds, false)
 	for hole: PackedVector2Array in shape.holes:
-		_add_runs(
-				TerrainPolygon.ensure_counter_clockwise(TerrainPolygon.clean_polygon(hole)),
-				bounds,
-				true,
-		)
+		_add_runs(TerrainPolygon.ensure_counter_clockwise(TerrainPolygon.clean_polygon(hole)), bounds, true)
 	_image = Image.create_empty(
-			ceili(maxf(bounds.size.x, bounds.size.y) / column_size) + 3,
-			maxi(_rows.size(), 1),
-			false,
-			Image.FORMAT_RGBAF,
+			ceili(maxf(bounds.size.x, bounds.size.y) / column_size) + 3, maxi(_rows.size(), 1), false,
+			Image.FORMAT_RGBAF
 	)
 	for y: int in _rows.size():
 		_image.set_pixel(0, y, (_rows.get(y) as Row).get_header())
@@ -266,13 +249,7 @@ class Row:
 	var _column_size: float
 	
 	
-	func _init(
-			run: PackedVector2Array,
-			axis: Vector2,
-			bounds: Rect2,
-			column_size: float,
-			ring: Ring,
-	) -> void:
+	func _init(run: PackedVector2Array, axis: Vector2, bounds: Rect2, column_size: float, ring: Ring) -> void:
 		normal = axis
 		points = run
 		origin = bounds.position.x if is_horizontal() else bounds.position.y
@@ -377,9 +354,7 @@ class Ring:
 		var energy: float = 0.0
 		for i: int in count:
 			var h: float = height.get(i)
-			var curve: float = (
-					height.get(posmod(i - 1, count)) + height.get((i + 1) % count) - 2.0 * h
-			)
+			var curve: float = height.get(posmod(i - 1, count)) + height.get((i + 1) % count) - 2.0 * h
 			var force: float = curve * tension - h * stiffness - velocity.get(i) * damping
 			var v: float = velocity.get(i) + force * delta
 			velocity.set(i, v)

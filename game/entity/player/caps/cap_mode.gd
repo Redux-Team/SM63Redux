@@ -35,11 +35,7 @@ func _enter() -> void:
 func _tick(delta: float) -> void:
 	var remaining: float = limit - time
 	if is_timed() and blink_time > 0.0 and remaining <= blink_time:
-		_blink_phase += delta / lerpf(
-				blink_interval_start,
-				blink_interval_end,
-				1.0 - remaining / blink_time,
-		)
+		_blink_phase += delta / lerpf(blink_interval_start, blink_interval_end, 1.0 - remaining / blink_time)
 	
 	_set_effect_shown(int(_blink_phase) % 2 == 0)
 	if is_timed() and time >= limit:

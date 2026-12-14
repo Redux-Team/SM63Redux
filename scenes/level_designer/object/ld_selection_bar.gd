@@ -89,10 +89,7 @@ func _set_shown(shown: bool) -> void:
 
 func _place() -> void:
 	var hud: Control = bar.get_parent() as Control
-	var screen: Rect2 = (
-			editor.world.get_canvas_transform()
-			* editor.object_handler.selection.get_global_bounds()
-	)
+	var screen: Rect2 = editor.world.get_canvas_transform() * editor.object_handler.selection.get_global_bounds()
 	var to_hud: Transform2D = hud.get_global_transform().affine_inverse()
 	var view: Rect2 = Rect2(Vector2.ZERO, hud.size)
 	var rect: Rect2 = (to_hud * screen).intersection(view)
@@ -115,8 +112,7 @@ func _place() -> void:
 	elif below <= limit.y:
 		y = below
 	var spot: Vector2 = Vector2(
-			clampf(rect.get_center().x - bar.size.x / 2.0, MARGIN, limit.x),
-			clampf(y, MARGIN, limit.y),
+			clampf(rect.get_center().x - bar.size.x / 2.0, MARGIN, limit.x), clampf(y, MARGIN, limit.y)
 	)
 	for control: Control in avoid:
 		var blocked: Rect2 = to_hud * control.get_global_rect()
@@ -160,16 +156,12 @@ func _pick_kind() -> void:
 	for entry: ObjectRegistry.Entry in _terrain_entries():
 		options.append(PickerOption.new(entry.id, entry.display_name, entry.get_icon()))
 	var first: StringName = objects.front().id
-	var current: Variant = first if objects.all(
-			func(object: GameObject) -> bool: return object.id == first
-	) else null
+	var current: Variant = null
+	if objects.all(func(object: GameObject) -> bool: return object.id == first):
+		current = first
 	UIPicker.open(
-			style_button,
-			"Style",
-			options,
-			current,
-			func(picked: Variant) -> void: editor.object_handler.change_kind(objects, picked),
-			KIND_TILE,
+			style_button, "Style", options, current,
+			func(picked: Variant) -> void: editor.object_handler.change_kind(objects, picked), KIND_TILE
 	)
 
 
@@ -178,9 +170,7 @@ func _terrain_entries() -> Array[ObjectRegistry.Entry]:
 	for entry: ObjectRegistry.Entry in ObjectRegistry.get_entries():
 		if entry.path.begins_with(TERRAIN_DIR):
 			entries.append(entry)
-	entries.sort_custom(
-			func(a: ObjectRegistry.Entry, b: ObjectRegistry.Entry) -> bool: return a.order < b.order
-	)
+	entries.sort_custom(func(a: ObjectRegistry.Entry, b: ObjectRegistry.Entry) -> bool: return a.order < b.order)
 	return entries
 
 
@@ -191,10 +181,8 @@ func _is_terrain(object: GameObject) -> bool:
 func _pick_layer() -> void:
 	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
 	picker.open(
-			move_button,
-			func(layer: LevelLayer) -> void: editor.object_handler.move_to_layer(objects, layer),
-			_accepts.bind(objects),
-			editor.level_handler.active_area.get_layer_of(objects.back()),
+			move_button, func(layer: LevelLayer) -> void: editor.object_handler.move_to_layer(objects, layer),
+			_accepts.bind(objects), editor.level_handler.active_area.get_layer_of(objects.back())
 	)
 
 

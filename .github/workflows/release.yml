@@ -1,5 +1,5 @@
-# this one will come in super clutch- automatically builds for all primary platforms in order to test PRs a bit better
-# todo: see if we can hook this up to a webserver somehow to be able to test PRs in the browser right away
+# This one will come in super clutch. It builds every main platform automatically, so PRs get tested a bit better.
+# TODO: see if we can hook this up to a web server, so PRs can be tested in the browser right away.
 name: Release
 
 on:
@@ -16,22 +16,20 @@ jobs:
   verify:
     name: Verify version
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 10
     steps:
       - name: Check out
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
 
+      - name: Set up Godot
+        uses: ./.github/actions/setup-godot
+
       - name: Check the tag matches the project version
         env:
           TAG: ${{ github.ref_name }}
-        run: |
-          version="$(sed -n 's/^config\/version="\(.*\)"$/\1/p' project.godot)"
-          if [ "v$version" != "$TAG" ]; then
-            echo "::error file=project.godot::Tag $TAG does not match application/config/version ($version)."
-            exit 1
-          fi
+        run: godot --headless --path . -s res://dev/ci.gd -- tag "$TAG"
 
   test:
     name: Test
@@ -86,7 +84,7 @@ jobs:
           path: dist
           merge-multiple: true
 
-      - name: Install buttler
+      - name: Install butler
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
           unzip -q butler.zip -d "$RUNNER_TEMP/butler"

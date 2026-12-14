@@ -58,8 +58,7 @@ func _draw() -> void:
 			var tip: Vector2 = center + Vector2(0.0, ARROW_SIZE.y / 2.0 + bob - BOB_HEIGHT)
 			var half: Vector2 = Vector2(ARROW_SIZE.x / 2.0, ARROW_SIZE.y)
 			draw_colored_polygon(
-					PackedVector2Array([tip - half, tip + Vector2(half.x, -half.y), tip]),
-					Color(accent, shown),
+					PackedVector2Array([tip - half, tip + Vector2(half.x, -half.y), tip]), Color(accent, shown)
 			)
 		Prompt.END:
 			var reach: float = END_SIZE * lerpf(0.5, 1.0, shown)

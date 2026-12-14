@@ -25,10 +25,7 @@ func handle_input(event: InputEvent) -> bool:
 		camera.pan((before.front() + before.back()) / 2.0 - (after.front() + after.back()) / 2.0)
 		var spread: float = before.front().distance_to(before.back())
 		if spread > 0.0:
-			camera.zoom_at(
-					after.front().distance_to(after.back()) / spread,
-					(after.front() + after.back()) / 2.0,
-			)
+			camera.zoom_at(after.front().distance_to(after.back()) / spread, (after.front() + after.back()) / 2.0)
 		return true
 	
 	return is_gesturing() and event is InputEventMouse

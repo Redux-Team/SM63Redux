@@ -80,11 +80,7 @@ func _bonk(player: Player) -> void:
 
 
 func _on_hurt_box_damaged(source_hitbox: HitBox) -> void:
-	if (
-			not break_from_spin_above
-			and source_hitbox.hitbox_ids.has("spin")
-			and _is_above(source_hitbox)
-	):
+	if not break_from_spin_above and source_hitbox.hitbox_ids.has("spin") and _is_above(source_hitbox):
 		return
 	destroy(source_hitbox.hitbox_ids.has("ground_pound"))
 	var shell: Koopa = source_hitbox.owner as Koopa

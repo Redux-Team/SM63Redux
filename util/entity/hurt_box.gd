@@ -62,12 +62,7 @@ func start_blink() -> void:
 		return
 	_blink_tween = create_tween().set_loops()
 	for target: CanvasItem in blink_targets:
-		_blink_tween.tween_property(
-				target,
-				blink_property,
-				Color(1.0, 1.0, 1.0, blink_alpha),
-				blink_interval,
-		)
+		_blink_tween.tween_property(target, blink_property, Color(1.0, 1.0, 1.0, blink_alpha), blink_interval)
 		_blink_tween.tween_property(target, blink_property, Color.WHITE, blink_interval)
 
 
@@ -107,24 +102,15 @@ func _on_area_entered(area: Area2D) -> void:
 			continue
 		if owner is Entity:
 			component.process(hitbox, self, owner as Entity)
-		var should_disable: bool = \
-				component.disable_on_hit if component.disable_on_hit else disable_on_hit
+		var should_disable: bool = component.disable_on_hit if component.disable_on_hit else disable_on_hit
 		if should_disable:
 			var duration: float = (
 					hitbox.override_disable_duration
 					if hitbox.override_disable_on_hit
-					else (
-							component.disable_on_hit_duration
-							if component.disable_on_hit
-							else disable_on_hit_duration
-					)
+					else (component.disable_on_hit_duration if component.disable_on_hit else disable_on_hit_duration)
 			)
 			_push_disable_timer(
-					duration * (
-							(owner as Entity).get_attribute_scale(&"recovery_scale")
-							if owner is Entity
-							else 1.0
-					)
+					duration * ((owner as Entity).get_attribute_scale(&"recovery_scale") if owner is Entity else 1.0)
 			)
 		_hit_this_frame = true
 		damaged.emit(hitbox)

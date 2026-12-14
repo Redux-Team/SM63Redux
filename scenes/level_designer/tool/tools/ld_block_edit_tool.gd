@@ -26,8 +26,7 @@ func _layout_handles() -> void:
 	var object: GameObject = targets.front()
 	var half: Vector2 = get_shape(object).get_local_bounds().size * 0.5
 	for i: int in CORNERS.size():
-		var handle: LDHandle = \
-				place_handle(i, object.get_global_transform() * (CORNERS[i] * half), corner_style)
+		var handle: LDHandle = place_handle(i, object.get_global_transform() * (CORNERS[i] * half), corner_style)
 		handle.cursor = LDViewportHandler.resize_cursor(
 				editor.viewport_handler.to_screen(handle.world)
 				- editor.viewport_handler.to_screen(object.global_position)

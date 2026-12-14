@@ -26,8 +26,7 @@ func _layout_handles() -> void:
 			else Control.CURSOR_VSIZE
 	)
 	for side: int in [-1, 1]:
-		var handle: LDHandle = \
-				place_handle(side, object.get_global_transform() * (axis * half * side), cap_style)
+		var handle: LDHandle = place_handle(side, object.get_global_transform() * (axis * half * side), cap_style)
 		handle.cursor = resize_cursor
 		handle.angle = (
 				(editor.world.get_canvas_transform() * object.get_global_transform()).get_rotation()
@@ -47,13 +46,10 @@ func _on_handle_dragged(handle: LDHandle, world_position: Vector2) -> void:
 	var side: int = handle.key
 	var axis: Vector2 = shape.get_axis_vector()
 	var start_length: float = shape.get_length(_before_units)
-	var local: Vector2 = \
-			_before_transform.affine_inverse() * to_parent(object, world_position, false)
+	var local: Vector2 = _before_transform.affine_inverse() * to_parent(object, world_position, false)
 	var reach: float = local.dot(axis) * side + start_length * 0.5
 	var units: int = clampi(
-			roundi((reach - shape.get_caps_length()) / shape.get_segment_length()),
-			shape.min_units,
-			shape.max_units,
+			roundi((reach - shape.get_caps_length()) / shape.get_segment_length()), shape.min_units, shape.max_units
 	)
 	_resize(object, units, side)
 
@@ -79,10 +75,7 @@ func _resize(object: GameObject, units: int, side: int) -> void:
 	var shape: TelescopingShape = get_shape(object)
 	var shift: float = (shape.get_length(units) - shape.get_length(_before_units)) * 0.5 * side
 	shape.set_units(units)
-	object.position = (
-			_before_transform.origin
-			+ _before_transform.basis_xform(shape.get_axis_vector() * shift)
-	)
+	object.position = _before_transform.origin + _before_transform.basis_xform(shape.get_axis_vector() * shift)
 	object.invalidate_bounds()
 
 

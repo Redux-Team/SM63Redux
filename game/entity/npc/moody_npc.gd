@@ -69,11 +69,7 @@ func _show_face() -> void:
 		_mood = _usual()
 		if not _conversing:
 			var waiting: StringName = talkable.get_waiting_mood()
-			_mood = (
-					waiting if faces.has(waiting)
-					else expression if faces.has(expression)
-					else _usual()
-			)
+			_mood = waiting if faces.has(waiting) else expression if faces.has(expression) else _usual()
 	_wear_face()
 
 

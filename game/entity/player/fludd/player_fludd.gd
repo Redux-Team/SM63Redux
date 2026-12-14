@@ -120,11 +120,7 @@ func _ready() -> void:
 
 func tick(delta: float) -> void:
 	_holding = player.controls.is_held(&"use_fludd")
-	if (
-			player.controls.is_just_pressed(&"switch_nozzle")
-			and not player.carry.is_holding()
-			and switch_nozzle()
-	):
+	if player.controls.is_just_pressed(&"switch_nozzle") and not player.carry.is_holding() and switch_nozzle():
 		SFX.build().set_stream(switch_sfx).set_db(switch_sfx_db).set_bus(&"Player").play()
 	
 	_tick_sfx()

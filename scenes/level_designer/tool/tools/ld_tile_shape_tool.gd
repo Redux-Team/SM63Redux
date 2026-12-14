@@ -42,10 +42,7 @@ func _tool_input(event: InputEvent, _world_position: Vector2) -> bool:
 		return _stroke_button != MOUSE_BUTTON_NONE
 	
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
-	if (
-			mouse_button == null
-			or not mouse_button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]
-	):
+	if mouse_button == null or not mouse_button.button_index in [MOUSE_BUTTON_LEFT, MOUSE_BUTTON_RIGHT]:
 		return false
 	
 	if mouse_button.pressed and _stroke_button == MOUSE_BUTTON_NONE:
@@ -122,6 +119,4 @@ func _refresh() -> void:
 
 
 func _cell_at_cursor() -> Vector2i:
-	return TileGrid.world_to_cell(
-			editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer)
-	)
+	return TileGrid.world_to_cell(editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer))

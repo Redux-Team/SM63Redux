@@ -95,9 +95,7 @@ func _rebuild() -> void:
 		chips.add_child(_group_chip(layer.group, editing == layer.group))
 		for member: LevelLayer in layers:
 			if member.group == layer.group:
-				chips.add_child(_indent(
-						_chip(member, editing.is_empty() and member == level.active_layer)
-				))
+				chips.add_child(_indent(_chip(member, editing.is_empty() and member == level.active_layer)))
 	
 	var add: Button = Button.new()
 	add.icon = add_icon
@@ -110,10 +108,7 @@ func _rebuild() -> void:
 	GDSS.add_class(add, ROW_CLASS)
 	Tooltip.set_text(add, "New Layer", Tooltip.Placement.LEFT)
 	chips.add_child(add)
-	scroll.custom_minimum_size.y = minf(
-			chips.get_combined_minimum_size().y,
-			dock_area.size.y - _chrome().y,
-	)
+	scroll.custom_minimum_size.y = minf(chips.get_combined_minimum_size().y, dock_area.size.y - _chrome().y)
 	rail.reset_size()
 	_place()
 
@@ -161,9 +156,7 @@ func _chip(layer: LevelLayer, active: bool) -> Button:
 	chip.modulate.a = 1.0 if layer.is_effective_visible() else 0.45
 	chip.pressed.connect(panel.edit_layer.bind(layer))
 	chip.set_drag_forwarding(
-			_get_drag_data.bind(chip, layer),
-			_can_drop_data.bind(chip, layer),
-			_drop_data.bind(chip, layer),
+			_get_drag_data.bind(chip, layer), _can_drop_data.bind(chip, layer), _drop_data.bind(chip, layer)
 	)
 	GDSS.add_class(chip, ROW_CLASS)
 	if layer == level.get_anchor_layer():
@@ -201,10 +194,7 @@ func _animate(shown: bool) -> void:
 	_tween.tween_property(rail, ^"scale", Vector2.ONE * (1.0 if shown else START_RATIO), duration)
 	_tween.tween_property(rail, ^"rotation", 0.0 if shown else -START_ROTATION, duration)
 	_tween.tween_property(
-			rail,
-			^"modulate",
-			Color.WHITE if shown else Color.TRANSPARENT,
-			duration,
+			rail, ^"modulate", Color.WHITE if shown else Color.TRANSPARENT, duration
 	).set_trans(Tween.TRANS_CUBIC)
 	if not shown:
 		_tween.chain().tween_callback(rail.hide)
@@ -259,10 +249,7 @@ func _can_drop_data(at: Vector2, data: Variant, chip: Button, layer: LevelLayer)
 	
 	var rect: Rect2 = chip.get_global_rect()
 	var above: bool = at.y < chip.size.y / 2.0
-	_marker.global_position = Vector2(
-			rect.position.x,
-			(rect.position.y if above else rect.end.y) - MARKER_HEIGHT / 2.0,
-	)
+	_marker.global_position = Vector2(rect.position.x, (rect.position.y if above else rect.end.y) - MARKER_HEIGHT / 2.0)
 	_marker.size = Vector2(rect.size.x, MARKER_HEIGHT)
 	_marker.visible = true
 	set_process(true)

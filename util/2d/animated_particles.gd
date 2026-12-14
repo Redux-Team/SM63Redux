@@ -92,8 +92,7 @@ func _spawn(index: int, count: int) -> void:
 	else:
 		owner.add_sibling(particle)
 	particle.z_index = z_index
-	particle.global_position = \
-			global_position + Vector2.RIGHT.rotated(randf() * TAU) * randf() * emission_radius
+	particle.global_position = global_position + Vector2.RIGHT.rotated(randf() * TAU) * randf() * emission_radius
 	particle.reset_physics_interpolation()
 	particle.play()
 	if random_start_frame:

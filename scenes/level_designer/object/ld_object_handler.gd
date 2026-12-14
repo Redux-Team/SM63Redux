@@ -35,12 +35,7 @@ func spawn(object_id: StringName, local_position: Vector2) -> GameObject:
 	return ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
 
 
-func add_objects(
-		objects: Array[GameObject],
-		layer: LevelLayer,
-		action_name: String = "Add Objects",
-		select: bool = true,
-) -> void:
+func add_objects(objects: Array[GameObject], layer: LevelLayer, action_name: String = "Add Objects", select: bool = true) -> void:
 	if objects.is_empty():
 		return
 	
@@ -77,9 +72,7 @@ func change_kind(objects: Array[GameObject], id: StringName) -> void:
 		var layer: LevelLayer = area.get_layer_of(object)
 		var at: int = object.get_index()
 		action.do(_detach.bind(object)).undo(_attach.bind(object, layer, at)).keep_on_undo(object)
-		action.do(_attach.bind(replacement, layer, at)).undo(_detach.bind(replacement)).keep_on_do(
-				replacement
-		)
+		action.do(_attach.bind(replacement, layer, at)).undo(_detach.bind(replacement)).keep_on_do(replacement)
 		changed.append(replacement)
 	
 	action.commit()
@@ -105,19 +98,12 @@ func remove_objects(objects: Array[GameObject], action_name: String = "Delete Ob
 	action.commit()
 
 
-func transform_objects(
-		objects: Array[GameObject],
-		before: Array[Transform2D],
-		after: Array[Transform2D],
-		action_name: String,
-		merge: bool = false,
-) -> void:
+func transform_objects(objects: Array[GameObject], before: Array[Transform2D], after: Array[Transform2D], action_name: String, merge: bool = false) -> void:
 	if before == after:
 		return
 	
 	editor.history_handler.create(
-			action_name,
-			UndoRedo.MERGE_ENDS if merge else UndoRedo.MERGE_DISABLE,
+			action_name, UndoRedo.MERGE_ENDS if merge else UndoRedo.MERGE_DISABLE
 	).do(_set_transforms.bind(objects, after)).undo(_set_transforms.bind(objects, before)).commit()
 
 
@@ -136,13 +122,7 @@ func set_values(objects: Array[GameObject], key: StringName, value: Variant) -> 
 	).undo(_set_values.bind(objects, key, before)).commit()
 
 
-func commit_values(
-		objects: Array[GameObject],
-		key: StringName,
-		before: Array,
-		after: Array,
-		action_name: String,
-) -> void:
+func commit_values(objects: Array[GameObject], key: StringName, before: Array, after: Array, action_name: String) -> void:
 	if before == after:
 		return
 	
@@ -222,16 +202,12 @@ func move_object_to(object: GameObject, layer: LevelLayer, at: int) -> void:
 
 
 func queue_addition(action: LDHistoryHandler.Action, object: GameObject, layer: LevelLayer) -> void:
-	action.do(_attach.bind(object, layer, BY_PLACEMENT)).undo(
-			_detach.bind(object)
-	).keep_on_do(object)
+	action.do(_attach.bind(object, layer, BY_PLACEMENT)).undo(_detach.bind(object)).keep_on_do(object)
 
 
 func queue_removal(action: LDHistoryHandler.Action, object: GameObject) -> void:
 	var layer: LevelLayer = editor.level_handler.active_area.get_layer_of(object)
-	action.do(_detach.bind(object)).undo(
-			_attach.bind(object, layer, object.get_index())
-	).keep_on_undo(object)
+	action.do(_detach.bind(object)).undo(_attach.bind(object, layer, object.get_index())).keep_on_undo(object)
 
 
 func _flush_changed() -> void:

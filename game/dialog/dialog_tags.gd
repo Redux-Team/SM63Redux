@@ -14,9 +14,7 @@ const PAIRED: PackedStringArray = [
 ]
 const SINGLE: PackedStringArray = ["pause", "lb", "rb", "br"]
 
-static var _pattern: RegEx = RegEx.create_from_string(
-		"\\[(/?)([a-zA-Z_]*)(?:[= ][^\\[\\]\\n]*)?\\]"
-)
+static var _pattern: RegEx = RegEx.create_from_string("\\[(/?)([a-zA-Z_]*)(?:[= ][^\\[\\]\\n]*)?\\]")
 
 
 static func scan(text: String) -> Array[Dictionary]:

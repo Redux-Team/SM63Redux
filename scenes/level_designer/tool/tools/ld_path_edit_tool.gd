@@ -27,12 +27,9 @@ func _layout_handles() -> void:
 	var points: PackedVector2Array = get_shape(object).points
 	for index: int in points.size():
 		var handle: LDHandle = place_handle(
-				index,
-				object.get_global_transform() * points[index],
-				head_style if index == 0 else node_style,
+				index, object.get_global_transform() * points[index], head_style if index == 0 else node_style
 		)
-		handle.cursor = \
-				Control.CURSOR_DRAG if is_dragging() or index == 0 else Control.CURSOR_POINTING_HAND
+		handle.cursor = Control.CURSOR_DRAG if is_dragging() or index == 0 else Control.CURSOR_POINTING_HAND
 
 
 func _draw_guides(overlay: LDOverlay) -> void:
@@ -42,10 +39,8 @@ func _draw_guides(overlay: LDOverlay) -> void:
 	if _preview == null:
 		_preview = LDHandle.new(&"preview", preview_style)
 	_preview.draw(
-			overlay.canvas,
-			editor.viewport_handler.to_screen(targets.front().get_global_transform() * _edge_point),
-			LDHandleStyle.HandleState.NORMAL,
-			get_process_delta_time(),
+			overlay.canvas, editor.viewport_handler.to_screen(targets.front().get_global_transform() * _edge_point),
+			LDHandleStyle.HandleState.NORMAL, get_process_delta_time()
 	)
 
 
@@ -122,8 +117,7 @@ func _find_edge(world_position: Vector2) -> bool:
 	for index: int in points.size() - 1:
 		var a: Vector2 = editor.viewport_handler.to_screen(to_world * points[index])
 		var b: Vector2 = editor.viewport_handler.to_screen(to_world * points[index + 1])
-		var distance: float = \
-				Geometry2D.get_closest_point_to_segment(mouse, a, b).distance_to(mouse)
+		var distance: float = Geometry2D.get_closest_point_to_segment(mouse, a, b).distance_to(mouse)
 		if distance < nearest:
 			nearest = distance
 			_edge = index
@@ -132,8 +126,7 @@ func _find_edge(world_position: Vector2) -> bool:
 		return false
 	
 	var local: Vector2 = object.transform.affine_inverse() * to_parent(object, world_position)
-	_edge_point = \
-			Geometry2D.get_closest_point_to_segment(local, points[_edge], points[_edge + 1]).round()
+	_edge_point = Geometry2D.get_closest_point_to_segment(local, points[_edge], points[_edge + 1]).round()
 	return true
 
 

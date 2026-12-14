@@ -106,11 +106,7 @@ func _launch() -> void:
 	if boom:
 		boom.fire(fludd.spray_particles.global_position)
 	if sliding:
-		player.friction_modifiers.set_modifier(
-				FRICTION_KEY,
-				slide_friction_scale,
-				slide_friction_time,
-		)
+		player.friction_modifiers.set_modifier(FRICTION_KEY, slide_friction_scale, slide_friction_time)
 
 
 func _get_direction(sliding: bool) -> Vector2:

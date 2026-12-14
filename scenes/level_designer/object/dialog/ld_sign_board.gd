@@ -165,11 +165,7 @@ func _on_text_changed() -> void:
 
 
 func _fits() -> bool:
-	return (
-			DialogGraph.split_pages(field.text).size() <= 1
-			and not field.text.contains("\n\n")
-			and _used() <= _lines
-	)
+	return DialogGraph.split_pages(field.text).size() <= 1 and not field.text.contains("\n\n") and _used() <= _lines
 
 
 func _used() -> int:

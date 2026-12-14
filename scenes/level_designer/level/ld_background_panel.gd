@@ -102,12 +102,7 @@ static func _ranged(info: Dictionary, key: StringName) -> Dictionary:
 	
 	var range_info: Array = RANGES[key]
 	return info.merged(
-			{
-				"widget": &"vector2_range",
-				"hint_string": range_info.front(),
-				"format": range_info.back(),
-			},
-			true,
+			{ "widget": &"vector2_range", "hint_string": range_info.front(), "format": range_info.back() }, true
 	)
 
 
@@ -153,15 +148,11 @@ static func _layer_at(layers: Array[BackgroundLayer], path: PackedInt32Array) ->
 	return layer
 
 
-static func _siblings(
-		layers: Array[BackgroundLayer],
-		path: PackedInt32Array,
-) -> Array[BackgroundLayer]:
+static func _siblings(layers: Array[BackgroundLayer], path: PackedInt32Array) -> Array[BackgroundLayer]:
 	if path.size() <= 1:
 		return layers
 	
-	var parent: BackgroundLayerGroup = \
-			_layer_at(layers, path.slice(0, path.size() - 1)) as BackgroundLayerGroup
+	var parent: BackgroundLayerGroup = _layer_at(layers, path.slice(0, path.size() - 1)) as BackgroundLayerGroup
 	return parent.layers if parent else layers
 
 
@@ -239,9 +230,7 @@ func _choose_preset() -> void:
 	for id: StringName in ids:
 		options.append(
 				PickerOption.new(
-						id,
-						LevelBackground.get_preset_name(id),
-						LevelBackground.get_thumbnail(id),
+						id, LevelBackground.get_preset_name(id), LevelBackground.get_thumbnail(id)
 				).with_cover()
 		)
 	UIPicker.open(preset_button, "Background Presets", options, null, _apply_preset, PRESET_TILE)
@@ -273,13 +262,7 @@ func _refresh() -> void:
 	var selected: BackgroundLayer = _layer_at(_layers, _selection) if index >= 0 else null
 	Tooltip.set_text(
 			add_group_button,
-			(
-					"Ungroup"
-					if selected is BackgroundLayerGroup
-					else "Group Layer"
-					if selected
-					else "Add Group"
-			),
+			("Ungroup" if selected is BackgroundLayerGroup else "Group Layer" if selected else "Add Group"),
 	)
 
 
@@ -324,11 +307,7 @@ func _add_row(text: String, path: PackedInt32Array, depth: int) -> Button:
 	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	row.set_pressed_no_signal(path == _selection)
 	row.pressed.connect(_select.bind(path))
-	row.set_drag_forwarding(
-			_get_drag_data.bind(row, path),
-			_can_drop_data.bind(row, path),
-			_drop_data.bind(row, path),
-	)
+	row.set_drag_forwarding(_get_drag_data.bind(row, path), _can_drop_data.bind(row, path), _drop_data.bind(row, path))
 	GDSS.add_class(row, ROW_CLASS)
 	var indent: MarginContainer = MarginContainer.new()
 	indent.add_theme_constant_override(&"margin_left", INDENT * depth)
@@ -386,10 +365,7 @@ func _rebuild_fields() -> void:
 				continue
 			
 			var binding: PropertyBinding = PropertyBinding.new(
-					field["getter"],
-					field["setter"],
-					field["label"],
-					field["info"],
+					field["getter"], field["setter"], field["label"], field["info"]
 			)
 			var widget: PropertyWidget = PropertyWidget.create(binding)
 			if widget == null:
@@ -426,28 +402,15 @@ func _backdrop_fields() -> Array[Dictionary]:
 	else:
 		fields.append(
 				_backdrop_field(
-						"texture",
-						"Texture",
-						{
-							"type": TYPE_OBJECT,
-							"widget": &"Texture2D",
-							"root": TEXTURE_ROOT,
-						},
-						"Sky",
+						"texture", "Texture", { "type": TYPE_OBJECT, "widget": &"Texture2D", "root": TEXTURE_ROOT },
+						"Sky"
 				)
 		)
 	
 	fields.append(
-			_backdrop_field(
-					"autoscroll",
-					"Autoscroll",
-					_ranged({ "type": TYPE_VECTOR2 }, &"autoscroll"),
-					"Motion",
-			)
+			_backdrop_field("autoscroll", "Autoscroll", _ranged({ "type": TYPE_VECTOR2 }, &"autoscroll"), "Motion")
 	)
-	fields.append(
-			_backdrop_field("follow_camera", "Follow Camera", { "type": TYPE_BOOL }, "Motion")
-	)
+	fields.append(_backdrop_field("follow_camera", "Follow Camera", { "type": TYPE_BOOL }, "Motion"))
 	return fields
 
 
@@ -494,10 +457,7 @@ func _layer_fields(layer: BackgroundLayer) -> Array[Dictionary]:
 	for property: Dictionary in layer.get_property_list():
 		var key: StringName = property["name"]
 		var usage: int = property["usage"]
-		if (
-				not (usage & PROPERTY_USAGE_SCRIPT_VARIABLE and usage & PROPERTY_USAGE_EDITOR)
-				or HIDDEN.has(key)
-		):
+		if not (usage & PROPERTY_USAGE_SCRIPT_VARIABLE and usage & PROPERTY_USAGE_EDITOR) or HIDDEN.has(key):
 			continue
 		
 		var info: Dictionary = property.duplicate()
@@ -520,11 +480,7 @@ func _layer_fields(layer: BackgroundLayer) -> Array[Dictionary]:
 		fields.append({
 			"name": key,
 			"section": SECTIONS.get(key, "Advanced"),
-			"rank": (
-					SECTIONS.keys().find(key)
-					if SECTIONS.has(key)
-					else SECTIONS.size() + fields.size()
-			),
+			"rank": (SECTIONS.keys().find(key) if SECTIONS.has(key) else SECTIONS.size() + fields.size()),
 			"label": label,
 			"info": info,
 			"getter": func() -> Variant:
@@ -540,24 +496,14 @@ func _layer_fields(layer: BackgroundLayer) -> Array[Dictionary]:
 	return fields
 
 
-func _set_layer_value(
-		value: Variant,
-		path: PackedInt32Array,
-		key: StringName,
-		label: String,
-) -> void:
+func _set_layer_value(value: Variant, path: PackedInt32Array, key: StringName, label: String) -> void:
 	_edit(
 			"Edit %s" % label,
 			func(_data_copy: Dictionary, layers: Array[BackgroundLayer]) -> void:
 				var target: BackgroundLayer = _layer_at(layers, path)
 				var current: Variant = target.get(key)
 				target.set(
-					key,
-					(
-						value
-						if typeof(current) in [TYPE_NIL, TYPE_OBJECT]
-						else type_convert(value, typeof(current))
-					),
+					key, (value if typeof(current) in [TYPE_NIL, TYPE_OBJECT] else type_convert(value, typeof(current)))
 				),
 			UndoRedo.MERGE_ENDS,
 	)
@@ -587,10 +533,7 @@ func _can_drop_data(at: Vector2, data: Variant, row: Button, path: PackedInt32Ar
 		_marker.size = rect.size
 		_marker.color = Color(MARKER_COLOR, 0.35)
 	else:
-		_marker.global_position = Vector2(
-				rect.position.x,
-				rect.end.y - 1.0 if placement > 0 else rect.position.y - 1.0,
-		)
+		_marker.global_position = Vector2(rect.position.x, rect.end.y - 1.0 if placement > 0 else rect.position.y - 1.0)
 		_marker.size = Vector2(rect.size.x, 2.0)
 		_marker.color = MARKER_COLOR
 	return true
@@ -614,11 +557,7 @@ func _placement(at: Vector2, row: Button, path: PackedInt32Array) -> int:
 	if path.is_empty():
 		return 1
 	
-	if (
-			_layer_at(_layers, path) is BackgroundLayerGroup
-			and ratio > DROP_EDGE
-			and ratio < 1.0 - DROP_EDGE
-	):
+	if _layer_at(_layers, path) is BackgroundLayerGroup and ratio > DROP_EDGE and ratio < 1.0 - DROP_EDGE:
 		return 0
 	
 	return -1 if ratio < 0.5 else 1
@@ -647,8 +586,7 @@ func _move_to(source: PackedInt32Array, parent_path: PackedInt32Array, index: in
 
 
 func _on_group_pressed() -> void:
-	var selected: BackgroundLayer = \
-			_layer_at(_layers, _selection) if not _selection.is_empty() else null
+	var selected: BackgroundLayer = _layer_at(_layers, _selection) if not _selection.is_empty() else null
 	if selected == null:
 		_insert(BackgroundLayerGroup)
 		return
@@ -682,8 +620,7 @@ func _on_group_pressed() -> void:
 
 func _insert(type: Script) -> void:
 	var parent_path: PackedInt32Array = _selection
-	var target: BackgroundLayer = \
-			_layer_at(_layers, _selection) if not _selection.is_empty() else null
+	var target: BackgroundLayer = _layer_at(_layers, _selection) if not _selection.is_empty() else null
 	var path: PackedInt32Array = _selection.duplicate()
 	if target is BackgroundLayerGroup:
 		path.append((target as BackgroundLayerGroup).layers.size())
@@ -700,11 +637,7 @@ func _insert(type: Script) -> void:
 			"Add Background Layer",
 			func(_data_copy: Dictionary, layers: Array[BackgroundLayer]) -> void:
 				var siblings: Array[BackgroundLayer] = layers
-				var parent: BackgroundLayer = (
-					_layer_at(layers, parent_path)
-					if not parent_path.is_empty()
-					else null
-				)
+				var parent: BackgroundLayer = (_layer_at(layers, parent_path) if not parent_path.is_empty() else null)
 				if parent is BackgroundLayerGroup:
 					siblings = (parent as BackgroundLayerGroup).layers
 				siblings.insert(path[path.size() - 1], layer)
@@ -724,8 +657,7 @@ func _duplicate() -> void:
 			func(_data_copy: Dictionary, layers: Array[BackgroundLayer]) -> void:
 				var siblings: Array[BackgroundLayer] = _siblings(layers, source)
 				siblings.insert(
-					index + 1,
-					ResourceCodec.decode(ResourceCodec.encode(siblings[index])) as BackgroundLayer,
+					index + 1, ResourceCodec.decode(ResourceCodec.encode(siblings[index])) as BackgroundLayer
 				)
 	)
 
@@ -768,18 +700,10 @@ func _remove() -> void:
 func _apply_preset(id: StringName) -> void:
 	var level: LDLevelHandler = editor.level_handler
 	_selection = PackedInt32Array()
-	level.set_background(
-			level.active_area,
-			LevelBackground.load_preset(id),
-			"Apply Background Preset",
-	)
+	level.set_background(level.active_area, LevelBackground.load_preset(id), "Apply Background Preset")
 
 
-func _edit(
-		action_name: String,
-		mutate: Callable,
-		merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE,
-) -> void:
+func _edit(action_name: String, mutate: Callable, merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE) -> void:
 	var level: LDLevelHandler = editor.level_handler
 	var data: Dictionary = LevelBackground.resolve(level.active_area.background).duplicate(true)
 	var layers: Array[BackgroundLayer] = LevelBackground.decode_layers(data)

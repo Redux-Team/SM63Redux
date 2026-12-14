@@ -57,15 +57,13 @@ func play(builder: Builder) -> void:
 		ResourceLoader.load_threaded_request(builder.destination)
 	
 	_setup(builder)
-	mask_rect.mouse_filter = \
-			Control.MOUSE_FILTER_STOP if builder.block_input else Control.MOUSE_FILTER_IGNORE
+	mask_rect.mouse_filter = Control.MOUSE_FILTER_STOP if builder.block_input else Control.MOUSE_FILTER_IGNORE
 	mask_rect.show()
 	await _tween_mask(_revealed, _covered, builder.out_duration, Tween.EASE_OUT).finished
 	await _settle()
 	
 	var hold: SceneTreeTimer = get_tree().create_timer(builder.hold_duration, true, false, true)
-	var loading_timer: SceneTreeTimer = \
-			get_tree().create_timer(builder.loading_delay, true, false, true)
+	var loading_timer: SceneTreeTimer = get_tree().create_timer(builder.loading_delay, true, false, true)
 	loading_timer.timeout.connect(loading_screen.open)
 	if builder.loading_delay <= 0.0 or builder.type == Type.BLUR:
 		await loading_screen.open(builder.type == Type.BLUR)
@@ -168,8 +166,7 @@ func _await_scene(path: String) -> PackedScene:
 
 
 func _tween_mask(from: float, to: float, duration: float, easing: Tween.EaseType) -> Tween:
-	var tween: Tween = \
-			create_tween().set_ignore_time_scale().set_trans(_transition_type).set_ease(easing)
+	var tween: Tween = create_tween().set_ignore_time_scale().set_trans(_transition_type).set_ease(easing)
 	tween.tween_method(_set_parameter, from, to, duration * _duration_scale)
 	return tween
 

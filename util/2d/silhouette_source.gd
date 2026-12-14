@@ -75,24 +75,14 @@ func _redraw() -> void:
 		if not is_instance_valid(target) or not target.texture or not target.is_visible_in_tree():
 			continue
 		
-		RenderingServer.canvas_item_add_set_transform(
-				_canvas,
-				origin * target.get_global_transform(),
-		)
+		RenderingServer.canvas_item_add_set_transform(_canvas, origin * target.get_global_transform())
 		RenderingServer.canvas_item_add_texture_rect_region(
-				_canvas,
-				_destination_rect(target),
-				target.texture.get_rid(),
-				_source_rect(target),
+				_canvas, _destination_rect(target), target.texture.get_rid(), _source_rect(target)
 		)
 
 
 func _source_rect(sprite: Sprite2D) -> Rect2:
-	var full: Rect2 = (
-			sprite.region_rect
-			if sprite.region_enabled
-			else Rect2(Vector2.ZERO, sprite.texture.get_size())
-	)
+	var full: Rect2 = sprite.region_rect if sprite.region_enabled else Rect2(Vector2.ZERO, sprite.texture.get_size())
 	var size: Vector2 = full.size / Vector2(sprite.hframes, sprite.vframes)
 	return Rect2(full.position + size * Vector2(sprite.frame_coords), size)
 

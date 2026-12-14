@@ -55,9 +55,7 @@ func _layout_handles() -> void:
 	for i: int in _rings.size():
 		var key: StringName = _rings[i]
 		var handle: LDHandle = place_handle(
-				key,
-				_to_world(_center_screen() + Vector2.from_angle(_get_angle(key)) * _radius(i)),
-				knob_style,
+				key, _to_world(_center_screen() + Vector2.from_angle(_get_angle(key)) * _radius(i)), knob_style
 		)
 		handle.cursor = Control.CURSOR_DRAG if is_pressed(key) else Control.CURSOR_POINTING_HAND
 
@@ -68,13 +66,7 @@ func _draw_guides(overlay: LDOverlay) -> void:
 		var key: StringName = _rings[i]
 		var color: Color = active_color if is_hovered(key) or is_pressed(key) else ring_color
 		overlay.canvas.draw_arc(center, _radius(i), 0.0, TAU, 64, color, 1.0, true)
-		overlay.canvas.draw_line(
-				center,
-				center + Vector2.from_angle(_get_angle(key)) * _radius(i),
-				color,
-				1.0,
-				true,
-		)
+		overlay.canvas.draw_line(center, center + Vector2.from_angle(_get_angle(key)) * _radius(i), color, 1.0, true)
 	overlay.canvas.draw_circle(center, 2.5, active_color)
 
 
@@ -91,8 +83,7 @@ func _on_handle_pressed(handle: LDHandle) -> void:
 
 func _on_handle_dragged(handle: LDHandle, world_position: Vector2) -> void:
 	var delta: float = angle_difference(
-			_start_angle,
-			(editor.viewport_handler.to_screen(world_position) - _center_screen()).angle(),
+			_start_angle, (editor.viewport_handler.to_screen(world_position) - _center_screen()).angle()
 	)
 	if not Input.is_action_pressed(&"ld_snap_bypass"):
 		delta = snappedf(delta, deg_to_rad(snap_degrees))
@@ -144,30 +135,22 @@ func _apply(key: StringName, angle_of: Callable) -> void:
 func _commit(key: StringName, action_name: String) -> void:
 	if key == NODE_RING:
 		editor.object_handler.transform_objects(
-				_members,
-				_before_transforms,
-				LDObjectHandler.get_transforms(_members),
-				action_name,
+				_members, _before_transforms, LDObjectHandler.get_transforms(_members), action_name
 		)
 	else:
 		editor.object_handler.commit_values(
-				_members,
-				key,
-				_before_values,
-				_members.map(func(object: GameObject) -> Variant: return (object.get_value(key))),
-				action_name,
+				_members, key, _before_values,
+				_members.map(func(object: GameObject) -> Variant: return (object.get_value(key))), action_name
 		)
 
 
 func _get_angle(key: StringName) -> float:
-	var owners: Array[GameObject] = \
-			targets.filter(func(each: GameObject) -> bool: return get_ring_keys(each).has(key))
+	var owners: Array[GameObject] = targets.filter(func(each: GameObject) -> bool: return get_ring_keys(each).has(key))
 	if owners.is_empty():
 		return 0.0
 	
 	var object: GameObject = owners.front()
-	var screen_rotation: float = \
-			(editor.world.get_canvas_transform() * object.get_global_transform()).get_rotation()
+	var screen_rotation: float = (editor.world.get_canvas_transform() * object.get_global_transform()).get_rotation()
 	if key == NODE_RING:
 		return screen_rotation
 	

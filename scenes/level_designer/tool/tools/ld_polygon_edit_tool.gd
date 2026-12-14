@@ -36,9 +36,7 @@ func _layout_handles() -> void:
 		var points: PackedVector2Array = shape.get_ring_points(ring)
 		for index: int in points.size():
 			place_handle(
-					Vector2i(ring, index),
-					to_world * points[index],
-					vertex_style if ring == 0 else hole_style,
+					Vector2i(ring, index), to_world * points[index], vertex_style if ring == 0 else hole_style
 			).cursor = (Control.CURSOR_DRAG if is_dragging() else Control.CURSOR_POINTING_HAND)
 
 
@@ -49,10 +47,8 @@ func _draw_guides(overlay: LDOverlay) -> void:
 	if _preview == null:
 		_preview = LDHandle.new(&"preview", preview_style)
 	_preview.draw(
-			overlay.canvas,
-			editor.viewport_handler.to_screen(targets.front().get_global_transform() * _edge_point),
-			LDHandleStyle.HandleState.NORMAL,
-			get_process_delta_time(),
+			overlay.canvas, editor.viewport_handler.to_screen(targets.front().get_global_transform() * _edge_point),
+			LDHandleStyle.HandleState.NORMAL, get_process_delta_time()
 	)
 
 
@@ -147,11 +143,7 @@ func _on_handle_deleted(handle: LDHandle) -> bool:
 	
 	_before_rings = _shape().get_rings()
 	_before_toplines = _shape().get_toplines()
-	_commit(
-			("Remove Hole" if rings.size() < _before_rings.size() else "Remove Polygon Point"),
-			rings,
-			toplines,
-	)
+	_commit(("Remove Hole" if rings.size() < _before_rings.size() else "Remove Polygon Point"), rings, toplines)
 	return true
 
 
@@ -179,11 +171,8 @@ func _find_edge(world_position: Vector2) -> bool:
 		var points: PackedVector2Array = shape.get_ring_points(ring)
 		for index: int in points.size():
 			var a: Vector2 = editor.viewport_handler.to_screen(to_world * points[index])
-			var b: Vector2 = editor.viewport_handler.to_screen(
-					to_world * points[(index + 1) % points.size()]
-			)
-			var distance: float = \
-					Geometry2D.get_closest_point_to_segment(mouse, a, b).distance_to(mouse)
+			var b: Vector2 = editor.viewport_handler.to_screen(to_world * points[(index + 1) % points.size()])
+			var distance: float = Geometry2D.get_closest_point_to_segment(mouse, a, b).distance_to(mouse)
 			if distance < nearest:
 				nearest = distance
 				_edge = Vector2i(ring, index)
@@ -192,25 +181,15 @@ func _find_edge(world_position: Vector2) -> bool:
 		return false
 	
 	var ring_points: PackedVector2Array = shape.get_ring_points(_edge.x)
-	var snapped_point: Vector2 = \
-			to_parent(targets.front(), world_position) - targets.front().position
+	var snapped_point: Vector2 = to_parent(targets.front(), world_position) - targets.front().position
 	_edge_point = Geometry2D.get_closest_point_to_segment(
-			snapped_point,
-			ring_points[_edge.y],
-			ring_points[(_edge.y + 1) % ring_points.size()],
+			snapped_point, ring_points[_edge.y], ring_points[(_edge.y + 1) % ring_points.size()]
 	)
-	_edge_point = (
-			editor.viewport_handler.snap(_edge_point + targets.front().position)
-			- targets.front().position
-	)
+	_edge_point = editor.viewport_handler.snap(_edge_point + targets.front().position) - targets.front().position
 	return true
 
 
-func _commit(
-		action_name: String,
-		rings: Array[PackedVector2Array],
-		toplines: Array[Dictionary],
-) -> void:
+func _commit(action_name: String, rings: Array[PackedVector2Array], toplines: Array[Dictionary]) -> void:
 	var shape: PolygonShape = _shape()
 	editor.history_handler.create(action_name).do(shape.set_rings.bind(rings, toplines)).undo(
 			shape.set_rings.bind(_before_rings, _before_toplines)

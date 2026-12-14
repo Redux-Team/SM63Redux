@@ -25,10 +25,7 @@ func _info(widget_info: Dictionary) -> void:
 		else:
 			axis_info.erase("hint")
 		var axis_binding: PropertyBinding = PropertyBinding.new(
-				_get_axis.bind(axis),
-				_set_axis.bind(axis),
-				AXES[axis],
-				axis_info,
+				_get_axis.bind(axis), _set_axis.bind(axis), AXES[axis], axis_info
 		)
 		axes.add_child(PropertyWidget.create(axis_binding))
 		_bindings.append(axis_binding)

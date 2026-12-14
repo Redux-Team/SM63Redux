@@ -26,8 +26,7 @@ func _can_begin(_world_position: Vector2) -> bool:
 
 
 func _finish(points: PackedVector2Array) -> void:
-	var origin: Vector2 = \
-			editor.viewport_handler.snap(TerrainPolygon.get_bounds(points).get_center())
+	var origin: Vector2 = editor.viewport_handler.snap(TerrainPolygon.get_bounds(points).get_center())
 	var object: GameObject = editor.object_handler.spawn(editor.tool_handler.armed.id, origin)
 	(object.shape as PolygonShape).set_rings([localize(points, origin)], [{}])
 	for property: ObjectProperty in object.properties:
@@ -35,21 +34,14 @@ func _finish(points: PackedVector2Array) -> void:
 			object.set_value(property.key, property.random_value())
 	
 	editor.object_handler.add_objects(
-			[object],
-			editor.level_handler.active_layer,
-			"Place %s" % editor.tool_handler.armed.display_name,
-			false,
+			[object], editor.level_handler.active_layer, "Place %s" % editor.tool_handler.armed.display_name, false
 	)
 
 
 func _stroke_changed() -> void:
 	var layer: LevelLayer = editor.level_handler.active_layer
 	var points: PackedVector2Array = get_preview_points()
-	if (
-			points.size() < PolygonShape.MIN_POINTS
-			or layer == null
-			or editor.tool_handler.armed == null
-	):
+	if points.size() < PolygonShape.MIN_POINTS or layer == null or editor.tool_handler.armed == null:
 		_clear_preview()
 		return
 	
