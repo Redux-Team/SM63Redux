@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dwvmlaafeq7ex"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/pink_tulip_flowers.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cfapwb7f3q6nr" path="res://assets/textures/objects/decoration/nature/pink_tulip_flowers.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-11, -4, 48, 48)
 
-[node name="PinkTulipFlowers" type="Node2D"]
+[node name="PinkTulipFlowers" type="Node2D" unique_id=1548324786]
 script = ExtResource("1")
 id = &"pink_tulip_flowers"
 display_name = "Pink Tulip Flowers"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Plants"
 order = 180
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=539929191]
 texture = ExtResource("2")

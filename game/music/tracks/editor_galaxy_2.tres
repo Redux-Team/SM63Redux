@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="MusicTrack" format=3]
+[gd_resource type="Resource" script_class="MusicTrack" format=3 uid="uid://cujli38aum6ox"]
 
-[ext_resource type="Script" path="res://game/music/music_track.gd" id="1_t"]
+[ext_resource type="Script" uid="uid://72cqfelfdlhl" path="res://game/music/music_track.gd" id="1_t"]
 
 [resource]
 script = ExtResource("1_t")

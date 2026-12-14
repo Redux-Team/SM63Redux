@@ -7,9 +7,9 @@
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="5_arn3y"]
 [ext_resource type="Texture2D" uid="uid://vukb3rdod02w" path="res://assets/textures/item/powerups/power_star_spin.png" id="6_2d31g"]
 [ext_resource type="Script" uid="uid://cf0fqotw8gu4p" path="res://util/2d/entity_check_area.gd" id="8_12xuk"]
-[ext_resource type="Material" path="res://game/props/cap_item/rainbow_effect.tres" id="effect"]
-[ext_resource type="Script" path="res://util/2d/sprite_outline.gd" id="outline_script"]
+[ext_resource type="Material" uid="uid://8nyreba77bnu" path="res://game/props/cap_item/rainbow_effect.tres" id="effect"]
 [ext_resource type="Material" path="res://game/props/cap_item/clear_outline.tres" id="outline_material"]
+[ext_resource type="Script" uid="uid://dqdwimgnxna1s" path="res://util/2d/sprite_outline.gd" id="outline_script"]
 
 [sub_resource type="Resource" id="Resource_ujwa1"]
 resource_name = "spin"
@@ -143,15 +143,14 @@ size = Vector2(10, 3)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exyw0"]
 size = Vector2(20, 23)
 
-[node name="PowerStar" type="CharacterBody2D" unique_id=1588442030 node_paths=PackedStringArray("sprite", "components_root", "outline")]
+[node name="PowerStar" type="CharacterBody2D" unique_id=1588442030 node_paths=PackedStringArray("outline", "sprite")]
 collision_layer = 0
 collision_mask = 514
 script = ExtResource("1_gjlyd")
 cap = &"Invincible"
 collect_sfx = ExtResource("2_0ic4k")
-sprite = NodePath("Sprite")
-components_root = NodePath("")
 outline = NodePath("Outline")
+sprite = NodePath("Sprite")
 
 [node name="Sprite" type="Node2D" parent="." unique_id=17007560]
 material = ExtResource("effect")
@@ -182,7 +181,7 @@ script = ExtResource("8_12xuk")
 [node name="CollisionShape2D" type="CollisionShape2D" parent="EntityCheckArea" unique_id=1252563327]
 shape = SubResource("RectangleShape2D_exyw0")
 
-[node name="Outline" type="Node" parent="." node_paths=PackedStringArray("root")]
+[node name="Outline" type="Node" parent="." unique_id=1775666952 node_paths=PackedStringArray("root")]
 script = ExtResource("outline_script")
 root = NodePath("../Sprite")
 material = ExtResource("outline_material")

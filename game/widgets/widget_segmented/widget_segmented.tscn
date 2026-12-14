@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bsse8lsglkax2"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_segmented/widget_segmented.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://drkmkqen28r31" path="res://game/widgets/widget_segmented/widget_segmented.gd" id="1_script"]
 
 [node name="WidgetSegmented" type="HBoxContainer" unique_id=1520331801 node_paths=PackedStringArray("label", "segments")]
 offset_right = 144.0

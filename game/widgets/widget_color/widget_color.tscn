@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://01ipw7n5s27i"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_color/widget_color.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bj2gyojmpnfxr" path="res://game/widgets/widget_color/widget_color.gd" id="1_script"]
 
-[node name="WidgetColor" type="HBoxContainer" node_paths=PackedStringArray("label", "button")]
+[node name="WidgetColor" type="HBoxContainer" unique_id=48418672 node_paths=PackedStringArray("label", "button")]
 offset_right = 144.0
 offset_bottom = 29.0
 size_flags_horizontal = 3
@@ -11,16 +11,16 @@ label = NodePath("Label")
 button = NodePath("Button")
 metadata/gdss_mode = 1
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1612595209]
 layout_mode = 2
 text = "color"
 metadata/gdss_overrides = "font_size: 24"
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=283600334]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Button" type="Button" parent="."]
+[node name="Button" type="Button" parent="." unique_id=371017407]
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 size_flags_vertical = 4

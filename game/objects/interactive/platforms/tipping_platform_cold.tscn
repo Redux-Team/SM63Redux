@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bxfcrlsq80nfk"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="Script" path="res://game/object/shapes/telescoping_shape.gd" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold_center.png" id="5"]
-[ext_resource type="Script" path="res://game/props/tipping/tipping_log.gd" id="6"]
-[ext_resource type="Script" path="res://util/2d/ride_area.gd" id="7"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold_ld.png" id="8"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cmerha3f3rw7u" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="Script" uid="uid://dcby08wy0wlup" path="res://game/object/shapes/telescoping_shape.gd" id="4"]
+[ext_resource type="Texture2D" uid="uid://bqb6yhetauu1e" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold_center.png" id="5"]
+[ext_resource type="Script" uid="uid://dhylcwhc7lj0p" path="res://game/props/tipping/tipping_log.gd" id="6"]
+[ext_resource type="Script" uid="uid://dvxkxevaf2f45" path="res://util/2d/ride_area.gd" id="7"]
+[ext_resource type="Texture2D" uid="uid://q8oipcmo03fn" path="res://assets/textures/objects/decoration/platform/tipping_platform_cold_ld.png" id="8"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("8")
@@ -24,70 +24,70 @@ member = &"disabled"
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_2"]
 resource_local_to_scene = true
-size = Vector2(36, 4)
+size = Vector2(64, 4)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
 resource_local_to_scene = true
-size = Vector2(36, 2)
+size = Vector2(64, 2)
 
-[node name="TippingPlatformCold" type="Node2D" node_paths=PackedStringArray("shape", "game_root")]
+[node name="TippingPlatformCold" type="Node2D" unique_id=59284256 node_paths=PackedStringArray("game_root", "shape")]
 script = ExtResource("1")
 id = &"tipping_platform_cold"
 display_name = "Tipping Platform (Cold)"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Platforms"
 biome = &"Snow"
 order = 901
 flags = 95
-icon = SubResource("IconAtlas")
-shape = NodePath("Shape")
-game_root = NodePath("Game")
 properties = Array[ExtResource("3")]([SubResource("Resource_1")])
+game_root = NodePath("Game")
+shape = NodePath("Shape")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("patch", "collision_shapes")]
+[node name="Shape" type="Node2D" parent="." unique_id=430927790 node_paths=PackedStringArray("patch", "collision_shapes")]
 script = ExtResource("4")
 patch = NodePath("Patch")
-default_units = 1
 max_units = 12
 collision_shapes = [NodePath("../Game/Body/Collision"), NodePath("../Game/RideArea/Collision")]
-collision_expand = -2
+collision_expand = -2.0
 
-[node name="Patch" type="NinePatchRect" parent="Shape"]
-offset_right = 66
-offset_bottom = 16
-mouse_filter = 2
+[node name="Patch" type="NinePatchRect" parent="Shape" unique_id=1163141709]
+offset_left = -33.0
+offset_top = -8.0
+offset_right = 33.0
+offset_bottom = 8.0
 texture = ExtResource("2")
 patch_margin_left = 17
 patch_margin_right = 17
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="Center" type="Sprite2D" parent="."]
+[node name="Center" type="Sprite2D" parent="." unique_id=1659536449]
 position = Vector2(0, 1)
 texture = ExtResource("5")
 
-[node name="Game" type="Node2D" parent="." node_paths=PackedStringArray("ride_area", "static_body")]
+[node name="Game" type="Node2D" parent="." unique_id=1793216289 node_paths=PackedStringArray("ride_area", "static_body")]
 script = ExtResource("6")
 ride_area = NodePath("RideArea")
 static_body = NodePath("Body")
 
-[node name="Body" type="StaticBody2D" parent="Game"]
+[node name="Body" type="StaticBody2D" parent="Game" unique_id=20722240]
 position = Vector2(0, 1)
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Game/Body"]
+[node name="Collision" type="CollisionShape2D" parent="Game/Body" unique_id=1099220293]
 position = Vector2(0, -4)
 shape = SubResource("RectangleShape2D_2")
 one_way_collision = true
 one_way_collision_margin = 8.0
 
-[node name="RideArea" type="Area2D" parent="Game"]
+[node name="RideArea" type="Area2D" parent="Game" unique_id=593957770]
 position = Vector2(0, 1)
 collision_layer = 0
 collision_mask = 264
 script = ExtResource("7")
 
-[node name="Collision" type="CollisionShape2D" parent="Game/RideArea"]
+[node name="Collision" type="CollisionShape2D" parent="Game/RideArea" unique_id=706381122]
 position = Vector2(0, -7)
 shape = SubResource("RectangleShape2D_3")

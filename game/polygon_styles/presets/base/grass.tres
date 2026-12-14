@@ -1,4 +1,4 @@
-[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3 uid="uid://ck5c1auerbyi8"]
+[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3 uid="uid://dct0ffmjmb0x5"]
 
 [ext_resource type="Script" uid="uid://dhanrju21nde2" path="res://game/polygon_styles/polygon_base_style.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://lwejtx4lbmrb" path="res://assets/textures/terrain/grass/terrain_grass_base.png" id="2"]

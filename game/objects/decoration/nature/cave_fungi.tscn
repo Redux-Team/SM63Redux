@@ -1,22 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xl6hcwi07kbl"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/cave_fungi.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cmvloi8mc77oy" path="res://assets/textures/objects/decoration/nature/cave_fungi.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-11, -17, 48, 48)
 
-[node name="CaveFungi" type="Node2D"]
+[node name="CaveFungi" type="Node2D" unique_id=2143320442]
 script = ExtResource("1")
 id = &"cave_fungi"
 display_name = "Cave Fungi"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cave"
 order = 120
-flags = 127
 browsable = false
-icon = SubResource("IconAtlas")
+flags = 127
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=39509606]
 texture = ExtResource("2")

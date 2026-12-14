@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlgjtkfxuiwp"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/small_cave_stalagmite.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dnir4u1ripm63" path="res://assets/textures/objects/decoration/nature/small_cave_stalagmite.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-12, -1, 48, 48)
 
-[node name="SmallCaveStalagmite" type="Node2D"]
+[node name="SmallCaveStalagmite" type="Node2D" unique_id=1759260570]
 script = ExtResource("1")
 id = &"small_cave_stalagmite"
 display_name = "Small Cave Stalagmite"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cave"
 order = 80
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1255280200]
 texture = ExtResource("2")

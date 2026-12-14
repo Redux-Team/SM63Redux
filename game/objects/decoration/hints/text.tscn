@@ -1,17 +1,15 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bii72vk8xxqke"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="Script" path="res://game/object/text_display.gd" id="4"]
-[ext_resource type="FontFile" path="res://assets/font/pixel_redux.fnt" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="Script" uid="uid://tsn54tkit4we" path="res://game/object/text_display.gd" id="4"]
+[ext_resource type="FontFile" uid="uid://cf4ehcuf6rt7p" path="res://assets/font/pixel_redux.fnt" id="5"]
 [ext_resource type="FontVariation" path="res://assets/font/pixel_redux_bold.tres" id="6"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/hints/text_ld.png" id="icon_texture"]
+[ext_resource type="Texture2D" uid="uid://eht6durujmn0" path="res://assets/textures/objects/decoration/hints/text_ld.png" id="icon_texture"]
 
-[sub_resource type="StyleBoxEmpty" id="StyleBox_margin"]
-content_margin_left = 4.0
-content_margin_top = 4.0
-content_margin_right = 4.0
-content_margin_bottom = 4.0
+[sub_resource type="AtlasTexture" id="IconAtlas"]
+atlas = ExtResource("icon_texture")
+region = Rect2(0, 0, 48, 48)
 
 [sub_resource type="Resource" id="Property_text"]
 script = ExtResource("3")
@@ -36,24 +34,25 @@ options = PackedStringArray("Pixel Redux")
 targets = Array[NodePath]([NodePath("Label")])
 method = &"set_font_index"
 
-[sub_resource type="AtlasTexture" id="IconAtlas"]
-atlas = ExtResource("icon_texture")
-region = Rect2(0, 0, 48, 48)
+[sub_resource type="StyleBoxEmpty" id="StyleBox_margin"]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 
-[node name="Text" type="Node2D"]
+[node name="Text" type="Node2D" unique_id=1934422129]
 script = ExtResource("1")
 id = &"text"
 display_name = "Text"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Hints"
 order = 10
-flags = 127
 inspect_transform = false
-icon = SubResource("IconAtlas")
+flags = 127
 properties = Array[ExtResource("3")]([SubResource("Property_text"), SubResource("Property_font")])
 
-[node name="Label" type="RichTextLabel" parent="."]
-script = ExtResource("4")
+[node name="Label" type="RichTextLabel" parent="." unique_id=870786355]
 process_mode = 3
 offset_right = 40.0
 offset_bottom = 16.0
@@ -62,5 +61,6 @@ theme_override_styles/normal = SubResource("StyleBox_margin")
 bbcode_enabled = true
 text = "Text"
 autowrap_mode = 0
+script = ExtResource("4")
 fonts = Array[Font]([ExtResource("5")])
 bold_fonts = Array[Font]([ExtResource("6")])

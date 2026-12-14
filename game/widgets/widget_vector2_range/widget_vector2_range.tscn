@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bpoyswk1a2qqn"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_vector2_range/widget_vector2_range.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://bnfhahuxlucwc" path="res://game/widgets/widget_vector2_range/widget_vector2_range.gd" id="1_script"]
 
-[node name="WidgetVector2Range" type="VBoxContainer" node_paths=PackedStringArray("label", "axes")]
+[node name="WidgetVector2Range" type="VBoxContainer" unique_id=838219366 node_paths=PackedStringArray("label", "axes")]
 offset_right = 144.0
 offset_bottom = 29.0
 size_flags_horizontal = 3
@@ -12,15 +12,15 @@ label = NodePath("Label")
 axes = NodePath("Margin/Axes")
 metadata/gdss_mode = 1
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=343979204]
 layout_mode = 2
 text = "vector"
 metadata/gdss_overrides = "font_size: 24"
 
-[node name="Margin" type="MarginContainer" parent="."]
+[node name="Margin" type="MarginContainer" parent="." unique_id=1242937268]
 layout_mode = 2
 theme_override_constants/margin_left = 12
 
-[node name="Axes" type="VBoxContainer" parent="Margin"]
+[node name="Axes" type="VBoxContainer" parent="Margin" unique_id=1825264640]
 layout_mode = 2
 theme_override_constants/separation = 2

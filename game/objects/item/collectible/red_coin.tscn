@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bhhiswa1n2wty"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/item/collectible/red_coin.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="PackedScene" path="res://game/props/coin/red_coin/red_coin.tscn" id="4"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://7kc25oiv28l1" path="res://assets/textures/item/collectible/red_coin.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://di4vwkiyscdbh" path="res://game/props/coin/red_coin/red_coin.tscn" id="4"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -19,22 +19,22 @@ default_value = "default"
 targets = Array[NodePath]([NodePath("Game")])
 member = &"group"
 
-[node name="RedCoin" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="RedCoin" type="Node2D" unique_id=1238818227 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"red_coin"
 display_name = "Red Coin"
+icon = SubResource("IconAtlas")
 category = &"Item"
 group = &"Collectible"
 order = 20
-flags = 31
-icon = SubResource("IconAtlas")
+properties = Array[ExtResource("3")]([SubResource("Resource_1")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
-properties = Array[ExtResource("3")]([SubResource("Resource_1")])
 
-[node name="Game" parent="." instance=ExtResource("4")]
+[node name="Game" parent="." unique_id=1503102903 instance=ExtResource("4")]
+group = &"default"
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=505192176 node_paths=PackedStringArray("source")]
 script = ExtResource("5")
 source = NodePath("../Game")
 prefer_icon = false

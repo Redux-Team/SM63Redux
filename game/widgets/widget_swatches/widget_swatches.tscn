@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c7s2oc7rnj20r"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_swatches/widget_swatches.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://mrqcyhq4dt43" path="res://game/widgets/widget_swatches/widget_swatches.gd" id="1_script"]
 
 [node name="WidgetSwatches" type="HBoxContainer" unique_id=1520331901 node_paths=PackedStringArray("label", "swatches")]
 offset_right = 144.0

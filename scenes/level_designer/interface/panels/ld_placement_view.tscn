@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://de0fiunbuwssx"]
 
-[node name="PlacementView" type="MarginContainer"]
-custom_minimum_size = Vector2(220, 0)
+[node name="PlacementView" type="MarginContainer" unique_id=1282303849]
 visible = false
+custom_minimum_size = Vector2(220, 0)
 offset_right = 40.0
 offset_bottom = 40.0
 theme_override_constants/margin_left = 12
@@ -10,17 +10,17 @@ theme_override_constants/margin_top = 12
 theme_override_constants/margin_right = 12
 theme_override_constants/margin_bottom = 12
 
-[node name="VBoxContainer" type="VBoxContainer" parent="."]
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=662728920]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 0
 
-[node name="EmptyLabel" type="Label" parent="VBoxContainer"]
+[node name="EmptyLabel" type="Label" parent="VBoxContainer" unique_id=1487243695]
 layout_mode = 2
 text = "Nothing to adjust for this object"
 horizontal_alignment = 1
 metadata/gdss_classes = PackedStringArray("Mute")
 
-[node name="Fields" type="VBoxContainer" parent="VBoxContainer"]
+[node name="Fields" type="VBoxContainer" parent="VBoxContainer" unique_id=2045702299]
 layout_mode = 2
 size_flags_horizontal = 3

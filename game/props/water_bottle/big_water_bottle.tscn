@@ -36,7 +36,6 @@ shape = SubResource("RectangleShape2D_hle02")
 
 [node name="ParticleEmitter" type="CPUParticles2D" parent="." unique_id=1980979551]
 emitting = false
-amount = 6
 texture = ExtResource("6_8vyn5")
 lifetime = 0.5
 one_shot = true

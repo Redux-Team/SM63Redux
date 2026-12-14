@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ckcfr12712t0b"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/medium_cherry_tree.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b4sajfeqhnpdg" path="res://assets/textures/objects/decoration/nature/medium_cherry_tree.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(1, 9, 48, 48)
 
-[node name="MediumCherryTree" type="Node2D"]
+[node name="MediumCherryTree" type="Node2D" unique_id=100043965]
 script = ExtResource("1")
 id = &"medium_cherry_tree"
 display_name = "Medium Cherry Tree"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cherry"
 order = 20
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=329355927]
 texture = ExtResource("2")

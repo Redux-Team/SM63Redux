@@ -1,6 +1,6 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://diur27dt0062g"]
 
-[node name="SectionHeader" type="Label"]
+[node name="SectionHeader" type="Label" unique_id=1670234156]
 custom_minimum_size = Vector2(0, 20)
 size_flags_vertical = 8
 text = "Section"

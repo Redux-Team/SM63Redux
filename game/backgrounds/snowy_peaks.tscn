@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ocs0tp13qw5n"]
 
 [ext_resource type="Script" uid="uid://t463o2ocnavq" path="res://util/background/background.gd" id="1_bg"]
 [ext_resource type="Script" uid="uid://bch8jy3lorqya" path="res://util/background/background_layer.gd" id="2_layer"]
@@ -20,22 +20,22 @@ fill_to = Vector2(0, 0)
 resource_name = "Far Mountains"
 script = ExtResource("3_layer2d")
 texture = ExtResource("t1")
-scroll_rate = Vector2(0.03, 0)
 layer_name = "Far Mountains"
+scroll_rate = Vector2(0.03, 0)
 
 [sub_resource type="Resource" id="Mid"]
 resource_name = "Mountains"
 script = ExtResource("3_layer2d")
 texture = ExtResource("t2")
-scroll_rate = Vector2(0.06, 0)
 layer_name = "Mountains"
+scroll_rate = Vector2(0.06, 0)
 
 [sub_resource type="Resource" id="Near"]
 resource_name = "Snowy Hills"
 script = ExtResource("3_layer2d")
 texture = ExtResource("t3")
-scroll_rate = Vector2(0.09, 0)
 layer_name = "Snowy Hills"
+scroll_rate = Vector2(0.09, 0)
 
 [sub_resource type="Resource" id="Peaks"]
 resource_name = "Peaks"
@@ -43,7 +43,7 @@ script = ExtResource("4_group")
 layers = Array[ExtResource("2_layer")]([SubResource("Far"), SubResource("Mid"), SubResource("Near")])
 layer_name = "Peaks"
 
-[node name="SnowyPeaks" type="CanvasLayer"]
+[node name="SnowyPeaks" type="CanvasLayer" unique_id=1513950589]
 layer = -10
 script = ExtResource("1_bg")
 background_texture = SubResource("GradientTexture2D_sky")

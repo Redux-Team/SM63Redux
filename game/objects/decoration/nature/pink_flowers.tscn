@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bfnkgkq7yjt3s"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/pink_flowers.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://lavy7rkcjnkh" path="res://assets/textures/objects/decoration/nature/pink_flowers.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-15, -11, 48, 48)
 
-[node name="PinkFlowers" type="Node2D"]
+[node name="PinkFlowers" type="Node2D" unique_id=1456859005]
 script = ExtResource("1")
 id = &"pink_flowers"
 display_name = "Pink Flowers"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Plants"
 order = 50
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=461906725]
 texture = ExtResource("2")

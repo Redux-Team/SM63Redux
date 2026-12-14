@@ -14,6 +14,12 @@
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
 
+[sub_resource type="Resource" id="RigClip_Sprite_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+fps = 12.0
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_k3up7"]
 atlas = ExtResource("3_aa8gu")
 region = Rect2(0, 0, 16, 16)
@@ -59,7 +65,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_2c2xh")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 12.0
 }]
@@ -78,13 +84,7 @@ colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
 [sub_resource type="CircleShape2D" id="CircleShape2D_olrdk"]
 radius = 8.062258
 
-[sub_resource type="Resource" id="RigClip_Sprite_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-fps = 12.0
-
-[node name="YellowCoin" type="CharacterBody2D" unique_id=187434736 node_paths=PackedStringArray("particle_emitter", "sfx_player", "entity_check_area", "gravity_component", "sprite", "water_check", "components_root")]
+[node name="YellowCoin" type="CharacterBody2D" unique_id=187434736 node_paths=PackedStringArray("particle_emitter", "sfx_player", "entity_check_area", "gravity_component", "sprite", "components_root", "water_check")]
 collision_layer = 0
 collision_mask = 0
 script = ExtResource("1_k3up7")
@@ -93,8 +93,8 @@ sfx_player = NodePath("AudioStreamPlayer2D")
 entity_check_area = NodePath("EntityCheckArea")
 gravity_component = NodePath("Components/GravityComponent")
 sprite = NodePath("Sprite")
-water_check = NodePath("WaterCheckArea")
 components_root = NodePath("Components")
+water_check = NodePath("WaterCheckArea")
 
 [node name="Components" type="Node" parent="." unique_id=1587467096]
 
@@ -119,8 +119,11 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=629887624]
 use_parent_material = true
+texture = ExtResource("3_aa8gu")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_u2fme")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://biebau5gkyju0"]
+[gd_scene format=3 uid="uid://bw3o61x3tys33"]
 
 [ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bmbxmtxdvm3xj" path="res://assets/textures/objects/decoration/hints/snowy_arrow_sign_ld.png" id="2"]

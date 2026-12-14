@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="PolygonDecorationStyle" format=3]
+[gd_resource type="Resource" script_class="PolygonDecorationStyle" format=3 uid="uid://b25a4xawrwrbs"]
 
-[ext_resource type="Script" path="res://game/polygon_styles/polygon_decoration_style.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_1.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_2.png" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_3.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_4.png" id="5"]
+[ext_resource type="Script" uid="uid://cjiub5xohtsvk" path="res://game/polygon_styles/polygon_decoration_style.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cw0t5jwemniys" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_1.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://dtxdwmowmg18b" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_2.png" id="3"]
+[ext_resource type="Texture2D" uid="uid://sfsbwj8x4y3d" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_3.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://cetpm6bacmf68" path="res://assets/textures/terrain/jungle/terrain_jungle_decoration_4.png" id="5"]
 
 [resource]
 script = ExtResource("1")

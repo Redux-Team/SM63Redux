@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://wmcd8g1icne2"]
 
 [ext_resource type="Script" uid="uid://r3hrc17jueop" path="res://util/2d/water_splash/water_splash.gd" id="1_splash"]
 [ext_resource type="AudioStream" uid="uid://ble2ga1x51x4r" path="res://assets/sfx/water/splash_small_0.wav" id="4_small_0"]
@@ -23,7 +23,7 @@ streams_count = 2
 stream_0/stream = ExtResource("8_big_0")
 stream_1/stream = ExtResource("9_big_1")
 
-[node name="WaterSplash" type="Node2D"]
+[node name="WaterSplash" type="Node2D" unique_id=1932691970]
 script = ExtResource("1_splash")
 small_sound = SubResource("AudioStreamRandomizer_small")
 medium_sound = SubResource("AudioStreamRandomizer_medium")

@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c6m3y4ayn0ewi"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/golden_lotus_flower.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://brqebenvwnfd7" path="res://assets/textures/objects/decoration/nature/golden_lotus_flower.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-12, -4, 48, 48)
 
-[node name="GoldenLotusFlower" type="Node2D"]
+[node name="GoldenLotusFlower" type="Node2D" unique_id=1158424394]
 script = ExtResource("1")
 id = &"golden_lotus_flower"
 display_name = "Golden Lotus Flower"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Plants"
 order = 170
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=25899010]
 texture = ExtResource("2")

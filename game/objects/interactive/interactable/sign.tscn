@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://brswf8v0lbs3i"]
+[gd_scene format=3 uid="uid://dwqq3fgqgpecn"]
 
 [ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://dcoump5mt4pp3" path="res://assets/textures/objects/interactive/interactable/sign.png" id="2"]
@@ -34,6 +34,20 @@ placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wav
 targets = Array[NodePath]([NodePath("Talkable")])
 member = &"text"
 
+[sub_resource type="Resource" id="Property_speed"]
+script = ExtResource("prop")
+key = &"text_speed"
+label = "Speed"
+group = &"Character"
+default_value = 1.0
+hidden = true
+min_value = 0.25
+max_value = 8.0
+step = 0.25
+value_format = "%sx"
+targets = Array[NodePath]([NodePath("Talkable")])
+member = &"text_speed"
+
 [sub_resource type="Resource" id="Property_align"]
 script = ExtResource("prop")
 key = &"text_align"
@@ -45,20 +59,6 @@ hidden = true
 options = PackedStringArray("Left", "Center", "Right")
 targets = Array[NodePath]([NodePath("Talkable")])
 member = &"text_align"
-
-[sub_resource type="Resource" id="Property_speed"]
-script = ExtResource("prop")
-key = &"text_speed"
-label = "Speed"
-group = &"Character"
-default_value = 1.0
-hidden = true
-min_value = 0.25
-max_value = 8.0
-value_format = "%sx"
-step = 0.25
-targets = Array[NodePath]([NodePath("Talkable")])
-member = &"text_speed"
 
 [node name="Sign" type="Node2D" unique_id=35024462]
 script = ExtResource("1")

@@ -1,22 +1,22 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://0n7te2wffewb"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/small_daisy_bush.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/medium_daisy_flower_bush.png" id="3"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c50sh5dmmoint" path="res://assets/textures/objects/decoration/nature/small_daisy_bush.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://d0hrnsv11u6h0" path="res://assets/textures/objects/decoration/nature/medium_daisy_flower_bush.png" id="3"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -6, 48, 48)
 
-[node name="MediumDaisyFlowerBush" type="Node2D"]
+[node name="MediumDaisyFlowerBush" type="Node2D" unique_id=357284179]
 script = ExtResource("1")
 id = &"medium_daisy_flower_bush"
 display_name = "Medium Daisy Flower Bush"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cherry"
 order = 80
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=705132164]
 texture = ExtResource("3")

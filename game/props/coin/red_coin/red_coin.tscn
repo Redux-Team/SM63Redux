@@ -53,18 +53,20 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_4n0tu")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 12.0
 }]
 
 [node name="RedCoin" unique_id=187434736 node_paths=PackedStringArray("all_collected_sfx", "collect_label") instance=ExtResource("1_qed2w")]
 script = ExtResource("2_c4m15")
-group = "default"
 all_collected_sfx = NodePath("AllCollected")
 collect_label = NodePath("CollectLabel")
 
-[node name="Layer" parent="Sprite"]
+[node name="Layer" parent="Sprite" parent_id_path=PackedInt32Array(1781944590) index="0"]
+texture = ExtResource("2_y2pdo")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
 frames = SubResource("SpriteFrames_e1rsr")
 
 [node name="ParticleEmitter" parent="." index="3" unique_id=1981334313]

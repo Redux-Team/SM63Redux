@@ -13,6 +13,11 @@ _limits = [0.0, 1.0, 100.0, 300.0]
 _data = [Vector2(100, 0), 0.0, 0.0, 0, 0, Vector2(162.87425, 0), 0.0, 0.0, 0, 0, Vector2(300, 1), 0.0, 0.0, 0, 0]
 point_count = 3
 
+[sub_resource type="Resource" id="RigClip_Sprite_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_pu6v3"]
 atlas = ExtResource("3_840lj")
 region = Rect2(0, 0, 32, 32)
@@ -58,17 +63,12 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_o5fuw")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_pu6v3"]
-
-[sub_resource type="Resource" id="RigClip_Sprite_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
 
 [node name="SpinningHeart" type="Node2D" unique_id=269226622 node_paths=PackedStringArray("sprite", "heal_sfx")]
 script = ExtResource("1_pu6v3")
@@ -83,9 +83,12 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=76381274]
 self_modulate = Color(1, 1, 1, 0.64705884)
 use_parent_material = true
+texture = ExtResource("3_840lj")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_2s1uc")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

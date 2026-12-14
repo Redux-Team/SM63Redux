@@ -996,8 +996,6 @@ mouse_filter = 2
 
 [node name="VersionLabel" type="RichTextLabel" parent="VersionContainer/HBoxContainer" unique_id=37723643]
 layout_mode = 2
-theme_override_colors/default_color = Color(1, 1, 1, 0.6)
-theme_override_fonts/normal_font = ExtResource("16_otspg")
 bbcode_enabled = true
 text = "[font_size=14]v[/font_size]0.2.0"
 fit_content = true
@@ -1013,9 +1011,6 @@ mouse_filter = 2
 
 [node name="VersionLabel2" type="Label" parent="VersionContainer/HBoxContainer" unique_id=1990214281]
 layout_mode = 2
-theme_override_colors/font_color = Color(1, 1, 1, 0.6)
-theme_override_fonts/font = ExtResource("16_otspg")
-theme_override_font_sizes/font_size = 20
 text = "Redux team"
 horizontal_alignment = 2
 vertical_alignment = 2

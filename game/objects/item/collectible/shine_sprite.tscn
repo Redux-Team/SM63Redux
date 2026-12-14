@@ -1,11 +1,11 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://lipqt2lrkoxa"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/item/collectible/shine_sprite.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="PackedScene" path="res://game/props/shine_sprite/shine_sprite.tscn" id="4"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
-[ext_resource type="Script" path="res://game/object/value_badge.gd" id="6"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://6x6lxccsh6al" path="res://assets/textures/item/collectible/shine_sprite.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://bxw7cesbs6opy" path="res://game/props/shine_sprite/shine_sprite.tscn" id="4"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="5"]
+[ext_resource type="Script" uid="uid://cvl6pooqd6hoq" path="res://game/object/value_badge.gd" id="6"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -30,27 +30,26 @@ group = &"Behavior"
 type = 0
 default_value = true
 
-[node name="ShineSprite" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="ShineSprite" type="Node2D" unique_id=2086800386 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"shine_sprite"
 display_name = "Shine Sprite"
+icon = SubResource("IconAtlas")
 category = &"Item"
 group = &"Collectible"
 order = 50
-flags = 31
-icon = SubResource("IconAtlas")
+properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
-properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 
-[node name="Game" parent="." instance=ExtResource("4")]
+[node name="Game" parent="." unique_id=195333755 instance=ExtResource("4")]
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=1047183386 node_paths=PackedStringArray("source")]
 script = ExtResource("5")
 source = NodePath("../Game")
 prefer_icon = false
 
-[node name="Badge" type="Node2D" parent="Editor"]
+[node name="Badge" type="Node2D" parent="Editor" unique_id=1390668196]
 z_index = 5
 position = Vector2(0, -24)
 script = ExtResource("6")

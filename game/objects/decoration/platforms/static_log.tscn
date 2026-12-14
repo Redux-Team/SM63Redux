@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://82mf6nnlui6t"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/static_log.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://eg3jm1ifajro" path="res://assets/textures/objects/decoration/platform/static_log.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -10,25 +10,25 @@ region = Rect2(-15, -11, 48, 48)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 size = Vector2(16, 19)
 
-[node name="StaticLog" type="Node2D" node_paths=PackedStringArray("game_root")]
+[node name="StaticLog" type="Node2D" unique_id=829662745 node_paths=PackedStringArray("game_root")]
 script = ExtResource("1")
 id = &"static_log"
 display_name = "Static Log"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Platforms"
 order = 160
 flags = 127
-icon = SubResource("IconAtlas")
 game_root = NodePath("Game")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1517360305]
 texture = ExtResource("2")
 
-[node name="Game" type="StaticBody2D" parent="."]
+[node name="Game" type="StaticBody2D" parent="." unique_id=1138398830]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Game"]
+[node name="Collision" type="CollisionShape2D" parent="Game" unique_id=1602799186]
 position = Vector2(0, 2)
 shape = SubResource("RectangleShape2D_1")
 one_way_collision = true

@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cwmxgyj7bdfko"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/rotating_log.png" id="2"]
-[ext_resource type="Script" path="res://game/object/shapes/telescoping_shape.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/rotating_log_center.png" id="4"]
-[ext_resource type="Script" path="res://game/props/rotating_log/rotating_log.gd" id="5"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/platform/rotating_log_ld.png" id="6"]
-[ext_resource type="Script" path="res://game/props/rotating_log/rotating_log_preview.gd" id="7"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://djm1torl70def" path="res://assets/textures/objects/decoration/platform/rotating_log.png" id="2"]
+[ext_resource type="Script" uid="uid://dcby08wy0wlup" path="res://game/object/shapes/telescoping_shape.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://brraxgulqctod" path="res://assets/textures/objects/decoration/platform/rotating_log_center.png" id="4"]
+[ext_resource type="Script" uid="uid://dyafr57h4w3nb" path="res://game/props/rotating_log/rotating_log.gd" id="5"]
+[ext_resource type="Texture2D" uid="uid://ola1dbcoju0j" path="res://assets/textures/objects/decoration/platform/rotating_log_ld.png" id="6"]
+[ext_resource type="Script" uid="uid://c6wqxeglqgltx" path="res://game/props/rotating_log/rotating_log_preview.gd" id="7"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("6")
@@ -14,53 +14,53 @@ region = Rect2(0, 0, 48, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_1"]
 resource_local_to_scene = true
-size = Vector2(32, 10)
+size = Vector2(54, 10)
 
-[node name="RotatingLog" type="Node2D" node_paths=PackedStringArray("shape", "game_root", "editor_root")]
+[node name="RotatingLog" type="Node2D" unique_id=1198351311 node_paths=PackedStringArray("game_root", "editor_root", "shape")]
 script = ExtResource("1")
 id = &"rotating_log"
 display_name = "Rotating Log"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Gizmos"
 order = 900
 flags = 127
-icon = SubResource("IconAtlas")
-shape = NodePath("Shape")
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
+shape = NodePath("Shape")
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=1400557232 node_paths=PackedStringArray("source")]
 script = ExtResource("7")
 source = NodePath("../Shape/Patch")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("patch", "collision_shapes")]
+[node name="Shape" type="Node2D" parent="." unique_id=1601293636 node_paths=PackedStringArray("patch", "collision_shapes")]
 script = ExtResource("3")
 patch = NodePath("Patch")
-default_units = 1
 max_units = 64
 collision_shapes = [NodePath("../Game/Body/Collision")]
-collision_expand = -4
+collision_expand = -4.0
 
-[node name="Patch" type="NinePatchRect" parent="Shape"]
-offset_right = 58
-offset_bottom = 14
-mouse_filter = 2
+[node name="Patch" type="NinePatchRect" parent="Shape" unique_id=1541696633]
+offset_left = -29.0
+offset_top = -7.0
+offset_right = 29.0
+offset_bottom = 7.0
 texture = ExtResource("2")
 patch_margin_left = 18
 patch_margin_right = 18
 axis_stretch_horizontal = 1
 axis_stretch_vertical = 1
 
-[node name="Center" type="Sprite2D" parent="."]
+[node name="Center" type="Sprite2D" parent="." unique_id=868765193]
 position = Vector2(0, 1)
 texture = ExtResource("4")
 
-[node name="Game" type="Node2D" parent="."]
+[node name="Game" type="Node2D" parent="." unique_id=817588128]
 script = ExtResource("5")
 
-[node name="Body" type="StaticBody2D" parent="Game"]
+[node name="Body" type="StaticBody2D" parent="Game" unique_id=1000288983]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Game/Body"]
+[node name="Collision" type="CollisionShape2D" parent="Game/Body" unique_id=1901837354]
 shape = SubResource("RectangleShape2D_1")

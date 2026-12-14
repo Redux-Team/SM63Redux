@@ -1,4 +1,4 @@
-[gd_scene format=3 uid="uid://d20bru484hmte"]
+[gd_scene format=3 uid="uid://b173k5s1uawj7"]
 
 [ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bvhnsfmnwobe3" path="res://assets/textures/objects/interactive/warps/pipe.png" id="2"]

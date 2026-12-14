@@ -1,14 +1,14 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dh3golq8qksv7"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/add.svg" id="1_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/up.svg" id="2_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/down.svg" id="3_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/remove.svg" id="4_r"]
+[ext_resource type="Texture2D" uid="uid://boi5n5utdpqmj" path="res://assets/textures/level_designer/ui_icons/add.svg" id="1_r"]
+[ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="2_r"]
+[ext_resource type="Texture2D" uid="uid://dtcx7p5e7ovqf" path="res://assets/textures/level_designer/ui_icons/down.svg" id="3_r"]
+[ext_resource type="Texture2D" uid="uid://bfddipbluy8s3" path="res://assets/textures/level_designer/ui_icons/remove.svg" id="4_r"]
 [ext_resource type="Texture2D" uid="uid://duoeaneyqnaw0" path="res://assets/textures/level_designer/ui_icons/folder.svg" id="5_r"]
 
-[node name="LayersView" type="MarginContainer"]
-custom_minimum_size = Vector2(290, 0)
+[node name="LayersView" type="MarginContainer" unique_id=1389247075]
 visible = false
+custom_minimum_size = Vector2(290, 0)
 offset_right = 40.0
 offset_bottom = 40.0
 theme_override_constants/margin_left = 8
@@ -16,17 +16,17 @@ theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="Body" type="VBoxContainer" parent="."]
+[node name="Body" type="VBoxContainer" parent="." unique_id=1074351339]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Toolbar" type="HBoxContainer" parent="Body"]
+[node name="Toolbar" type="HBoxContainer" parent="Body" unique_id=1302739792]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="AddButton" type="Button" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="AddButton" type="Button" parent="Body/Toolbar" unique_id=1681155178]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("1_r")
@@ -34,9 +34,9 @@ expand_icon = true
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="GroupButton" type="Button" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="GroupButton" type="Button" parent="Body/Toolbar" unique_id=1456537378]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("5_r")
@@ -44,9 +44,9 @@ expand_icon = true
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="MoveUpButton" type="Button" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="MoveUpButton" type="Button" parent="Body/Toolbar" unique_id=2126626094]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("2_r")
@@ -54,9 +54,9 @@ expand_icon = true
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="MoveDownButton" type="Button" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="MoveDownButton" type="Button" parent="Body/Toolbar" unique_id=739767120]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("3_r")
@@ -64,9 +64,9 @@ expand_icon = true
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="RemoveButton" type="Button" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="RemoveButton" type="Button" parent="Body/Toolbar" unique_id=646323986]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 size_flags_vertical = 4
 focus_mode = 0
 icon = ExtResource("4_r")
@@ -74,23 +74,23 @@ expand_icon = true
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon", "Danger")
 
-[node name="Gap" type="Control" parent="Body/Toolbar"]
-layout_mode = 2
+[node name="Gap" type="Control" parent="Body/Toolbar" unique_id=1903826412]
 custom_minimum_size = Vector2(6, 0)
+layout_mode = 2
 mouse_filter = 2
 
-[node name="CountLabel" type="Label" parent="Body"]
-layout_mode = 2
+[node name="CountLabel" type="Label" parent="Body" unique_id=1819832832]
 modulate = Color(1, 1, 1, 0.55)
+layout_mode = 2
 horizontal_alignment = 1
 metadata/gdss_classes = PackedStringArray("Mute")
 
-[node name="DetailInset" type="PanelContainer" parent="Body"]
+[node name="DetailInset" type="PanelContainer" parent="Body" unique_id=2007132941]
 layout_mode = 2
 size_flags_vertical = 3
 metadata/gdss_classes = PackedStringArray("Card")
 
-[node name="Rows" type="VBoxContainer" parent="Body/DetailInset"]
+[node name="Rows" type="VBoxContainer" parent="Body/DetailInset" unique_id=678250599]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 8

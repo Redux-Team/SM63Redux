@@ -16,7 +16,6 @@ size = Vector2(20, 12)
 collision_layer = 0
 collision_mask = 514
 script = ExtResource("1_saqq8")
-grant_nozzle = 1
 components_root = NodePath("Components/GravityComponent")
 
 [node name="SmartSprite2D" type="Sprite2D" parent="." unique_id=857828210]

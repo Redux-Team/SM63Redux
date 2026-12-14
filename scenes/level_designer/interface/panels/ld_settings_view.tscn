@@ -1,17 +1,18 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dvcxn3exceuc8"]
 
-[ext_resource type="PackedScene" path="res://scenes/settings_screen/settings_screen.tscn" id="1_r"]
+[ext_resource type="PackedScene" uid="uid://5ihpqfwwsxbo" path="res://scenes/settings_screen/settings_screen.tscn" id="1_r"]
 
-[node name="SettingsView" type="Control"]
+[node name="SettingsView" type="Control" unique_id=1380705132]
 visible = false
+layout_mode = 3
+anchors_preset = 0
 offset_right = 40.0
 offset_bottom = 40.0
-custom_minimum_size = Vector2(0, 0)
 
-[node name="SettingsScreen" parent="." instance=ExtResource("1_r")]
+[node name="SettingsScreen" parent="." unique_id=1790920643 instance=ExtResource("1_r")]
 layout_mode = 1
 
-[node name="ExitButton" type="Button" parent="."]
+[node name="ExitButton" type="Button" parent="." unique_id=1464042093]
 layout_mode = 0
 text = "Exit to Title"
 metadata/gdss_classes = PackedStringArray("GenericButton")

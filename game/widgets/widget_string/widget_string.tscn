@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://dlkibbn8x2avm"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_string/widget_string.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://4jqx2226cdqb" path="res://game/widgets/widget_string/widget_string.gd" id="1_script"]
 
-[node name="WidgetString" type="HBoxContainer" node_paths=PackedStringArray("label", "line_edit")]
+[node name="WidgetString" type="HBoxContainer" unique_id=146162912 node_paths=PackedStringArray("label", "line_edit")]
 offset_right = 144.0
 offset_bottom = 29.0
 size_flags_horizontal = 3
@@ -11,17 +11,18 @@ label = NodePath("Label")
 line_edit = NodePath("LineEdit")
 metadata/gdss_mode = 1
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=1905922096]
 layout_mode = 2
 text = "string"
 metadata/gdss_overrides = "font_size: 24"
 
-[node name="Control" type="Control" parent="."]
+[node name="Control" type="Control" parent="." unique_id=1806286445]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="LineEdit" type="LineEdit" parent="."]
+[node name="LineEdit" type="LineEdit" parent="." unique_id=983779453]
+custom_minimum_size = Vector2(120, 0)
 layout_mode = 2
 size_flags_vertical = 4
-custom_minimum_size = Vector2(120, 0)
+mouse_default_cursor_shape = 0
 metadata/gdss_classes = PackedStringArray("InputField")

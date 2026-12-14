@@ -1,7 +1,5 @@
 [gd_scene format=3 uid="uid://kbh00qr7ptb0"]
 
-[ext_resource type="FontFile" uid="uid://cf4ehcuf6rt7p" path="res://assets/font/pixel_redux.fnt" id="1_eii55"]
-[ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="1_skb2b"]
 [ext_resource type="Script" uid="uid://bjig2y52v1jnp" path="res://dev/debug_overlay/hardware.gd" id="3_tl1ce"]
 [ext_resource type="Script" uid="uid://cunqbbo1l5dfc" path="res://dev/debug_overlay/profile.gd" id="4_a3h30"]
 [ext_resource type="Script" uid="uid://5kwl53ml1k3b" path="res://dev/debug_overlay/input.gd" id="6_2p8dq"]
@@ -32,16 +30,12 @@ metadata/gdss_mode = 3
 
 [node name="RichTextLabel" type="RichTextLabel" parent="DebugRoot/Hardware" unique_id=734050812]
 layout_mode = 2
-theme_override_fonts/normal_font = ExtResource("1_skb2b")
 text = "debug menu: f3"
 fit_content = true
 
 [node name="Hardware" type="RichTextLabel" parent="DebugRoot/Hardware" unique_id=1741268651]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/normal_font = ExtResource("1_eii55")
-theme_override_fonts/bold_font = ExtResource("1_skb2b")
-theme_override_font_sizes/normal_font_size = 6
 bbcode_enabled = true
 text = "[b]hardware[/b]
 "
@@ -64,9 +58,6 @@ metadata/gdss_mode = 3
 [node name="Profile" type="RichTextLabel" parent="DebugRoot/Hardware" unique_id=1688609327]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/normal_font = ExtResource("1_eii55")
-theme_override_fonts/bold_font = ExtResource("1_skb2b")
-theme_override_font_sizes/normal_font_size = 6
 bbcode_enabled = true
 text = "[b]profile[/b]"
 fit_content = true
@@ -88,9 +79,6 @@ metadata/gdss_mode = 3
 [node name="Input" type="RichTextLabel" parent="DebugRoot/Hardware" unique_id=923688664]
 layout_mode = 2
 mouse_filter = 2
-theme_override_fonts/normal_font = ExtResource("1_eii55")
-theme_override_fonts/bold_font = ExtResource("1_skb2b")
-theme_override_font_sizes/normal_font_size = 6
 bbcode_enabled = true
 text = "[b]input[/b]"
 fit_content = true

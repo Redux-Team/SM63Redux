@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b1mtxtu5l88va"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/big_jungle_tree.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cy1vr4bx0oy36" path="res://assets/textures/objects/decoration/nature/big_jungle_tree.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(8, 17, 48, 48)
 
-[node name="BigJungleTree" type="Node2D"]
+[node name="BigJungleTree" type="Node2D" unique_id=1528609738]
 script = ExtResource("1")
 id = &"big_jungle_tree"
 display_name = "Big Jungle Tree"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Jungle"
 order = 10
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=320307372]
 texture = ExtResource("2")

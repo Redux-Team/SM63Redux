@@ -50,7 +50,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_d7sja")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 12.0
 }]
@@ -60,7 +60,10 @@ coin_amount = 5
 power_amount = 10
 fludd_power_amount = 100.0
 
-[node name="Layer" parent="Sprite"]
+[node name="Layer" parent="Sprite" parent_id_path=PackedInt32Array(1781944590) index="0"]
+texture = ExtResource("3_jldnt")
+region_enabled = true
+region_rect = Rect2(0, 0, 16, 16)
 frames = SubResource("SpriteFrames_sbsd4")
 
 [node name="ParticleEmitter" parent="." index="3" unique_id=1981334313]

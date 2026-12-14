@@ -21,7 +21,6 @@
 [ext_resource type="Texture2D" uid="uid://bcwxbcnfeorko" path="res://assets/textures/level_designer/ui_icons/parallax.svg" id="19_r"]
 [ext_resource type="Texture2D" uid="uid://c3wjnompc3ko1" path="res://assets/textures/level_designer/ui_icons/modulate.svg" id="20_r"]
 [ext_resource type="Script" uid="uid://buc7q8erxg4jo" path="res://scenes/level_designer/interface/ld_hotbar_slot.gd" id="21_r"]
-[ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="22_jqau8"]
 [ext_resource type="Texture2D" uid="uid://c6nnr2y5wa4kb" path="res://assets/textures/level_designer/ui_icons/obj_browser.svg" id="22_r"]
 [ext_resource type="Texture2D" uid="uid://b2rthm7cwu5f7" path="res://assets/textures/level_designer/ui_icons/properties.svg" id="23_r"]
 [ext_resource type="Texture2D" uid="uid://bab4d65df10qt" path="res://assets/textures/level_designer/ui_icons/select.svg" id="24_r"]
@@ -46,6 +45,7 @@
 [ext_resource type="Texture2D" uid="uid://dt8c6fyko40cw" path="res://assets/textures/level_designer/ui_icons/grid.svg" id="grid_r"]
 
 [node name="Chrome" type="Panel" unique_id=2092673143]
+anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -283,7 +283,6 @@ metadata/gdss_classes = PackedStringArray("IconButton")
 [node name="LayerName" type="Label" parent="LayerVisualsHBox/LayerBar/LayerNav" unique_id=1669675165]
 custom_minimum_size = Vector2(46, 0)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("22_jqau8")
 text = "Layer 0"
 horizontal_alignment = 1
 

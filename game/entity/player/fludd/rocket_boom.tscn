@@ -57,7 +57,6 @@ jet_trail = NodePath("JetTrail")
 texture_filter = 1
 script = ExtResource("4_particles")
 sprite_frames = SubResource("SpriteFrames_splash")
-amount = 8
 emission_radius = 4.0
 spread_mode = 1
 spread = 180.0
@@ -71,7 +70,7 @@ speed_scale_min = 0.8
 speed_scale_max = 1.2
 random_flip = true
 
-[node name="DownTrail" type="Node2D" parent="."]
+[node name="DownTrail" type="Node2D" parent="." unique_id=2105084075]
 texture_filter = 1
 script = ExtResource("4_particles")
 sprite_frames = SubResource("SpriteFrames_splash")
@@ -89,7 +88,7 @@ speed_scale_min = 0.9
 speed_scale_max = 1.2
 random_flip = true
 
-[node name="JetTrail" type="Node2D" parent="."]
+[node name="JetTrail" type="Node2D" parent="." unique_id=1536073272]
 texture_filter = 1
 script = ExtResource("4_particles")
 sprite_frames = SubResource("SpriteFrames_splash")

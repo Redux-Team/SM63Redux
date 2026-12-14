@@ -18,6 +18,12 @@ point_count = 6
 shader = ExtResource("2_s4w4i")
 shader_parameter/palette_texture = ExtResource("3_g1e0l")
 
+[sub_resource type="Resource" id="RigClip_Path2D_PathFollow2D_Sprite_flap"]
+resource_name = "flap"
+script = ExtResource("rig_clip")
+name = &"flap"
+fps = 4.0
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_xol00"]
 atlas = ExtResource("3_s4w4i")
 region = Rect2(0, 0, 10, 9)
@@ -35,16 +41,10 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_g63fv")
 }],
-"loop": true,
+"loop": 1,
 "name": &"flap",
 "speed": 4.0
 }]
-
-[sub_resource type="Resource" id="RigClip_Path2D_PathFollow2D_Sprite_flap"]
-script = ExtResource("rig_clip")
-resource_name = "flap"
-name = &"flap"
-fps = 4.0
 
 [node name="Butterfly" type="Node2D" unique_id=2143955410 node_paths=PackedStringArray("sprite", "path_follow_2d")]
 script = ExtResource("1_ib71x")
@@ -67,8 +67,11 @@ current_animation = &"flap"
 reset_animation = &"flap"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Path2D/PathFollow2D/Sprite"]
+[node name="Layer" type="Sprite2D" parent="Path2D/PathFollow2D/Sprite" unique_id=1180196337]
 use_parent_material = true
+texture = ExtResource("3_s4w4i")
+region_enabled = true
+region_rect = Rect2(0, 0, 10, 9)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_fabbo")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

@@ -332,6 +332,7 @@ anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_left = -407.0
 grow_horizontal = 0
 grow_vertical = 2
 scale = Vector2(1e-05, 1)
@@ -353,10 +354,10 @@ metadata/_custom_type_script = "uid://dhgqv1os58v6y"
 
 [node name="PausedLabel" type="Label" parent="Control/Panel/UICanvasGroup" unique_id=1673255125]
 layout_mode = 0
-offset_left = 108.0
-offset_top = 27.0
-offset_right = 274.0
-offset_bottom = 91.0
+offset_left = 109.0
+offset_top = -150.0
+offset_right = 275.0
+offset_bottom = -86.0
 offset_transform_position = Vector2(8, 0)
 text = "PAUSED"
 horizontal_alignment = 1

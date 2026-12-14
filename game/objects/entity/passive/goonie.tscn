@@ -1,31 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5guvlx33e0om"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/entity/passive/goonie_glide.png" id="2"]
-[ext_resource type="PackedScene" path="res://game/entity/passive/goonie/goonie.tscn" id="3"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/entity/passive/goonie_flap.png" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="PackedScene" uid="uid://cofupxvmqvmkc" path="res://game/entity/passive/goonie/goonie.tscn" id="3"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="4"]
+[ext_resource type="Texture2D" uid="uid://dcq1kqe3c5wbk" path="res://assets/textures/entity/passive/goonie_flap.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("5")
 region = Rect2(288, -5, 48, 48)
 
-[node name="Goonie" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="Goonie" type="Node2D" unique_id=744612378 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"goonie"
 display_name = "Goonie"
+icon = SubResource("IconAtlas")
 category = &"Entity"
 group = &"Passive"
-placement = 3
 order = 900
-flags = 31
-icon = SubResource("IconAtlas")
+placement = 3
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 
-[node name="Game" parent="." instance=ExtResource("3")]
+[node name="Game" parent="." unique_id=839650644 instance=ExtResource("3")]
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=1597177911 node_paths=PackedStringArray("source")]
 script = ExtResource("4")
 source = NodePath("../Game")
 prefer_icon = false

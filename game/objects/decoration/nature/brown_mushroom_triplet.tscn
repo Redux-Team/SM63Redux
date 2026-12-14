@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://brotdicvtrs1t"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/brown_mushroom_triplet.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://d2qgmo85syhwo" path="res://assets/textures/objects/decoration/nature/brown_mushroom_triplet.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -4, 48, 48)
 
-[node name="BrownMushroomTriplet" type="Node2D"]
+[node name="BrownMushroomTriplet" type="Node2D" unique_id=1169998125]
 script = ExtResource("1")
 id = &"brown_mushroom_triplet"
 display_name = "Brown Mushroom Triplet"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Jungle"
 order = 80
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=547998694]
 texture = ExtResource("2")

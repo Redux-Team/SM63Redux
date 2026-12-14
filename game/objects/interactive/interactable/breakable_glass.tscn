@@ -1,12 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://d3iynbg6c81kt"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/interactable/breakable_glass_0.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="PackedScene" path="res://game/props/breakable_glass/breakable_glass.tscn" id="4"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
-[ext_resource type="Script" path="res://game/object/value_badge.gd" id="6"]
-[ext_resource type="Texture2D" path="res://assets/textures/item/collectible/yellow_coin.png" id="7"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://csab8p3wucepo" path="res://assets/textures/objects/interactive/interactable/breakable_glass_0.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://b8543b0lqleba" path="res://game/props/breakable_glass/breakable_glass.tscn" id="4"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="5"]
+[ext_resource type="Script" uid="uid://cvl6pooqd6hoq" path="res://game/object/value_badge.gd" id="6"]
+[ext_resource type="Texture2D" uid="uid://b0lhe04nh8wld" path="res://assets/textures/item/collectible/yellow_coin.png" id="7"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
@@ -32,30 +32,28 @@ min_value = 0.0
 max_value = 100.0
 step = 1.0
 
-[node name="BreakableGlass" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="BreakableGlass" type="Node2D" unique_id=1072462443 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"breakable_glass"
 display_name = "Breakable Glass"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Interactable"
 order = 900
 flags = 127
-icon = SubResource("IconAtlas")
+properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
-properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 
-[node name="Game" parent="." instance=ExtResource("4")]
+[node name="Game" parent="." unique_id=1861580952 instance=ExtResource("4")]
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=557831062 node_paths=PackedStringArray("source")]
 script = ExtResource("5")
 source = NodePath("../Game")
 prefer_icon = false
 
-[node name="Badge" type="Node2D" parent="Editor"]
+[node name="Badge" type="Node2D" parent="Editor" unique_id=899254865]
 z_index = 5
 script = ExtResource("6")
 key = &"coin_amount"
-format = "x%d"
-hide_when_zero = true
 icon = ExtResource("7")

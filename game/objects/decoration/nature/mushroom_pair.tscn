@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://wfa804rq54k6"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/mushroom_pair.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://e2n0xxcniny6" path="res://assets/textures/objects/decoration/nature/mushroom_pair.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-6, -14, 48, 48)
 
-[node name="MushroomPair" type="Node2D"]
+[node name="MushroomPair" type="Node2D" unique_id=1329095125]
 script = ExtResource("1")
 id = &"mushroom_pair"
 display_name = "Mushroom Pair"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Grass"
 order = 60
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=68693562]
 texture = ExtResource("2")

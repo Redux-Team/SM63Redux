@@ -175,6 +175,7 @@
 [ext_resource type="Script" uid="uid://cuovmm6tc226j" path="res://game/entity/player/caps/cap_music.gd" id="cap_music"]
 [ext_resource type="Script" uid="uid://cxh84rwbfcbg3" path="res://util/2d/force_display.gd" id="force_display"]
 [ext_resource type="Script" uid="uid://cdop1kyo5yive" path="res://game/entity/player/states/glide_state.gd" id="glide_state"]
+[ext_resource type="Texture2D" uid="uid://dnqpe8w1wgck1" path="res://assets/textures/particle/item/heal_particle.png" id="heal_particle"]
 [ext_resource type="Script" uid="uid://btn6teb10fw8a" path="res://game/entity/player/caps/invincible_cap.gd" id="invincible_cap"]
 [ext_resource type="Script" uid="uid://vy87wi60y7de" path="res://game/entity/player/caps/invisible_cap.gd" id="invisible_cap"]
 [ext_resource type="SpriteFrames" uid="uid://d064swmhhgfwd" path="res://assets/textures/particle/player/kick_particle_frames.tres" id="kick_frames"]
@@ -203,6 +204,7 @@
 [ext_resource type="AudioStream" uid="uid://bjyv103sqscm4" path="res://assets/music/power_star.ogg" id="music_star"]
 [ext_resource type="AudioStream" uid="uid://dtk0ay1sfqhd1" path="res://assets/music/vanish_cap.ogg" id="music_vanish"]
 [ext_resource type="AudioStream" uid="uid://drvjidvud508p" path="res://assets/music/wing_cap.ogg" id="music_wing"]
+[ext_resource type="Script" uid="uid://c2df6xnsl5aem" path="res://util/2d/particle_emitter.gd" id="particle_emitter"]
 [ext_resource type="Script" uid="uid://dtokthm7asbha" path="res://game/entity/player/player_carry.gd" id="player_carry"]
 [ext_resource type="Script" uid="uid://ch1kj3j78ghqq" path="res://game/entity/player/player_water.gd" id="player_water"]
 [ext_resource type="AudioStream" uid="uid://bk01cygcl3fi5" path="res://assets/sfx/player/ground_pound/ground_pound_cloud.wav" id="pound_cloud"]
@@ -210,6 +212,7 @@
 [ext_resource type="AudioStream" uid="uid://bpig1nynumifi" path="res://assets/sfx/player/ground_pound/ground_pound_sand.wav" id="pound_sand"]
 [ext_resource type="AudioStream" uid="uid://bbscycsfnsu3l" path="res://assets/sfx/player/ground_pound/ground_pound_snow.wav" id="pound_snow"]
 [ext_resource type="Shader" uid="uid://bi837rlw40dbv" path="res://shader/silhouette_rainbow.gdshader" id="rainbow_shader"]
+[ext_resource type="Texture2D" uid="uid://dxuckswux3at8" path="res://assets/textures/entity/player/mario/walk_behind.png" id="read_walk_behind"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://biq4ldyyn2utb" path="res://addons/redux_dev/rig_2d/rig_anchor.gd" id="rig_anchor"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
@@ -251,9 +254,11 @@
 [ext_resource type="PackedScene" uid="uid://b4foyjvcjua2u" path="res://game/entity/player/fludd/rocket_boom.tscn" id="rocket_boom"]
 [ext_resource type="AudioStream" uid="uid://bepvphyfaeuk5" path="res://assets/sfx/player/kick.ogg" id="sfx_kick"]
 [ext_resource type="SpriteFrames" uid="uid://dyuefsynjjf6y" path="res://assets/textures/particle/object/shine_sprite/shine_sparkle_frames.tres" id="shine_sparkle_frames"]
+[ext_resource type="Texture2D" uid="uid://km4j8i0io8ne" path="res://assets/textures/particle/item/water_bottle_small_particle.png" id="skim_droplet"]
 [ext_resource type="Script" uid="uid://cwdgtyt2wh132" path="res://game/entity/player/fludd/spray_profile.gd" id="spray_profile"]
 [ext_resource type="PackedScene" uid="uid://cffnjxsg0savt" path="res://game/entity/player/fludd/spray_stream.tscn" id="spray_stream"]
 [ext_resource type="Script" uid="uid://cckx807u0h7q3" path="res://game/entity/player/states/carry_release.gd" id="state_carry_release"]
+[ext_resource type="Script" uid="uid://dxtcmxl4ur0a7" path="res://game/entity/player/states/read_state.gd" id="state_read"]
 [ext_resource type="Script" uid="uid://dnxccjuoxev5c" path="res://game/entity/player/states/shine_get_state.gd" id="state_shine_get"]
 [ext_resource type="Script" uid="uid://u1fjimhoqd42" path="res://game/entity/player/states/sleep.gd" id="state_sleep"]
 [ext_resource type="AudioStream" uid="uid://bj0cobpbrbyek" path="res://assets/sfx/player/footstep/ice/step_ice_squeak.wav" id="step_ice_squeak"]
@@ -263,12 +268,6 @@
 [ext_resource type="Texture2D" uid="uid://esudwvttgij3" path="res://assets/textures/entity/player/mario/sleep_start.png" id="tex_sleep_start"]
 [ext_resource type="PackedScene" path="res://util/2d/water_splash/water_splash.tscn" id="water_splash"]
 [ext_resource type="Script" uid="uid://buutpx71ehkax" path="res://game/entity/player/caps/wing_cap.gd" id="wing_cap"]
-
-[ext_resource type="Texture2D" uid="uid://dxuckswux3at8" path="res://assets/textures/entity/player/mario/walk_behind.png" id="read_walk_behind"]
-[ext_resource type="Script" path="res://game/entity/player/states/read_state.gd" id="state_read"]
-[ext_resource type="Texture2D" uid="uid://km4j8i0io8ne" path="res://assets/textures/particle/item/water_bottle_small_particle.png" id="skim_droplet"]
-[ext_resource type="Script" uid="uid://c2df6xnsl5aem" path="res://util/2d/particle_emitter.gd" id="particle_emitter"]
-[ext_resource type="Texture2D" uid="uid://dnqpe8w1wgck1" path="res://assets/textures/particle/item/heal_particle.png" id="heal_particle"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_afterimage"]
 shader = ExtResource("afterimage_shader")
@@ -306,6 +305,18 @@ shader_parameter/invisible_fringe_offset = 1.0
 shader = ExtResource("metal_mark_shader")
 shader_parameter/exempt = false
 shader_parameter/held = false
+
+[sub_resource type="Resource" id="RigClip_Visuals_Doll_read"]
+resource_name = "read"
+script = ExtResource("rig_clip")
+name = &"read"
+fps = 1.0
+
+[sub_resource type="Resource" id="RigClip_Visuals_Doll_read_walk"]
+resource_name = "read_walk"
+script = ExtResource("rig_clip")
+name = &"read_walk"
+fps = 10.0
 
 [sub_resource type="Resource" id="RigClip_Visuals_Doll_bonk"]
 resource_name = "bonk"
@@ -406,18 +417,6 @@ loop = false
 resource_name = "ground_pound_start"
 script = ExtResource("rig_clip")
 name = &"ground_pound_start"
-
-[sub_resource type="Resource" id="RigClip_Visuals_Doll_read"]
-resource_name = "read"
-script = ExtResource("rig_clip")
-name = &"read"
-fps = 1.0
-
-[sub_resource type="Resource" id="RigClip_Visuals_Doll_read_walk"]
-resource_name = "read_walk"
-script = ExtResource("rig_clip")
-name = &"read_walk"
-fps = 10.0
 
 [sub_resource type="Resource" id="RigClip_Visuals_Doll_idle"]
 resource_name = "idle"
@@ -3136,6 +3135,34 @@ region = Rect2(128, 0, 64, 64)
 atlas = ExtResource("rig_kick")
 region = Rect2(192, 0, 64, 64)
 
+[sub_resource type="AtlasTexture" id="AtlasTexture_read0"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(0, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read1"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(64, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read2"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(128, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read3"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(192, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read4"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(256, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read5"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(320, 0, 64, 64)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_read6"]
+atlas = ExtResource("read_walk_behind")
+region = Rect2(384, 0, 64, 64)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_runfast0"]
 atlas = ExtResource("layer_rf")
 region = Rect2(0, 0, 64, 64)
@@ -3664,70 +3691,8 @@ region = Rect2(384, 0, 64, 64)
 atlas = ExtResource("27_dtinm")
 region = Rect2(448, 0, 64, 64)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_read0"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(0, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read1"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(64, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read2"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(128, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read3"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(192, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read4"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(256, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read5"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(320, 0, 64, 64)
-
-[sub_resource type="AtlasTexture" id="AtlasTexture_read6"]
-atlas = ExtResource("read_walk_behind")
-region = Rect2(384, 0, 64, 64)
-
 [sub_resource type="SpriteFrames" id="SpriteFrames_681d1"]
 animations = [{
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read0")
-}],
-"loop": true,
-"name": &"read",
-"speed": 1.0
-}, {
-"frames": [{
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read0")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read1")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read2")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read3")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read4")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read5")
-}, {
-"duration": 1.0,
-"texture": SubResource("AtlasTexture_read6")
-}],
-"loop": true,
-"name": &"read_walk",
-"speed": 10.0
-}, {
 "frames": [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_hmgs0")
@@ -3993,6 +3958,40 @@ animations = [{
 "loop": 0,
 "name": &"kick",
 "speed": 24.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read0")
+}],
+"loop": 1,
+"name": &"read",
+"speed": 1.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read3")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read4")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read5")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_read6")
+}],
+"loop": 1,
+"name": &"read_walk",
+"speed": 10.0
 }, {
 "frames": [{
 "duration": 1.0,
@@ -6432,6 +6431,22 @@ animations = [{
 "speed": 12.0
 }]
 
+[sub_resource type="Curve" id="Curve_heal"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.07763975, 1), 0.30232516, 0.30232516, 0, 0, Vector2(1, 0.48322988), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Gradient" id="Gradient_heal"]
+offsets = PackedFloat32Array(0, 0.13851352, 0.5709459, 1)
+colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.9459459, 1, 1, 1, 0)
+
+[sub_resource type="Curve" id="Curve_skim"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_skim"]
+offsets = PackedFloat32Array(0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_khqwn"]
 atlas = ExtResource("58_4bt43")
 region = Rect2(0, 0, 32, 8)
@@ -7218,23 +7233,7 @@ shader_parameter/fill_alpha = 0.0
 [sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_3h1ly"]
 cutoff_hz = 2500.0
 
-[sub_resource type="Curve" id="Curve_skim"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
-point_count = 2
-
-[sub_resource type="Curve" id="Curve_heal"]
-_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(0.07763975, 1), 0.30232516, 0.30232516, 0, 0, Vector2(1, 0.48322988), 0.0, 0.0, 0, 0]
-point_count = 3
-
-[sub_resource type="Gradient" id="Gradient_heal"]
-offsets = PackedFloat32Array(0, 0.13851352, 0.5709459, 1)
-colors = PackedColorArray(1, 1, 1, 0, 1, 1, 1, 1, 1, 1, 1, 0.9459459, 1, 1, 1, 0)
-
-[sub_resource type="Gradient" id="Gradient_skim"]
-offsets = PackedFloat32Array(0.6, 1)
-colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
-
-[node name="Player" type="CharacterBody2D" unique_id=1740348366 node_paths=PackedStringArray("floor_raycast", "fludd", "carry", "water", "caps", "silhouette_targets", "base_collision", "jumps", "ground_pound", "read", "stomp", "shine_get", "sprite", "components_root", "collision_shapes", "machine", "water_check", "heal_particles")]
+[node name="Player" type="CharacterBody2D" unique_id=1740348366 node_paths=PackedStringArray("floor_raycast", "fludd", "carry", "water", "heal_particles", "caps", "silhouette_targets", "base_collision", "jumps", "ground_pound", "read", "stomp", "shine_get", "sprite", "components_root", "collision_shapes", "machine", "water_check")]
 collision_mask = 2050
 floor_snap_length = 7.0
 script = ExtResource("1_b7m82")
@@ -7242,6 +7241,7 @@ floor_raycast = NodePath("FloorRaycast")
 fludd = NodePath("Fludd")
 carry = NodePath("Carry")
 water = NodePath("Water")
+heal_particles = NodePath("HealParticles")
 caps = NodePath("Caps")
 silhouette_targets = [NodePath("Visuals/Doll/WingBack"), NodePath("Visuals/Doll/BodyBack"), NodePath("Visuals/Doll/Fludd"), NodePath("Visuals/Doll/Legs"), NodePath("Visuals/Doll/Body"), NodePath("Visuals/Doll/WingFront"), NodePath("Visuals/Doll/FrontArm")]
 base_collision = NodePath("BaseCollision")
@@ -7255,7 +7255,6 @@ components_root = NodePath("Components")
 collision_shapes = [NodePath("BaseCollision"), NodePath("GroundPoundCollision"), NodePath("DiveCollision")]
 machine = NodePath("StateMachine")
 water_check = NodePath("Regions/WaterCheck")
-heal_particles = NodePath("HealParticles")
 metadata/_custom_type_script = "uid://c0jtt8j5mk6sr"
 
 [node name="SprayStream" parent="." unique_id=1268559864 node_paths=PackedStringArray("nozzle", "carrier") instance=ExtResource("spray_stream")]
@@ -7407,11 +7406,11 @@ frames = SubResource("SpriteFrames_wingb_rig")
 anchor = NodePath("../WingAnchor")
 default_animation = &"idle"
 aliases = Dictionary[StringName, StringName]({
-&"read": &"hidden",
-&"read_walk": &"hidden",
 &"fly_down": &"flap",
 &"fly_middle": &"flap",
 &"fly_up": &"flap",
+&"read": &"hidden",
+&"read_walk": &"hidden",
 &"shine_get": &"shine_get",
 &"spin_fast": &"spin",
 &"spin_loop": &"spin"
@@ -7438,8 +7437,6 @@ frames = SubResource("SpriteFrames_fludd_hover")
 anchor = NodePath("../FluddAnchor")
 default_animation = &"default"
 aliases = Dictionary[StringName, StringName]({
-&"read": &"hidden",
-&"read_walk": &"hidden",
 &"crouch": &"crouch",
 &"crouch_up": &"crouch_up",
 &"death": &"death",
@@ -7448,6 +7445,8 @@ aliases = Dictionary[StringName, StringName]({
 &"fly_down": &"dive",
 &"fly_middle": &"dive",
 &"fly_up": &"dive",
+&"read": &"hidden",
+&"read_walk": &"hidden",
 &"shine_get": &"shine_get",
 &"spin_fast": &"spin",
 &"spin_loop": &"spin"
@@ -7540,11 +7539,11 @@ frames = SubResource("SpriteFrames_wingf_rig")
 anchor = NodePath("../WingAnchor")
 default_animation = &"idle"
 aliases = Dictionary[StringName, StringName]({
-&"read": &"hidden",
-&"read_walk": &"hidden",
 &"fly_down": &"flap",
 &"fly_middle": &"flap",
 &"fly_up": &"flap",
+&"read": &"hidden",
+&"read_walk": &"hidden",
 &"shine_get": &"shine_get",
 &"spin_fast": &"spin",
 &"spin_loop": &"spin"
@@ -7984,7 +7983,7 @@ walkable = false
 script = ExtResource("state_sleep")
 butterfly_perch = NodePath("../../../../Visuals/Doll/ButterflyPerch")
 
-[node name="Read" type="Node" parent="StateMachine/Dry/Grounded"]
+[node name="Read" type="Node" parent="StateMachine/Dry/Grounded" unique_id=157545406]
 script = ExtResource("state_read")
 
 [node name="Crouch" type="Node" parent="StateMachine/Dry/Grounded" unique_id=2081317611]

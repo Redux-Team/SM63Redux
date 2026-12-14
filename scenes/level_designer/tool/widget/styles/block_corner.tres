@@ -1,10 +1,9 @@
-[gd_resource type="Resource" script_class="LDHandleStyle" format=3]
+[gd_resource type="Resource" script_class="LDHandleStyle" format=3 uid="uid://ybaqhe58nlly"]
 
-[ext_resource type="Script" path="res://scenes/level_designer/tool/widget/ld_handle_style.gd" id="1_style"]
+[ext_resource type="Script" uid="uid://0ai7f4w6k7ft" path="res://scenes/level_designer/tool/widget/ld_handle_style.gd" id="1_style"]
 
 [resource]
 script = ExtResource("1_style")
 shape = 1
 size = Vector2(5.5, 5.5)
 grab_radius = 14.0
-corner_radius = 2.0

@@ -1,10 +1,10 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://da2cpqndy3e5s"]
 
-[ext_resource type="Script" path="res://util/ui/picker/ui_picker.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://ctjwxwvlug2e4" path="res://util/ui/picker/ui_picker.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://b2mhv8xfkj2ge" path="res://assets/textures/level_designer/ui_icons/close.svg" id="2_close"]
 [ext_resource type="PackedScene" uid="uid://bqi8fj4vx0u0a" path="res://util/ui/ui_slider/ui_slider.tscn" id="3_slider"]
 
-[node name="UIPicker" type="CanvasLayer" node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "close_button", "search", "scroll", "sections", "empty_label", "color_pane", "color_picker", "opacity_row", "opacity_slider", "opacity_label", "swatches")]
+[node name="UIPicker" type="CanvasLayer" unique_id=1030146656 node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "close_button", "search", "scroll", "sections", "empty_label", "color_pane", "color_picker", "opacity_row", "opacity_slider", "opacity_label", "swatches")]
 layer = 100
 script = ExtResource("1_script")
 root = NodePath("Root")
@@ -23,7 +23,7 @@ opacity_slider = NodePath("Root/Frame/Margin/Body/ColorPane/OpacityRow/UISlider"
 opacity_label = NodePath("Root/Frame/Margin/Body/ColorPane/OpacityRow/Value")
 swatches = NodePath("Root/Frame/Margin/Body/ColorPane/Swatches")
 
-[node name="Root" type="Panel" parent="."]
+[node name="Root" type="Panel" parent="." unique_id=1161095784]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -32,7 +32,7 @@ grow_vertical = 2
 metadata/gdss_classes = PackedStringArray("PickerRoot")
 metadata/gdss_mode = 1
 
-[node name="Backdrop" type="ColorRect" parent="Root"]
+[node name="Backdrop" type="ColorRect" parent="Root" unique_id=1833544660]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -41,43 +41,44 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.35)
 
-[node name="Frame" type="PanelContainer" parent="Root"]
+[node name="Frame" type="PanelContainer" parent="Root" unique_id=491447253]
 layout_mode = 0
 offset_right = 240.0
 offset_bottom = 160.0
 metadata/gdss_classes = PackedStringArray("Window")
 
-[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+[node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=1492554226]
 layout_mode = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 6
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin"]
+[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin" unique_id=1547176683]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Header" type="HBoxContainer" parent="Root/Frame/Margin/Body"]
+[node name="Header" type="HBoxContainer" parent="Root/Frame/Margin/Body" unique_id=122451491]
 layout_mode = 2
 
-[node name="Title" type="Label" parent="Root/Frame/Margin/Body/Header"]
+[node name="Title" type="Label" parent="Root/Frame/Margin/Body/Header" unique_id=1492078067]
 layout_mode = 2
 size_flags_horizontal = 3
 text = "Pick"
 metadata/gdss_classes = PackedStringArray("PickerTitle")
 
-[node name="Search" type="LineEdit" parent="Root/Frame/Margin/Body"]
+[node name="Search" type="LineEdit" parent="Root/Frame/Margin/Body" unique_id=812244775]
 layout_mode = 2
+mouse_default_cursor_shape = 0
 placeholder_text = "Search..."
 clear_button_enabled = true
 metadata/gdss_classes = PackedStringArray("InputField")
 
-[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/Body"]
+[node name="Scroll" type="ScrollContainer" parent="Root/Frame/Margin/Body" unique_id=1730967222]
 layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="Inset" type="MarginContainer" parent="Root/Frame/Margin/Body/Scroll"]
+[node name="Inset" type="MarginContainer" parent="Root/Frame/Margin/Body/Scroll" unique_id=55001361]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/margin_left = 4
@@ -85,69 +86,66 @@ theme_override_constants/margin_top = 4
 theme_override_constants/margin_right = 4
 theme_override_constants/margin_bottom = 4
 
-[node name="Sections" type="VBoxContainer" parent="Root/Frame/Margin/Body/Scroll/Inset"]
+[node name="Sections" type="VBoxContainer" parent="Root/Frame/Margin/Body/Scroll/Inset" unique_id=2126954222]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 6
 
-[node name="Empty" type="Label" parent="Root/Frame/Margin/Body"]
+[node name="Empty" type="Label" parent="Root/Frame/Margin/Body" unique_id=1515043369]
 visible = false
 layout_mode = 2
 text = "Nothing matches"
 horizontal_alignment = 1
 metadata/gdss_classes = PackedStringArray("Mute")
 
-[node name="ColorPane" type="VBoxContainer" parent="Root/Frame/Margin/Body"]
+[node name="ColorPane" type="VBoxContainer" parent="Root/Frame/Margin/Body" unique_id=1488732613]
 visible = false
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="ColorPicker" type="ColorPicker" parent="Root/Frame/Margin/Body/ColorPane"]
+[node name="ColorPicker" type="ColorPicker" parent="Root/Frame/Margin/Body/ColorPane" unique_id=1467779202]
 layout_mode = 2
+theme_override_constants/margin = 0
 theme_override_constants/sv_width = 160
 theme_override_constants/sv_height = 120
 theme_override_constants/h_width = 16
-theme_override_constants/margin = 0
-deferred_mode = false
+can_add_swatches = false
 sampler_visible = false
 color_modes_visible = false
 sliders_visible = false
 presets_visible = false
-can_add_swatches = false
-hex_visible = true
 
-[node name="OpacityRow" type="HBoxContainer" parent="Root/Frame/Margin/Body/ColorPane"]
+[node name="OpacityRow" type="HBoxContainer" parent="Root/Frame/Margin/Body/ColorPane" unique_id=2088667286]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Label" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow"]
+[node name="Label" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow" unique_id=528500026]
 layout_mode = 2
 text = "Opacity"
 
-[node name="UISlider" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow" instance=ExtResource("3_slider")]
+[node name="UISlider" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow" unique_id=7420067 instance=ExtResource("3_slider")]
 layout_mode = 2
 size_flags_horizontal = 3
-max_value = 1.0
 step = 0.01
 
-[node name="Value" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow"]
+[node name="Value" type="Label" parent="Root/Frame/Margin/Body/ColorPane/OpacityRow" unique_id=987918479]
 custom_minimum_size = Vector2(36, 0)
 layout_mode = 2
 text = "100%"
 horizontal_alignment = 2
 metadata/gdss_classes = PackedStringArray("Dim")
 
-[node name="Swatches" type="GridContainer" parent="Root/Frame/Margin/Body/ColorPane"]
+[node name="Swatches" type="GridContainer" parent="Root/Frame/Margin/Body/ColorPane" unique_id=1805634560]
 layout_mode = 2
 theme_override_constants/h_separation = 4
 theme_override_constants/v_separation = 4
 columns = 10
 
-[node name="CloseLayer" type="Control" parent="Root/Frame"]
+[node name="CloseLayer" type="Control" parent="Root/Frame" unique_id=2102703878]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Close" type="Button" parent="Root/Frame/CloseLayer"]
+[node name="Close" type="Button" parent="Root/Frame/CloseLayer" unique_id=1690587104]
 custom_minimum_size = Vector2(26, 26)
 layout_mode = 1
 anchors_preset = 1

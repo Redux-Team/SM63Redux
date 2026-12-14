@@ -9,14 +9,14 @@
 [ext_resource type="Script" uid="uid://cakoc4anjh8py" path="res://global/settings/categories/settings_category_audio.gd" id="7_audio"]
 [ext_resource type="Script" uid="uid://cn4vql4iin4ea" path="res://global/settings/categories/settings_category_gameplay.gd" id="8_gameplay"]
 [ext_resource type="Script" uid="uid://cw7fxfv414cf" path="res://global/settings/categories/settings_category_misc.gd" id="9_misc"]
-[ext_resource type="Script" path="res://global/settings/categories/settings_category_level_designer.gd" id="16_level_designer"]
 [ext_resource type="Script" uid="uid://2xkdb7ge8v0l" path="res://global/settings/types/settings_type_list.gd" id="10_list"]
 [ext_resource type="Script" uid="uid://dqx6u66fpb5ys" path="res://global/settings/types/settings_type_float.gd" id="11_float"]
 [ext_resource type="Script" uid="uid://wbytn3c5m6h8" path="res://global/settings/types/settings_type_boolean.gd" id="12_boolean"]
 [ext_resource type="Script" uid="uid://bjib53snokv2m" path="res://global/settings/types/settings_type_input.gd" id="13_action"]
-[ext_resource type="Script" path="res://global/settings/types/settings_type_checklist.gd" id="17_checklist"]
 [ext_resource type="Resource" uid="uid://cl8s3fijrsyxv" path="res://global/settings/presets/classic.tres" id="14_classic"]
 [ext_resource type="Resource" uid="uid://b2v8i8nuklxr3" path="res://global/settings/presets/modern.tres" id="15_modern"]
+[ext_resource type="Script" uid="uid://wpq4oiv3l6to" path="res://global/settings/categories/settings_category_level_designer.gd" id="16_level_designer"]
+[ext_resource type="Script" uid="uid://b26se632xf2t0" path="res://global/settings/types/settings_type_checklist.gd" id="17_checklist"]
 
 [sub_resource type="InputEventKey" id="InputEventKey_blywr"]
 device = -1
@@ -50,14 +50,6 @@ pressed = true
 [sub_resource type="InputEventJoypadMotion" id="InputEventJoypadMotion_ke4p5"]
 axis_value = 1.0
 
-[sub_resource type="InputEventJoypadMotion" id="Joy_StickUp"]
-axis = 1
-axis_value = -1.0
-
-[sub_resource type="InputEventJoypadMotion" id="Joy_StickDown"]
-axis = 1
-axis_value = 1.0
-
 [sub_resource type="InputEventKey" id="Key_Up"]
 device = -1
 physical_keycode = 4194320
@@ -82,6 +74,14 @@ unicode = 115
 [sub_resource type="InputEventJoypadButton" id="JoyButton_B"]
 button_index = 1
 pressed = true
+
+[sub_resource type="InputEventJoypadMotion" id="Joy_StickUp"]
+axis = 1
+axis_value = -1.0
+
+[sub_resource type="InputEventJoypadMotion" id="Joy_StickDown"]
+axis = 1
+axis_value = 1.0
 
 [sub_resource type="InputEventKey" id="Key_Z"]
 device = -1
@@ -244,13 +244,13 @@ default_value = Array[InputEvent]([SubResource("Key_Down"), SubResource("Key_S")
 setting_key = "dive"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
-[node name="Glide Up" type="Node" parent="Input"]
+[node name="Glide Up" type="Node" parent="Input" unique_id=1161668246]
 script = ExtResource("13_action")
 default_value = Array[InputEvent]([SubResource("Key_Up"), SubResource("InputEventKey_jump"), SubResource("Joy_StickUp")])
 setting_key = "glide_up"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
-[node name="Glide Down" type="Node" parent="Input"]
+[node name="Glide Down" type="Node" parent="Input" unique_id=417402063]
 script = ExtResource("13_action")
 default_value = Array[InputEvent]([SubResource("Key_Down"), SubResource("Key_S"), SubResource("Joy_StickDown")])
 setting_key = "glide_down"
@@ -359,7 +359,7 @@ setting_key = "faster_death"
 requires_apply = false
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Level Designer" type="Node" parent="." node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size", "dialog_tags")]
+[node name="Level Designer" type="Node" parent="." unique_id=1202033911 node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size", "dialog_tags")]
 script = ExtResource("16_level_designer")
 tooltip_delay = NodePath("Tooltip Delay")
 editor_music = NodePath("Editor Music")
@@ -369,7 +369,7 @@ layout = NodePath("Layout")
 ui_size = NodePath("UI Size")
 dialog_tags = NodePath("Dialog Tags")
 
-[node name="Tooltip Delay" type="Node" parent="Level Designer"]
+[node name="Tooltip Delay" type="Node" parent="Level Designer" unique_id=963919964]
 script = ExtResource("11_float")
 default_value = 0.5
 maximum = 3.0
@@ -380,17 +380,17 @@ setting_key = "tooltip_delay"
 requires_apply = false
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
 
-[node name="Editor Music" type="Node" parent="Level Designer"]
+[node name="Editor Music" type="Node" parent="Level Designer" unique_id=334927242]
 script = ExtResource("17_checklist")
 setting_key = "editor_tracks"
 
-[node name="Loop Editor Music" type="Node" parent="Level Designer"]
+[node name="Loop Editor Music" type="Node" parent="Level Designer" unique_id=817376521]
 script = ExtResource("12_boolean")
 default_value = false
 setting_key = "loop_editor_music"
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Player Ghost Length" type="Node" parent="Level Designer"]
+[node name="Player Ghost Length" type="Node" parent="Level Designer" unique_id=1823223107]
 script = ExtResource("11_float")
 default_value = 30.0
 minimum = 5.0
@@ -415,7 +415,7 @@ setting_key = "ld_ui_size"
 requires_apply = false
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
-[node name="Dialog Tags" type="Node" parent="Level Designer"]
+[node name="Dialog Tags" type="Node" parent="Level Designer" unique_id=1493299546]
 script = ExtResource("10_list")
 options = PackedStringArray("While Editing", "Around Cursor")
 setting_key = "ld_dialog_tags"

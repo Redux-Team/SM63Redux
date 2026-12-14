@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://xj2bwcqlb5t2"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/snowtoad.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://bpvmnok17nns6" path="res://assets/textures/objects/decoration/nature/snowtoad.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-5, 4, 48, 48)
 
-[node name="Snowtoad" type="Node2D"]
+[node name="Snowtoad" type="Node2D" unique_id=1116354690]
 script = ExtResource("1")
 id = &"snowtoad"
 display_name = "Snowtoad"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Snow"
 order = 60
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1994200664]
 texture = ExtResource("2")

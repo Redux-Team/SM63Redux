@@ -1,21 +1,21 @@
 [gd_scene format=3 uid="uid://bsiakuyr6w727"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/medium_tree.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://u36r15ijlqeb" path="res://assets/textures/objects/decoration/nature/medium_tree.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-3, -1, 48, 48)
 
-[node name="MediumTree" type="Node2D"]
+[node name="MediumTree" type="Node2D" unique_id=1657689900]
 script = ExtResource("1")
 id = &"medium_tree"
 display_name = "Medium Tree"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Grass"
 order = 20
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=928237942]
 texture = ExtResource("2")

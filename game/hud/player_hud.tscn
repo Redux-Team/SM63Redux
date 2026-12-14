@@ -27,26 +27,20 @@
 [ext_resource type="Script" uid="uid://ctxo7yjs3ok5c" path="res://util/ui/clipping_texture_2d/clipping_texture_2d.gd" id="22_e6gmi"]
 [ext_resource type="Texture2D" uid="uid://bv5dytipq6km8" path="res://assets/textures/gui/ingame_hud/fludd_tank_power.png" id="23_nygxd"]
 [ext_resource type="FontFile" uid="uid://bn7qpulj0pbwv" path="res://assets/font/hud/pixel_sm64r_blue.fnt" id="26_tg085"]
+[ext_resource type="FontFile" uid="uid://c4fspc7t5o2ac" path="res://assets/font/hud/pixel_sm64r.fnt" id="font_sm64r"]
+[ext_resource type="FontFile" uid="uid://ckb5oju85qb65" path="res://assets/font/hud/pixel_sm64r_white.fnt" id="font_sm64r_white"]
 [ext_resource type="Script" uid="uid://dlc3kimuc0nec" path="res://game/hud/hud_cap_effect.gd" id="hud_cap_effect"]
 [ext_resource type="Script" uid="uid://d23kyv2gma7ie" path="res://game/hud/coin_counter.gd" id="hud_coin"]
 [ext_resource type="Script" uid="uid://0gd67fi8x3rr" path="res://game/hud/fludd_meter.gd" id="hud_fludd"]
 [ext_resource type="Script" uid="uid://iuvdpa51jtfn" path="res://game/hud/health_meter.gd" id="hud_health"]
 [ext_resource type="Shader" uid="uid://ckfhgfselhw1l" path="res://shader/hud_cap_overlay.gdshader" id="hud_overlay_shader"]
 [ext_resource type="Shader" uid="uid://cryu32fppqg1h" path="res://shader/hud_cap_rainbow.gdshader" id="hud_rainbow_shader"]
-[ext_resource type="Texture2D" path="res://assets/textures/gui/ingame_hud/wing_meter_base.png" id="wing_meter_base"]
-[ext_resource type="Texture2D" path="res://assets/textures/gui/ingame_hud/wing_meter_filled.png" id="wing_meter_filled"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
-[ext_resource type="Script" path="res://game/hud/shine_get_banner.gd" id="shine_banner"]
-[ext_resource type="FontFile" uid="uid://c4fspc7t5o2ac" path="res://assets/font/hud/pixel_sm64r.fnt" id="font_sm64r"]
-[ext_resource type="FontFile" uid="uid://ckb5oju85qb65" path="res://assets/font/hud/pixel_sm64r_white.fnt" id="font_sm64r_white"]
-
-[sub_resource type="Texture2D" id="ClippingTexture2D_wing"]
-script = ExtResource("22_e6gmi")
-texture = ExtResource("wing_meter_filled")
-clip_origin = Vector2(0, 1)
-metadata/_custom_type_script = "uid://ctxo7yjs3ok5c"
+[ext_resource type="Script" uid="uid://l25xhlr8qw7n" path="res://game/hud/shine_get_banner.gd" id="shine_banner"]
+[ext_resource type="Texture2D" uid="uid://cstolu6joaji8" path="res://assets/textures/gui/ingame_hud/wing_meter_base.png" id="wing_meter_base"]
+[ext_resource type="Texture2D" uid="uid://cix7d8kck8q4u" path="res://assets/textures/gui/ingame_hud/wing_meter_filled.png" id="wing_meter_filled"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_pm01n"]
 
@@ -57,6 +51,14 @@ light_mode = 1
 offsets = PackedFloat32Array(0, 0.1829653, 0.3280757, 0.4637224, 0.7745536, 1)
 colors = PackedColorArray(0.20784314, 0.49411765, 0.9098039, 1, 0.3567391, 0.62493485, 0.8478261, 1, 0, 1, 0.14999986, 1, 0.84, 0.84, 0, 1, 0.98039216, 0.3019608, 0.2, 1, 0.41355386, 0, 0.002178085, 1)
 
+[sub_resource type="Texture2D" id="ClippingTexture2D_wing"]
+resource_local_to_scene = false
+resource_name = ""
+script = ExtResource("22_e6gmi")
+texture = ExtResource("wing_meter_filled")
+clip_origin = Vector2(0, 1)
+metadata/_custom_type_script = "uid://ctxo7yjs3ok5c"
+
 [sub_resource type="Gradient" id="Gradient_hud_metal"]
 offsets = PackedFloat32Array(0, 0.18280376, 0.5522062, 0.60051537, 0.72897077, 0.8497278, 0.9991907)
 colors = PackedColorArray(0.078, 0.086, 0.114, 1, 0.31, 0.333, 0.388, 1, 0.7734206, 0.801309, 0.8484876, 1, 0.784, 0.812, 0.859, 1, 0.392, 0.42, 0.478, 1, 0.902, 0.922, 0.949, 1, 1, 1, 1, 1)
@@ -66,56 +68,73 @@ gradient = SubResource("Gradient_hud_metal")
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hud_overlay"]
 shader = ExtResource("hud_overlay_shader")
+shader_parameter/metal_ramp = SubResource("GradientTexture1D_hud_metal")
+shader_parameter/metal_tint = Color(0.85, 0.9, 1, 1)
+shader_parameter/metal_contrast = 1.3
+shader_parameter/metal_sheen = 0.35
+shader_parameter/metal_sheen_width = 4.0
+shader_parameter/metal_sheen_interval = 720.0
+shader_parameter/metal_sheen_speed = 120.0
+shader_parameter/metal_sheen_slant = 0.6
+shader_parameter/invisible_tint = Color(0.6, 0.85, 1, 1)
+shader_parameter/invisible_tint_strength = 0.5
+shader_parameter/invisible_body_alpha = 0.45
+shader_parameter/invisible_stripe_alpha = 0.3
+shader_parameter/invisible_stripe_brightness = 0.35
+shader_parameter/invisible_stripe_spacing = 3.0
+shader_parameter/invisible_stripe_speed = 10.0
 shader_parameter/outline_width = 1.0
 shader_parameter/fill_top = 0.0
 shader_parameter/fill_bottom = 1.0
 shader_parameter/center = Vector2(32, 32)
 shader_parameter/metal_progress = 0.0
+shader_parameter/metal_outline = Color(0.12, 0.13, 0.17, 1)
+shader_parameter/invisible_progress = 0.0
+shader_parameter/invisible_outline = Color(0.88, 0.96, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_hud_overlay_inner"]
+shader = ExtResource("hud_overlay_shader")
 shader_parameter/metal_ramp = SubResource("GradientTexture1D_hud_metal")
 shader_parameter/metal_tint = Color(0.85, 0.9, 1, 1)
-shader_parameter/metal_outline = Color(0.12, 0.13, 0.17, 1)
 shader_parameter/metal_contrast = 1.3
 shader_parameter/metal_sheen = 0.35
 shader_parameter/metal_sheen_width = 4.0
 shader_parameter/metal_sheen_interval = 720.0
 shader_parameter/metal_sheen_speed = 120.0
-shader_parameter/invisible_progress = 0.0
+shader_parameter/metal_sheen_slant = 0.6
 shader_parameter/invisible_tint = Color(0.6, 0.85, 1, 1)
-shader_parameter/invisible_outline = Color(0.88, 0.96, 1, 1)
 shader_parameter/invisible_tint_strength = 0.5
 shader_parameter/invisible_body_alpha = 0.45
 shader_parameter/invisible_stripe_alpha = 0.3
 shader_parameter/invisible_stripe_brightness = 0.35
 shader_parameter/invisible_stripe_spacing = 3.0
 shader_parameter/invisible_stripe_speed = 10.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_hud_overlay_inner"]
-shader = ExtResource("hud_overlay_shader")
 shader_parameter/outline_width = 2.0
 shader_parameter/fill_top = 0.1667
 shader_parameter/fill_bottom = 0.8333
 shader_parameter/center = Vector2(24, 24)
 shader_parameter/metal_progress = 0.0
+shader_parameter/metal_outline = Color(0.12, 0.13, 0.17, 1)
+shader_parameter/invisible_progress = 0.0
+shader_parameter/invisible_outline = Color(0.88, 0.96, 1, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_0c88u"]
+shader = ExtResource("3_d64ys")
 shader_parameter/metal_ramp = SubResource("GradientTexture1D_hud_metal")
 shader_parameter/metal_tint = Color(0.85, 0.9, 1, 1)
-shader_parameter/metal_outline = Color(0.12, 0.13, 0.17, 1)
 shader_parameter/metal_contrast = 1.3
 shader_parameter/metal_sheen = 0.35
 shader_parameter/metal_sheen_width = 4.0
 shader_parameter/metal_sheen_interval = 720.0
 shader_parameter/metal_sheen_speed = 120.0
-shader_parameter/invisible_progress = 0.0
+shader_parameter/metal_sheen_slant = 0.6
 shader_parameter/invisible_tint = Color(0.6, 0.85, 1, 1)
-shader_parameter/invisible_outline = Color(0.88, 0.96, 1, 1)
 shader_parameter/invisible_tint_strength = 0.5
 shader_parameter/invisible_body_alpha = 0.45
 shader_parameter/invisible_stripe_alpha = 0.3
 shader_parameter/invisible_stripe_brightness = 0.35
 shader_parameter/invisible_stripe_spacing = 3.0
 shader_parameter/invisible_stripe_speed = 10.0
-
-[sub_resource type="ShaderMaterial" id="ShaderMaterial_0c88u"]
-shader = ExtResource("3_d64ys")
 shader_parameter/outline_width = 1.0
 shader_parameter/fill_top = 0.1667
 shader_parameter/fill_bottom = 0.8333
@@ -126,27 +145,23 @@ shader_parameter/filled_slices = 8
 shader_parameter/start_angle_degrees = 0.0
 shader_parameter/divider_color = Color(0.6392157, 0.6392157, 0.6392157, 1)
 shader_parameter/metal_progress = 0.0
-shader_parameter/metal_ramp = SubResource("GradientTexture1D_hud_metal")
-shader_parameter/metal_tint = Color(0.85, 0.9, 1, 1)
 shader_parameter/metal_outline = Color(0.12, 0.13, 0.17, 1)
-shader_parameter/metal_contrast = 1.3
-shader_parameter/metal_sheen = 0.35
-shader_parameter/metal_sheen_width = 4.0
-shader_parameter/metal_sheen_interval = 720.0
-shader_parameter/metal_sheen_speed = 120.0
 shader_parameter/invisible_progress = 0.0
-shader_parameter/invisible_tint = Color(0.6, 0.85, 1, 1)
 shader_parameter/invisible_outline = Color(0.88, 0.96, 1, 1)
-shader_parameter/invisible_tint_strength = 0.5
-shader_parameter/invisible_body_alpha = 0.45
-shader_parameter/invisible_stripe_alpha = 0.3
-shader_parameter/invisible_stripe_brightness = 0.35
-shader_parameter/invisible_stripe_spacing = 3.0
-shader_parameter/invisible_stripe_speed = 10.0
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_1hbjs"]
-atlas = ExtResource("2_fsh6l")
-region = Rect2(0, 0, 64, 16)
+[sub_resource type="Resource" id="RigClip_HealthContainer_Base_POWER_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+fps = 13.0
+loop = false
+
+[sub_resource type="Resource" id="RigClip_HealthContainer_Base_POWER_heal"]
+resource_name = "heal"
+script = ExtResource("rig_clip")
+name = &"heal"
+fps = 13.0
+loop = false
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_nayuj"]
 atlas = ExtResource("2_fsh6l")
@@ -175,6 +190,10 @@ region = Rect2(0, 80, 64, 16)
 [sub_resource type="AtlasTexture" id="AtlasTexture_ycetg"]
 atlas = ExtResource("2_fsh6l")
 region = Rect2(0, 96, 64, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_1hbjs"]
+atlas = ExtResource("2_fsh6l")
+region = Rect2(0, 0, 64, 16)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_fsh6l"]
 atlas = ExtResource("2_fsh6l")
@@ -233,6 +252,19 @@ animations = [{
 "name": &"heal",
 "speed": 13.0
 }]
+
+[sub_resource type="Resource" id="RigClip_HealthContainer_Base_CoinMeter_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+loop = false
+
+[sub_resource type="Resource" id="RigClip_HealthContainer_Base_CoinMeter_heal"]
+resource_name = "heal"
+script = ExtResource("rig_clip")
+name = &"heal"
+fps = 13.0
+loop = false
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_tg085"]
 atlas = ExtResource("13_erhw5")
@@ -333,14 +365,15 @@ animations = [{
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hud_rainbow"]
 shader = ExtResource("hud_rainbow_shader")
+shader_parameter/rainbow_saturation = 0.85
+shader_parameter/rainbow_cycle_speed = 0.6
+shader_parameter/rainbow_spread = 0.01
+shader_parameter/rainbow_border_lightness = 0.0
 shader_parameter/progress = 1.0
 shader_parameter/half_width = 32.0
 shader_parameter/fill_left = 0.0625
 shader_parameter/fill_right = 0.9375
-shader_parameter/rainbow_saturation = 0.85
 shader_parameter/shading = 0.6
-shader_parameter/rainbow_cycle_speed = 0.6
-shader_parameter/rainbow_spread = 0.01
 
 [sub_resource type="Texture2D" id="Texture2D_1f64a"]
 resource_local_to_scene = false
@@ -377,33 +410,6 @@ animations = [{
 "name": &"default",
 "speed": 5.0
 }]
-
-[sub_resource type="Resource" id="RigClip_HealthContainer_Base_POWER_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-fps = 13.0
-loop = false
-
-[sub_resource type="Resource" id="RigClip_HealthContainer_Base_POWER_heal"]
-script = ExtResource("rig_clip")
-resource_name = "heal"
-name = &"heal"
-fps = 13.0
-loop = false
-
-[sub_resource type="Resource" id="RigClip_HealthContainer_Base_CoinMeter_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-loop = false
-
-[sub_resource type="Resource" id="RigClip_HealthContainer_Base_CoinMeter_heal"]
-script = ExtResource("rig_clip")
-resource_name = "heal"
-name = &"heal"
-fps = 13.0
-loop = false
 
 [node name="PlayerHUD" type="CanvasLayer" unique_id=1932105440 node_paths=PackedStringArray("health_meter", "fludd_meter", "coin_counters", "shine_banner")]
 script = ExtResource("1_reblr")
@@ -554,7 +560,7 @@ power_sprite = NodePath("Base/POWER")
 coin_sprite = NodePath("Base/CoinMeter")
 cap_effects = [NodePath("CapEffects/Metal"), NodePath("CapEffects/Invisible"), NodePath("CapEffects/Invincible"), NodePath("CapEffects/Wing")]
 
-[node name="WingLeft" type="TextureRect" parent="HealthContainer"]
+[node name="WingLeft" type="TextureRect" parent="HealthContainer" unique_id=1550567461]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -569,7 +575,7 @@ pivot_offset = Vector2(41, 17)
 mouse_filter = 2
 texture = ExtResource("wing_meter_base")
 
-[node name="Filled" type="TextureRect" parent="HealthContainer/WingLeft"]
+[node name="Filled" type="TextureRect" parent="HealthContainer/WingLeft" unique_id=1200415303]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -579,7 +585,7 @@ grow_vertical = 2
 mouse_filter = 2
 texture = SubResource("ClippingTexture2D_wing")
 
-[node name="WingRight" type="TextureRect" parent="HealthContainer"]
+[node name="WingRight" type="TextureRect" parent="HealthContainer" unique_id=1922798777]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -595,7 +601,7 @@ mouse_filter = 2
 texture = ExtResource("wing_meter_base")
 flip_h = true
 
-[node name="Filled" type="TextureRect" parent="HealthContainer/WingRight"]
+[node name="Filled" type="TextureRect" parent="HealthContainer/WingRight" unique_id=1432993961]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -655,8 +661,11 @@ reset_animation = &"default"
 reset_frame = 7
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/POWER"]
+[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/POWER" unique_id=1581377006]
 use_parent_material = true
+texture = ExtResource("2_fsh6l")
+region_enabled = true
+region_rect = Rect2(0, 0, 64, 16)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_rmsoo")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
@@ -669,8 +678,11 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/CoinMeter"]
+[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/CoinMeter" unique_id=1677447250]
 use_parent_material = true
+texture = ExtResource("13_erhw5")
+region_enabled = true
+region_rect = Rect2(0, 0, 14, 14)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_871rv")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

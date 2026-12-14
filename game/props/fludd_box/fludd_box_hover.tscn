@@ -8,10 +8,23 @@
 [ext_resource type="Texture2D" uid="uid://boy5g2xfm5w7k" path="res://assets/textures/item/fludd/fludd_box_hover_stretch.png" id="6_8x4kl"]
 [ext_resource type="Script" uid="uid://3ara7t8dqmih" path="res://util/entity/hurt_box.gd" id="8_6q8s3"]
 [ext_resource type="Script" uid="uid://drtqc6at2evph" path="res://util/entity/hurt_box_component.gd" id="9_ebuor"]
+[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
-[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
+
+[sub_resource type="Resource" id="RigClip_Sprite_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+loop = false
+
+[sub_resource type="Resource" id="RigClip_Sprite_open"]
+resource_name = "open"
+script = ExtResource("rig_clip")
+name = &"open"
+fps = 29.0
+loop = false
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_s2tvu"]
 atlas = ExtResource("3_748og")
@@ -75,7 +88,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_s2tvu")
 }],
-"loop": false,
+"loop": 0,
 "name": &"default",
 "speed": 5.0
 }, {
@@ -119,7 +132,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_8x4kl")
 }],
-"loop": true,
+"loop": 1,
 "name": &"open",
 "speed": 29.0
 }]
@@ -130,19 +143,6 @@ accepted_hitbox_ids = PackedStringArray("feet")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_748og"]
 size = Vector2(30, 7)
-
-[sub_resource type="Resource" id="RigClip_Sprite_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-loop = false
-
-[sub_resource type="Resource" id="RigClip_Sprite_open"]
-script = ExtResource("rig_clip")
-resource_name = "open"
-name = &"open"
-fps = 29.0
-loop = false
 
 [node name="FluddBoxHover" type="Node2D" unique_id=2137935164 node_paths=PackedStringArray("sprite", "open_sfx", "hurt_box", "contents")]
 script = ExtResource("1_scmcn")
@@ -158,8 +158,11 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=371279869]
 use_parent_material = true
+texture = ExtResource("3_748og")
+region_enabled = true
+region_rect = Rect2(0, 0, 40, 36)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_8x4kl")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

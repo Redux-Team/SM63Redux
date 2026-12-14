@@ -1,30 +1,30 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://djwa7wtx8friv"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/entity/passive/fat_goonie.png" id="2"]
-[ext_resource type="PackedScene" path="res://game/entity/passive/goonie_fat/goonie_fat.tscn" id="3"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="4"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ikxjrstfl432" path="res://assets/textures/entity/passive/fat_goonie.png" id="2"]
+[ext_resource type="PackedScene" uid="uid://dvgipuaxvl4ci" path="res://game/entity/passive/goonie_fat/goonie_fat.tscn" id="3"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="4"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(0, 0, 48, 48)
 
-[node name="FatGoonie" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="FatGoonie" type="Node2D" unique_id=956285427 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"fat_goonie"
 display_name = "Fat Goonie"
+icon = SubResource("IconAtlas")
 category = &"Entity"
 group = &"Passive"
-placement = 3
 order = 901
+placement = 3
 flags = 95
-icon = SubResource("IconAtlas")
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 
-[node name="Game" parent="." instance=ExtResource("3")]
+[node name="Game" parent="." unique_id=802601481 instance=ExtResource("3")]
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=66697725 node_paths=PackedStringArray("source")]
 script = ExtResource("4")
 source = NodePath("../Game")
 prefer_icon = false

@@ -72,7 +72,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_r2bdr")
 }],
-"loop": true,
+"loop": 1,
 "name": &"default",
 "speed": 5.0
 }, {
@@ -119,15 +119,16 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_u443f")
 }],
-"loop": true,
+"loop": 1,
 "name": &"open",
 "speed": 25.0
 }]
 
 [node name="FluddBoxRocket" unique_id=2137935164 instance=ExtResource("1_nxwtm")]
 
-[node name="Layer" parent="Sprite"]
+[node name="Layer" parent="Sprite" parent_id_path=PackedInt32Array(499824916) index="0" unique_id=371279869]
+texture = ExtResource("3_rg780")
 frames = SubResource("SpriteFrames_o1tqm")
 
-[node name="Contents" parent="." unique_id=1386025907]
+[node name="Contents" parent="." index="3" unique_id=1386025907]
 scene = ExtResource("2_rg780")

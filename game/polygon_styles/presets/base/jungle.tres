@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3]
+[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3 uid="uid://dsa7e1p2ovv4d"]
 
-[ext_resource type="Script" path="res://game/polygon_styles/polygon_base_style.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_base.png" id="2"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/jungle/terrain_jungle_outline.png" id="3"]
+[ext_resource type="Script" uid="uid://dhanrju21nde2" path="res://game/polygon_styles/polygon_base_style.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://3pf4kjm65518" path="res://assets/textures/terrain/jungle/terrain_jungle_base.png" id="2"]
+[ext_resource type="Texture2D" uid="uid://bdy2m11ia2yk7" path="res://assets/textures/terrain/jungle/terrain_jungle_outline.png" id="3"]
 
 [resource]
 script = ExtResource("1")

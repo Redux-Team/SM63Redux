@@ -1,7 +1,7 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://5ds6tyho770n"]
 
-[ext_resource type="Script" path="res://game/widgets/widget_text/widget_text.gd" id="1_script"]
-[ext_resource type="FontFile" path="res://assets/font/pixel_redux.fnt" id="2_font"]
+[ext_resource type="Script" uid="uid://c531so8u7jht8" path="res://game/widgets/widget_text/widget_text.gd" id="1_script"]
+[ext_resource type="FontFile" uid="uid://cf4ehcuf6rt7p" path="res://assets/font/pixel_redux.fnt" id="2_font"]
 [ext_resource type="FontVariation" path="res://assets/font/pixel_redux_bold.tres" id="3_bold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_preview"]
@@ -15,7 +15,7 @@ corner_radius_top_right = 8
 corner_radius_bottom_right = 8
 corner_radius_bottom_left = 8
 
-[node name="WidgetText" type="VBoxContainer" node_paths=PackedStringArray("label", "text_edit", "preview")]
+[node name="WidgetText" type="VBoxContainer" unique_id=1671931031 node_paths=PackedStringArray("label", "text_edit", "preview")]
 offset_right = 144.0
 offset_bottom = 100.0
 size_flags_horizontal = 3
@@ -27,19 +27,20 @@ font = ExtResource("2_font")
 bold_font = ExtResource("3_bold")
 metadata/gdss_mode = 1
 
-[node name="Label" type="Label" parent="."]
+[node name="Label" type="Label" parent="." unique_id=293020450]
 layout_mode = 2
 text = "text"
 metadata/gdss_overrides = "font_size: 24"
 
-[node name="TextEdit" type="TextEdit" parent="."]
+[node name="TextEdit" type="TextEdit" parent="." unique_id=805592429]
 custom_minimum_size = Vector2(0, 72)
 layout_mode = 2
+mouse_default_cursor_shape = 0
 wrap_mode = 1
 scroll_fit_content_height = true
 metadata/gdss_classes = PackedStringArray("InputField")
 
-[node name="Preview" type="RichTextLabel" parent="."]
+[node name="Preview" type="RichTextLabel" parent="." unique_id=592548069]
 visible = false
 layout_mode = 2
 mouse_filter = 2

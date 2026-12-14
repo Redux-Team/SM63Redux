@@ -1,13 +1,13 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://70n7km2siunu"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/add.svg" id="1_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/up.svg" id="2_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/down.svg" id="3_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/remove.svg" id="4_r"]
+[ext_resource type="Texture2D" uid="uid://boi5n5utdpqmj" path="res://assets/textures/level_designer/ui_icons/add.svg" id="1_r"]
+[ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="2_r"]
+[ext_resource type="Texture2D" uid="uid://dtcx7p5e7ovqf" path="res://assets/textures/level_designer/ui_icons/down.svg" id="3_r"]
+[ext_resource type="Texture2D" uid="uid://bfddipbluy8s3" path="res://assets/textures/level_designer/ui_icons/remove.svg" id="4_r"]
 
-[node name="AreasView" type="MarginContainer"]
-custom_minimum_size = Vector2(470, 260)
+[node name="AreasView" type="MarginContainer" unique_id=60053637]
 visible = false
+custom_minimum_size = Vector2(470, 260)
 offset_right = 40.0
 offset_bottom = 40.0
 theme_override_constants/margin_left = 14
@@ -15,23 +15,22 @@ theme_override_constants/margin_top = 14
 theme_override_constants/margin_right = 14
 theme_override_constants/margin_bottom = 14
 
-[node name="Columns" type="BoxContainer" parent="."]
+[node name="Columns" type="BoxContainer" parent="." unique_id=338993995]
 layout_mode = 2
 theme_override_constants/separation = 14
 
-[node name="ListColumn" type="VBoxContainer" parent="Columns"]
-layout_mode = 2
+[node name="ListColumn" type="VBoxContainer" parent="Columns" unique_id=1029314887]
 custom_minimum_size = Vector2(260, 0)
-size_flags_horizontal = 1
+layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn"]
+[node name="Toolbar" type="HBoxContainer" parent="Columns/ListColumn" unique_id=967957974]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
+[node name="AddButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=48244863]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 focus_mode = 0
 icon = ExtResource("1_r")
 expand_icon = true
@@ -39,9 +38,9 @@ metadata/tooltip = "Add Area"
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
+[node name="MoveUpButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=328471762]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 focus_mode = 0
 icon = ExtResource("2_r")
 expand_icon = true
@@ -49,9 +48,9 @@ metadata/tooltip = "Move Area Up"
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
+[node name="MoveDownButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=264167946]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 focus_mode = 0
 icon = ExtResource("3_r")
 expand_icon = true
@@ -59,14 +58,14 @@ metadata/tooltip = "Move Area Down"
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon")
 
-[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar"]
+[node name="Spacer" type="Control" parent="Columns/ListColumn/Toolbar" unique_id=687357920]
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 2
 
-[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar"]
-layout_mode = 2
+[node name="RemoveButton" type="Button" parent="Columns/ListColumn/Toolbar" unique_id=1593258588]
 custom_minimum_size = Vector2(22, 22)
+layout_mode = 2
 focus_mode = 0
 icon = ExtResource("4_r")
 expand_icon = true
@@ -74,61 +73,61 @@ metadata/tooltip = "Remove Area"
 metadata/tooltip_mode = 0
 metadata/gdss_classes = PackedStringArray("MiniIcon", "Danger")
 
-[node name="ListInset" type="PanelContainer" parent="Columns/ListColumn"]
+[node name="ListInset" type="PanelContainer" parent="Columns/ListColumn" unique_id=1308735066]
 layout_mode = 2
 size_flags_vertical = 3
 metadata/gdss_classes = PackedStringArray("Inset")
 
-[node name="ListScroll" type="ScrollContainer" parent="Columns/ListColumn/ListInset"]
-layout_mode = 2
+[node name="ListScroll" type="ScrollContainer" parent="Columns/ListColumn/ListInset" unique_id=1963720200]
 custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
 horizontal_scroll_mode = 0
 
-[node name="RowList" type="VBoxContainer" parent="Columns/ListColumn/ListInset/ListScroll"]
+[node name="RowList" type="VBoxContainer" parent="Columns/ListColumn/ListInset/ListScroll" unique_id=1207781506]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 2
 
-[node name="Detail" type="VBoxContainer" parent="Columns"]
-layout_mode = 2
+[node name="Detail" type="VBoxContainer" parent="Columns" unique_id=2117358480]
 custom_minimum_size = Vector2(240, 0)
+layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="DetailInset" type="PanelContainer" parent="Columns/Detail"]
+[node name="DetailInset" type="PanelContainer" parent="Columns/Detail" unique_id=1444336045]
 layout_mode = 2
 size_flags_vertical = 3
 metadata/gdss_classes = PackedStringArray("Card")
 
-[node name="Rows" type="VBoxContainer" parent="Columns/Detail/DetailInset"]
+[node name="Rows" type="VBoxContainer" parent="Columns/Detail/DetailInset" unique_id=1944304699]
 layout_mode = 2
 size_flags_vertical = 3
 theme_override_constants/separation = 14
 
-[node name="Preview" type="TextureRect" parent="Columns/Detail/DetailInset/Rows"]
+[node name="Preview" type="TextureRect" parent="Columns/Detail/DetailInset/Rows" unique_id=668812773]
 custom_minimum_size = Vector2(0, 150)
 layout_mode = 2
 expand_mode = 1
 stretch_mode = 6
 
-[node name="CountLabel" type="Label" parent="Columns/Detail/DetailInset/Rows"]
+[node name="CountLabel" type="Label" parent="Columns/Detail/DetailInset/Rows" unique_id=293122664]
 layout_mode = 2
 metadata/gdss_classes = PackedStringArray("FieldLabel")
 
-[node name="Buttons" type="HBoxContainer" parent="Columns/Detail/DetailInset/Rows"]
+[node name="Buttons" type="HBoxContainer" parent="Columns/Detail/DetailInset/Rows" unique_id=342365017]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="EditBackgroundButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons"]
+[node name="EditBackgroundButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons" unique_id=1159639464]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
 focus_mode = 0
-custom_minimum_size = Vector2(0, 34)
 text = "Edit Background"
 metadata/gdss_classes = PackedStringArray("EditorButton", "Action")
 
-[node name="SwitchButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons"]
+[node name="SwitchButton" type="Button" parent="Columns/Detail/DetailInset/Rows/Buttons" unique_id=995053847]
+custom_minimum_size = Vector2(0, 34)
 layout_mode = 2
 size_flags_horizontal = 3
-custom_minimum_size = Vector2(0, 34)
 text = "Switch to This Area"
 metadata/gdss_classes = PackedStringArray("Primary")

@@ -1,18 +1,17 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://jyijto1jp5pt"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block.png" id="2"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="Script" path="res://game/object/shapes/block_shape.gd" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_chainlink.png" id="5"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_center.png" id="6"]
-[ext_resource type="Script" path="res://game/props/spinning_block/spinning_block.gd" id="7"]
-[ext_resource type="Script" path="res://game/props/spinning_block/spinning_block_preview.gd" id="8"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_ld.png" id="9"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_chainlink.png" id="pattern_chainlink"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_dots.png" id="pattern_dots"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_stripes.png" id="pattern_stripes"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_waves.png" id="pattern_waves"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dxk70eouctxtx" path="res://assets/textures/objects/interactive/gizmos/spinning_block.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="Script" uid="uid://ibdte2jac8e0" path="res://game/object/shapes/block_shape.gd" id="4"]
+[ext_resource type="Texture2D" uid="uid://byohvqpuouqc6" path="res://assets/textures/objects/interactive/gizmos/spinning_block_center.png" id="6"]
+[ext_resource type="Script" uid="uid://om5f15t2keo7" path="res://game/props/spinning_block/spinning_block.gd" id="7"]
+[ext_resource type="Script" uid="uid://clngvca0hf3tw" path="res://game/props/spinning_block/spinning_block_preview.gd" id="8"]
+[ext_resource type="Texture2D" uid="uid://b5rye1b7re58f" path="res://assets/textures/objects/interactive/gizmos/spinning_block_ld.png" id="9"]
+[ext_resource type="Texture2D" uid="uid://yjs38ak21x7k" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_chainlink.png" id="pattern_chainlink"]
+[ext_resource type="Texture2D" uid="uid://b000koa6a0flm" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_dots.png" id="pattern_dots"]
+[ext_resource type="Texture2D" uid="uid://ct45rlq0w5euo" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_stripes.png" id="pattern_stripes"]
+[ext_resource type="Texture2D" uid="uid://ok3wwapfda7s" path="res://assets/textures/objects/interactive/gizmos/spinning_block_pattern_waves.png" id="pattern_waves"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("9")
@@ -23,7 +22,6 @@ script = ExtResource("3")
 key = &"b_wait_time"
 label = "Wait Time"
 group = &"Behavior"
-type = 2
 default_value = 2.0
 min_value = 0.0
 max_value = 100.0
@@ -34,7 +32,6 @@ script = ExtResource("3")
 key = &"b_rotate_speed"
 label = "Speed"
 group = &"Behavior"
-type = 2
 default_value = 1.0
 min_value = -16.0
 max_value = 16.0
@@ -53,29 +50,31 @@ option_values = [ExtResource("pattern_chainlink"), ExtResource("pattern_dots"), 
 targets = Array[NodePath]([NodePath("Shape/Rect/Pattern")])
 member = &"texture"
 
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_3"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_lxlf2"]
 size = Vector2(34, 34)
 
-[node name="SpinningBlock" type="Node2D" node_paths=PackedStringArray("shape", "game_root", "editor_root")]
+[node name="SpinningBlock" type="Node2D" unique_id=576817101 node_paths=PackedStringArray("game_root", "editor_root", "shape")]
 script = ExtResource("1")
 id = &"spinning_block"
 display_name = "Spinning Block"
+icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Gizmos"
 order = 900
 flags = 63
-icon = SubResource("IconAtlas")
-shape = NodePath("Shape")
+properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_pattern")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
-properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2"), SubResource("Resource_pattern")])
+shape = NodePath("Shape")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("rects", "collision_shapes")]
+[node name="Shape" type="Node2D" parent="." unique_id=1017038670 node_paths=PackedStringArray("rects", "collision_shapes")]
 script = ExtResource("4")
 rects = [NodePath("Rect")]
 collision_shapes = [NodePath("../Game/Body/Collision")]
 
-[node name="Rect" type="Control" parent="Shape"]
+[node name="Rect" type="Control" parent="Shape" unique_id=350481702]
+layout_mode = 3
+anchors_preset = 0
 offset_left = -17.0
 offset_top = -17.0
 offset_right = 17.0
@@ -83,49 +82,48 @@ offset_bottom = 17.0
 pivot_offset = Vector2(17, 17)
 mouse_filter = 2
 
-[node name="BG" type="ColorRect" parent="Shape/Rect"]
-anchors_preset = 15
+[node name="BG" type="ColorRect" parent="Shape/Rect" unique_id=229732409]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 offset_left = 2.0
 offset_top = 2.0
 offset_right = -2.0
 offset_bottom = -2.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
 color = Color(0.7607843, 0.22745098, 0.22745098, 0.78431374)
 
-[node name="Pattern" type="TextureRect" parent="Shape/Rect"]
-anchors_preset = 15
+[node name="Pattern" type="TextureRect" parent="Shape/Rect" unique_id=942691853]
+self_modulate = Color(1.917, 0.59, 0.59, 0.169)
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
 offset_left = 2.0
 offset_top = 2.0
 offset_right = -2.0
 offset_bottom = -2.0
-self_modulate = Color(1.917, 0.59, 0.59, 0.169)
-texture = ExtResource("5")
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("pattern_chainlink")
 stretch_mode = 1
 
-[node name="Edges" type="NinePatchRect" parent="Shape/Rect"]
-anchors_preset = 15
+[node name="Edges" type="NinePatchRect" parent="Shape/Rect" unique_id=1872187425]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
 texture = ExtResource("2")
 patch_margin_left = 5
 patch_margin_top = 5
 patch_margin_right = 5
 patch_margin_bottom = 5
 
-[node name="Center" type="TextureRect" parent="Shape/Rect"]
-anchors_preset = 8
+[node name="Center" type="TextureRect" parent="Shape/Rect" unique_id=1470435539]
+layout_mode = 0
 anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
@@ -139,19 +137,19 @@ grow_vertical = 2
 mouse_filter = 2
 texture = ExtResource("6")
 
-[node name="Game" type="Node2D" parent="." node_paths=PackedStringArray("rect", "body")]
+[node name="Game" type="Node2D" parent="." unique_id=1081712732 node_paths=PackedStringArray("rect", "body")]
 script = ExtResource("7")
 rect = NodePath("../Shape/Rect")
 body = NodePath("Body")
 
-[node name="Body" type="StaticBody2D" parent="Game"]
+[node name="Body" type="StaticBody2D" parent="Game" unique_id=1234861857]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionShape2D" parent="Game/Body"]
-shape = SubResource("RectangleShape2D_3")
+[node name="Collision" type="CollisionShape2D" parent="Game/Body" unique_id=1548749705]
+shape = SubResource("RectangleShape2D_lxlf2")
 
-[node name="Editor" type="Node" parent="." node_paths=PackedStringArray("rect", "ghost_source")]
+[node name="Editor" type="Node" parent="." unique_id=1066736233 node_paths=PackedStringArray("rect", "ghost_source")]
 script = ExtResource("8")
 rect = NodePath("../Shape/Rect")
 ghost_source = NodePath("../Shape/Rect/Edges")

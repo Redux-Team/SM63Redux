@@ -1,8 +1,8 @@
-[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3]
+[gd_resource type="Resource" script_class="PolygonBaseStyle" format=3 uid="uid://ddjr4ewetnhpg"]
 
-[ext_resource type="Script" path="res://game/polygon_styles/polygon_base_style.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_base.png" id="1_ijbgn"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_outline.png" id="2_rueli"]
+[ext_resource type="Script" uid="uid://dhanrju21nde2" path="res://game/polygon_styles/polygon_base_style.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ctedk5d3wbs5d" path="res://assets/textures/terrain/cave/terrain_cave_base.png" id="1_ijbgn"]
+[ext_resource type="Texture2D" uid="uid://cmwc7f8x68o3m" path="res://assets/textures/terrain/cave/terrain_cave_outline.png" id="2_rueli"]
 
 [resource]
 script = ExtResource("1")

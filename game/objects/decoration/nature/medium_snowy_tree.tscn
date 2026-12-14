@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bscmpdct2f2fp"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/medium_snowy_tree.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dldh6jiakr352" path="res://assets/textures/objects/decoration/nature/medium_snowy_tree.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-1, -8, 48, 48)
 
-[node name="MediumSnowyTree" type="Node2D"]
+[node name="MediumSnowyTree" type="Node2D" unique_id=1319155803]
 script = ExtResource("1")
 id = &"medium_snowy_tree"
 display_name = "Medium Snowy Tree"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Snow"
 order = 20
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2089573506]
 texture = ExtResource("2")

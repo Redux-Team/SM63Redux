@@ -8,14 +8,14 @@
 shader = ExtResource("2_center")
 shader_parameter/mask_scale = 1.0
 
-[node name="ScreenTransition" type="CanvasLayer" node_paths=PackedStringArray("mask_rect", "loading_screen")]
+[node name="ScreenTransition" type="CanvasLayer" unique_id=2057863547 node_paths=PackedStringArray("mask_rect", "loading_screen")]
 process_mode = 3
 layer = 98
 script = ExtResource("1_script")
 mask_rect = NodePath("AspectRatioContainer/MaskRect")
 loading_screen = NodePath("LoadingScreen")
 
-[node name="AspectRatioContainer" type="AspectRatioContainer" parent="."]
+[node name="AspectRatioContainer" type="AspectRatioContainer" parent="." unique_id=1851173005]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -24,11 +24,11 @@ grow_vertical = 2
 mouse_filter = 2
 stretch_mode = 3
 
-[node name="MaskRect" type="ColorRect" parent="AspectRatioContainer"]
+[node name="MaskRect" type="ColorRect" parent="AspectRatioContainer" unique_id=1739603245]
 visible = false
 material = SubResource("ShaderMaterial_mask")
 layout_mode = 2
 mouse_filter = 2
 color = Color(0, 0, 0, 1)
 
-[node name="LoadingScreen" parent="." instance=ExtResource("3_loading")]
+[node name="LoadingScreen" parent="." unique_id=1619866336 instance=ExtResource("3_loading")]

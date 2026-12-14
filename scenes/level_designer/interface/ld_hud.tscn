@@ -15,44 +15,43 @@
 [ext_resource type="Texture2D" uid="uid://d3e3c2uxp1rug" path="res://assets/textures/level_designer/ui_icons/front.svg" id="13_r"]
 [ext_resource type="Texture2D" uid="uid://cosmmki8kuy3b" path="res://assets/textures/level_designer/ui_icons/back.svg" id="14_r"]
 [ext_resource type="Texture2D" uid="uid://h1c6arheylxs" path="res://assets/textures/level_designer/ui_icons/delete.svg" id="15_r"]
-[ext_resource type="Texture2D" uid="uid://cdf06k1irrjl7" path="res://assets/textures/level_designer/ui_icons/ghost.svg" id="ghost_r"]
 [ext_resource type="Texture2D" uid="uid://dupps81nqleq" path="res://assets/textures/level_designer/ui_icons/prev.svg" id="16_r"]
 [ext_resource type="Texture2D" uid="uid://dc3oaou1gm27a" path="res://assets/textures/level_designer/ui_icons/next.svg" id="17_r"]
 [ext_resource type="Texture2D" uid="uid://chn4l2chy35bf" path="res://assets/textures/level_designer/ui_icons/reset_cam.svg" id="18_r"]
 [ext_resource type="Texture2D" uid="uid://bcwxbcnfeorko" path="res://assets/textures/level_designer/ui_icons/parallax.svg" id="19_r"]
 [ext_resource type="Texture2D" uid="uid://c3wjnompc3ko1" path="res://assets/textures/level_designer/ui_icons/modulate.svg" id="20_r"]
 [ext_resource type="Script" uid="uid://buc7q8erxg4jo" path="res://scenes/level_designer/interface/ld_hotbar_slot.gd" id="21_r"]
-[ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="22_jqau8"]
 [ext_resource type="Texture2D" uid="uid://c6nnr2y5wa4kb" path="res://assets/textures/level_designer/ui_icons/obj_browser.svg" id="22_r"]
 [ext_resource type="Texture2D" uid="uid://b2rthm7cwu5f7" path="res://assets/textures/level_designer/ui_icons/properties.svg" id="23_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/dialog.svg" id="dialog_icon"]
 [ext_resource type="Texture2D" uid="uid://bab4d65df10qt" path="res://assets/textures/level_designer/ui_icons/select.svg" id="24_r"]
 [ext_resource type="Texture2D" uid="uid://dxl3d6p8p8abe" path="res://assets/textures/level_designer/ui_icons/brush.svg" id="25_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_draw.svg" id="26_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_fill.svg" id="26_fill"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_tile.svg" id="26_tile"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_line.svg" id="26_line"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_rect.svg" id="26_rect"]
+[ext_resource type="Texture2D" uid="uid://cbayujlll1n8m" path="res://assets/textures/level_designer/ui_icons/terrain_fill.svg" id="26_fill"]
+[ext_resource type="Texture2D" uid="uid://b6hffj4is0c44" path="res://assets/textures/level_designer/ui_icons/terrain_line.svg" id="26_line"]
+[ext_resource type="Texture2D" uid="uid://cxxsudbspaufw" path="res://assets/textures/level_designer/ui_icons/terrain_draw.svg" id="26_r"]
+[ext_resource type="Texture2D" uid="uid://brwi803s2vwum" path="res://assets/textures/level_designer/ui_icons/terrain_rect.svg" id="26_rect"]
+[ext_resource type="Texture2D" uid="uid://3rj1tgage1qe" path="res://assets/textures/level_designer/ui_icons/terrain_tile.svg" id="26_tile"]
 [ext_resource type="Texture2D" uid="uid://c0t02y00tbi4v" path="res://assets/textures/level_designer/ui_icons/move.svg" id="27_r"]
 [ext_resource type="Texture2D" uid="uid://c81rcaj0gayug" path="res://assets/textures/level_designer/ui_icons/rotate.svg" id="28_r"]
 [ext_resource type="Texture2D" uid="uid://befcyokqxrxmb" path="res://assets/textures/level_designer/ui_icons/scale.svg" id="29_r"]
 [ext_resource type="Texture2D" uid="uid://x3thrperd2h" path="res://assets/textures/level_designer/ui_icons/place.svg" id="30_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_edit.svg" id="31_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_add.svg" id="32_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/terrain_cut.svg" id="33_r"]
+[ext_resource type="Texture2D" uid="uid://ddsgg748v1b22" path="res://assets/textures/level_designer/ui_icons/terrain_edit.svg" id="31_r"]
+[ext_resource type="Texture2D" uid="uid://d0xlqnpgtbuon" path="res://assets/textures/level_designer/ui_icons/terrain_add.svg" id="32_r"]
+[ext_resource type="Texture2D" uid="uid://dfcp7grhty08k" path="res://assets/textures/level_designer/ui_icons/terrain_cut.svg" id="33_r"]
 [ext_resource type="Texture2D" uid="uid://cnmqrty555op" path="res://assets/textures/level_designer/ui_icons/topline.svg" id="34_r"]
 [ext_resource type="Texture2D" uid="uid://btl2agxeb00f0" path="res://assets/textures/level_designer/ui_icons/layers.svg" id="35_r"]
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/move_to_layer.svg" id="move_layer_icon"]
 [ext_resource type="Texture2D" uid="uid://bg3fpaudox0nq" path="res://assets/textures/level_designer/ui_icons/areas.svg" id="36_r"]
 [ext_resource type="Texture2D" uid="uid://biiwxx0evmvuj" path="res://assets/textures/level_designer/ui_icons/tags.svg" id="37_r"]
 [ext_resource type="Texture2D" uid="uid://c6so00y5lshit" path="res://assets/textures/level_designer/ui_icons/stamps.svg" id="38_r"]
 [ext_resource type="Texture2D" uid="uid://bplaqhn46tmar" path="res://assets/textures/level_designer/ui_icons/scenarios.svg" id="39_r"]
 [ext_resource type="Texture2D" uid="uid://bt8u6qrpfh11r" path="res://assets/textures/level_designer/ui_icons/background.svg" id="40_r"]
 [ext_resource type="Texture2D" uid="uid://dcgs3ybhnoflf" path="res://assets/textures/level_designer/ui_icons/music.svg" id="41_r"]
+[ext_resource type="Texture2D" uid="uid://c3sgn6fi0hups" path="res://assets/textures/level_designer/ui_icons/dialog.svg" id="dialog_icon"]
+[ext_resource type="Texture2D" uid="uid://cdf06k1irrjl7" path="res://assets/textures/level_designer/ui_icons/ghost.svg" id="ghost_r"]
 [ext_resource type="Texture2D" uid="uid://dt8c6fyko40cw" path="res://assets/textures/level_designer/ui_icons/grid.svg" id="grid_r"]
+[ext_resource type="Texture2D" uid="uid://p0ohq3r5ipms" path="res://assets/textures/level_designer/ui_icons/move_to_layer.svg" id="move_layer_icon"]
+[ext_resource type="Texture2D" uid="uid://dwvh3qbxuun0t" path="res://assets/textures/level_designer/ui_icons/restyle.svg" id="restyle_icon"]
 [ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="up_icon"]
 
-[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/restyle.svg" id="restyle_icon"]
 [node name="HUD" type="Panel" unique_id=2092673143]
 anchors_preset = 15
 anchor_right = 1.0
@@ -187,8 +186,7 @@ metadata/tooltip = "Properties (I)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-
-[node name="DialogButton" type="Button" parent="TopBarR/EditGroup"]
+[node name="DialogButton" type="Button" parent="TopBarR/EditGroup" unique_id=1982919365]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -198,7 +196,7 @@ metadata/tooltip = "Edit Dialog"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="StyleButton" type="Button" parent="TopBarR/EditGroup"]
+[node name="StyleButton" type="Button" parent="TopBarR/EditGroup" unique_id=773820377]
 visible = false
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
@@ -209,7 +207,7 @@ metadata/tooltip = "Change Style"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="ToolSep" type="VSeparator" parent="TopBarR/EditGroup"]
+[node name="ToolSep" type="VSeparator" parent="TopBarR/EditGroup" unique_id=356033045]
 layout_mode = 2
 
 [node name="RotateButton" type="Button" parent="TopBarR/EditGroup" unique_id=570604084]
@@ -255,12 +253,12 @@ offset_bottom = 48.0
 grow_horizontal = 0
 alignment = 2
 
-[node name="ArrangeBar" type="PanelContainer" parent="LayerVisualsHBox"]
+[node name="ArrangeBar" type="PanelContainer" parent="LayerVisualsHBox" unique_id=1102255958]
 layout_mode = 2
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
-[node name="Arrange" type="HBoxContainer" parent="LayerVisualsHBox/ArrangeBar"]
+[node name="Arrange" type="HBoxContainer" parent="LayerVisualsHBox/ArrangeBar" unique_id=1556274036]
 layout_mode = 2
 
 [node name="MoveToFrontButton" type="Button" parent="LayerVisualsHBox/ArrangeBar/Arrange" unique_id=1468831944]
@@ -357,6 +355,7 @@ metadata/gdss_classes = PackedStringArray("ViewportToggle")
 [node name="LayerBar" type="PanelContainer" parent="." unique_id=830720014]
 texture_filter = 4
 layout_mode = 1
+anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
 offset_left = -12.0
@@ -383,7 +382,6 @@ metadata/gdss_classes = PackedStringArray("IconButton")
 [node name="LayerName" type="Label" parent="LayerBar/LayerNav" unique_id=1669675165]
 custom_minimum_size = Vector2(44, 0)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("22_jqau8")
 text = "Layer 0"
 horizontal_alignment = 1
 
@@ -400,6 +398,7 @@ metadata/gdss_classes = PackedStringArray("IconButton")
 [node name="SpawnBar" type="PanelContainer" parent="." unique_id=830720101]
 texture_filter = 4
 layout_mode = 1
+anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
 anchor_right = 1.0
@@ -429,7 +428,6 @@ metadata/gdss_classes = PackedStringArray("IconButton")
 [node name="SpawnName" type="Label" parent="SpawnBar/SpawnNav" unique_id=830720104]
 custom_minimum_size = Vector2(58, 0)
 layout_mode = 2
-theme_override_fonts/font = ExtResource("22_jqau8")
 text = "Player Start"
 horizontal_alignment = 1
 
@@ -443,18 +441,18 @@ metadata/tooltip = "Next Debug Spawn"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="SongPanel" type="PanelContainer" parent="."]
+[node name="SongPanel" type="PanelContainer" parent="." unique_id=933245358]
 visible = false
 texture_filter = 4
 layout_mode = 0
 mouse_filter = 2
 metadata/gdss_classes = PackedStringArray("Bar")
 
-[node name="Row" type="HBoxContainer" parent="SongPanel"]
+[node name="Row" type="HBoxContainer" parent="SongPanel" unique_id=902895669]
 layout_mode = 2
 mouse_filter = 2
 
-[node name="Icon" type="TextureRect" parent="SongPanel/Row"]
+[node name="Icon" type="TextureRect" parent="SongPanel/Row" unique_id=2098459806]
 texture_filter = 4
 custom_minimum_size = Vector2(16, 16)
 layout_mode = 2
@@ -464,15 +462,14 @@ texture = ExtResource("41_r")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Clip" type="Control" parent="SongPanel/Row"]
+[node name="Clip" type="Control" parent="SongPanel/Row" unique_id=2004661517]
 clip_contents = true
 layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip"]
+[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip" unique_id=857800556]
 layout_mode = 0
-theme_override_fonts/font = ExtResource("22_jqau8")
 
 [node name="BottomBar" type="PanelContainer" parent="." unique_id=1720514383]
 layout_mode = 0
@@ -514,7 +511,7 @@ metadata/tooltip = "Objects (Tab)"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("EditorButton", "IconButton")
 
-[node name="BrowserSep" type="VSeparator" parent="BottomBar/Stack/Row"]
+[node name="BrowserSep" type="VSeparator" parent="BottomBar/Stack/Row" unique_id=1159239697]
 layout_mode = 2
 
 [node name="Hotbar" type="HBoxContainer" parent="BottomBar/Stack/Row" unique_id=2012393110]
@@ -631,7 +628,7 @@ expand_icon = true
 script = ExtResource("21_r")
 metadata/gdss_classes = PackedStringArray("Hotbar")
 
-[node name="ExpandButton" type="Button" parent="BottomBar/Stack/Row"]
+[node name="ExpandButton" type="Button" parent="BottomBar/Stack/Row" unique_id=468575310]
 custom_minimum_size = Vector2(30, 30)
 layout_mode = 2
 size_flags_vertical = 4
@@ -709,7 +706,7 @@ metadata/tooltip = "Place"
 metadata/tooltip_mode = 2
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="EditSep" type="HSeparator" parent="ToolRail/Clip/Tools"]
+[node name="EditSep" type="HSeparator" parent="ToolRail/Clip/Tools" unique_id=654844543]
 layout_mode = 2
 
 [node name="CutButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=300595454]
@@ -752,7 +749,7 @@ metadata/tooltip = "Deselect (Esc)"
 metadata/tooltip_mode = 2
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="DeleteSep" type="HSeparator" parent="ToolRail/Clip/Tools"]
+[node name="DeleteSep" type="HSeparator" parent="ToolRail/Clip/Tools" unique_id=662345385]
 layout_mode = 2
 
 [node name="DeleteButton" type="Button" parent="ToolRail/Clip/Tools" unique_id=316255124]
@@ -771,16 +768,14 @@ layout_mode = 2
 [node name="PanelRail" type="PanelContainer" parent="." unique_id=1641423110]
 texture_filter = 4
 layout_mode = 0
-grow_vertical = 2
-anchor_bottom = 0.5
-anchor_top = 0.5
 anchor_left = 1.0
+anchor_top = 0.5
 anchor_right = 1.0
+anchor_bottom = 0.5
 offset_left = -48.0
-offset_top = 0.0
 offset_right = -12.0
-offset_bottom = 0.0
 grow_horizontal = 0
+grow_vertical = 2
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
@@ -880,6 +875,7 @@ theme_override_constants/separation = 8
 
 [node name="SheetArea" type="Control" parent="." unique_id=1520331701]
 layout_mode = 1
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -902,6 +898,7 @@ mouse_filter = 2
 
 [node name="DockArea" type="Control" parent="." unique_id=1520331709]
 layout_mode = 1
+anchors_preset = 11
 anchor_left = 1.0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -933,7 +930,7 @@ metadata/tooltip = "Playtest the level (F5)"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("TestLevelButton")
 
-[node name="SubtoolFlyout" type="PanelContainer" parent="."]
+[node name="SubtoolFlyout" type="PanelContainer" parent="." unique_id=342172795]
 visible = false
 texture_filter = 4
 layout_mode = 0
@@ -942,10 +939,10 @@ offset_bottom = 36.0
 mouse_filter = 1
 metadata/gdss_classes = PackedStringArray("Bar")
 
-[node name="Subtools" type="HBoxContainer" parent="SubtoolFlyout"]
+[node name="Subtools" type="HBoxContainer" parent="SubtoolFlyout" unique_id=846650295]
 layout_mode = 2
 
-[node name="PaintTileButton" type="Button" parent="SubtoolFlyout/Subtools"]
+[node name="PaintTileButton" type="Button" parent="SubtoolFlyout/Subtools" unique_id=455022076]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -955,7 +952,7 @@ metadata/tooltip = "Paint Tiles"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="LineButton" type="Button" parent="SubtoolFlyout/Subtools"]
+[node name="LineButton" type="Button" parent="SubtoolFlyout/Subtools" unique_id=1790504249]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -965,7 +962,7 @@ metadata/tooltip = "Tile Line"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="RectButton" type="Button" parent="SubtoolFlyout/Subtools"]
+[node name="RectButton" type="Button" parent="SubtoolFlyout/Subtools" unique_id=1954987223]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -975,7 +972,7 @@ metadata/tooltip = "Tile Rectangle"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="FillButton" type="Button" parent="SubtoolFlyout/Subtools"]
+[node name="FillButton" type="Button" parent="SubtoolFlyout/Subtools" unique_id=1515685702]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -985,10 +982,10 @@ metadata/tooltip = "Fill (Enclosed Area)"
 metadata/tooltip_mode = 4
 metadata/gdss_classes = PackedStringArray("ToolButton")
 
-[node name="Separator" type="VSeparator" parent="SubtoolFlyout/Subtools"]
+[node name="Separator" type="VSeparator" parent="SubtoolFlyout/Subtools" unique_id=1001841835]
 layout_mode = 2
 
-[node name="DrawButton" type="Button" parent="SubtoolFlyout/Subtools"]
+[node name="DrawButton" type="Button" parent="SubtoolFlyout/Subtools" unique_id=1368200165]
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
@@ -1032,7 +1029,6 @@ metadata/gdss_classes = PackedStringArray("ToolButton")
 visible = false
 texture_filter = 4
 layout_mode = 0
-mouse_filter = 0
 metadata/gdss_classes = PackedStringArray("Bar")
 
 [node name="Rows" type="VBoxContainer" parent="LayerPicker" unique_id=1520331708]
@@ -1043,7 +1039,6 @@ theme_override_constants/separation = 2
 visible = false
 texture_filter = 4
 layout_mode = 0
-mouse_filter = 0
 metadata/gdss_classes = PackedStringArray("Bar")
 
 [node name="Scroll" type="ScrollContainer" parent="LayerRail" unique_id=1520332003]

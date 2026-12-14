@@ -1,8 +1,8 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bu4i4h4kw53tu"]
 
-[ext_resource type="Script" path="res://util/ui/confirm/ui_confirm.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://lmlob2xnf2xu" path="res://util/ui/confirm/ui_confirm.gd" id="1_script"]
 
-[node name="UIConfirm" type="CanvasLayer" node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "message_label", "cancel_button", "confirm_button")]
+[node name="UIConfirm" type="CanvasLayer" unique_id=357783936 node_paths=PackedStringArray("root", "backdrop", "frame", "title_label", "message_label", "cancel_button", "confirm_button")]
 layer = 100
 script = ExtResource("1_script")
 root = NodePath("Root")
@@ -13,7 +13,7 @@ message_label = NodePath("Root/Frame/Margin/Body/Message")
 cancel_button = NodePath("Root/Frame/Margin/Body/Buttons/Cancel")
 confirm_button = NodePath("Root/Frame/Margin/Body/Buttons/Confirm")
 
-[node name="Root" type="Panel" parent="."]
+[node name="Root" type="Panel" parent="." unique_id=1595004421]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -22,7 +22,7 @@ grow_vertical = 2
 metadata/gdss_classes = PackedStringArray("PickerRoot")
 metadata/gdss_mode = 1
 
-[node name="Backdrop" type="ColorRect" parent="Root"]
+[node name="Backdrop" type="ColorRect" parent="Root" unique_id=650881738]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -31,38 +31,38 @@ grow_horizontal = 2
 grow_vertical = 2
 color = Color(0, 0, 0, 0.35)
 
-[node name="Frame" type="PanelContainer" parent="Root"]
+[node name="Frame" type="PanelContainer" parent="Root" unique_id=732750509]
 layout_mode = 0
 offset_right = 240.0
 offset_bottom = 120.0
 metadata/gdss_classes = PackedStringArray("Window")
 
-[node name="Margin" type="MarginContainer" parent="Root/Frame"]
+[node name="Margin" type="MarginContainer" parent="Root/Frame" unique_id=1200403163]
 layout_mode = 2
 theme_override_constants/margin_left = 10
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 10
 theme_override_constants/margin_bottom = 10
 
-[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin"]
+[node name="Body" type="VBoxContainer" parent="Root/Frame/Margin" unique_id=288327315]
 layout_mode = 2
 theme_override_constants/separation = 12
 
-[node name="Title" type="Label" parent="Root/Frame/Margin/Body"]
+[node name="Title" type="Label" parent="Root/Frame/Margin/Body" unique_id=377467002]
 layout_mode = 2
 text = "Confirm"
 metadata/gdss_classes = PackedStringArray("PickerTitle")
 
-[node name="Message" type="Label" parent="Root/Frame/Margin/Body"]
+[node name="Message" type="Label" parent="Root/Frame/Margin/Body" unique_id=2002434210]
 layout_mode = 2
 autowrap_mode = 3
 metadata/gdss_classes = PackedStringArray("FieldValue")
 
-[node name="Buttons" type="HBoxContainer" parent="Root/Frame/Margin/Body"]
+[node name="Buttons" type="HBoxContainer" parent="Root/Frame/Margin/Body" unique_id=15992438]
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="Cancel" type="Button" parent="Root/Frame/Margin/Body/Buttons"]
+[node name="Cancel" type="Button" parent="Root/Frame/Margin/Body/Buttons" unique_id=578514600]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3
@@ -70,7 +70,7 @@ focus_mode = 0
 text = "Cancel"
 metadata/gdss_classes = PackedStringArray("EditorButton", "Action")
 
-[node name="Confirm" type="Button" parent="Root/Frame/Margin/Body/Buttons"]
+[node name="Confirm" type="Button" parent="Root/Frame/Margin/Body/Buttons" unique_id=1457191609]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
 size_flags_horizontal = 3

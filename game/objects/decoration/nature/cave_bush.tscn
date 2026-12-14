@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://c64f7nvojqypt"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/cave_bush.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dn58jeun34qp7" path="res://assets/textures/objects/decoration/nature/cave_bush.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-8, -9, 48, 48)
 
-[node name="CaveBush" type="Node2D"]
+[node name="CaveBush" type="Node2D" unique_id=821423690]
 script = ExtResource("1")
 id = &"cave_bush"
 display_name = "Overgrown Bush"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Plants"
 order = 140
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=2141286761]
 texture = ExtResource("2")

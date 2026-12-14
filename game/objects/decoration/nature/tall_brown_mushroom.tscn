@@ -1,49 +1,49 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://b5uyx2ll8276f"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_ld.png" id="2"]
-[ext_resource type="Script" path="res://game/object/shapes/path_shape.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_stem.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_head.png" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://ctko8sp872smb" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_ld.png" id="2"]
+[ext_resource type="Script" uid="uid://dkvvhxyqv2h85" path="res://game/object/shapes/path_shape.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://cg6f61wt86c82" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_stem.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://bq0jj6tk0hxws" path="res://assets/textures/objects/decoration/nature/tall_brown_mushroom_head.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(0, 0, 48, 48)
 
-[node name="TallBrownMushroom" type="Node2D" node_paths=PackedStringArray("game_root", "shape")]
+[node name="TallBrownMushroom" type="Node2D" unique_id=1253998286 node_paths=PackedStringArray("game_root", "shape")]
 script = ExtResource("1")
 id = &"tall_brown_mushroom"
 display_name = "Tall Brown Mushroom"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Jungle"
 order = 100
-flags = 31
-icon = SubResource("IconAtlas")
-shape = NodePath("Shape")
 game_root = NodePath("Game")
+shape = NodePath("Shape")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("stem", "head", "head_body")]
+[node name="Shape" type="Node2D" parent="." unique_id=431652724 node_paths=PackedStringArray("stem", "head", "head_body")]
 script = ExtResource("3")
 stem = NodePath("Stem")
 head = NodePath("Head")
+default_points = PackedVector2Array(0, 0, 0, 48)
 head_body = NodePath("../Game/HeadBody")
-stem_width = 16
 
-[node name="Stem" type="Line2D" parent="Shape"]
+[node name="Stem" type="Line2D" parent="Shape" unique_id=55210052]
 texture_repeat = 2
+points = PackedVector2Array(0, 0, 0, 24, 0, 48)
 width = 16.0
 texture = ExtResource("4")
 texture_mode = 1
 
-[node name="Head" type="Sprite2D" parent="Shape"]
+[node name="Head" type="Sprite2D" parent="Shape" unique_id=1505821084]
 texture = ExtResource("5")
 
-[node name="Game" type="Node2D" parent="."]
+[node name="Game" type="Node2D" parent="." unique_id=354820639]
 
-[node name="HeadBody" type="StaticBody2D" parent="Game"]
+[node name="HeadBody" type="StaticBody2D" parent="Game" unique_id=30114349]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionPolygon2D" parent="Game/HeadBody"]
+[node name="Collision" type="CollisionPolygon2D" parent="Game/HeadBody" unique_id=1730021298]
 polygon = PackedVector2Array(-27, -1, -19, -7, -5, -9, 5, -9, 19, -7, 27, -1, 27, 4, -27, 4)
 one_way_collision = true

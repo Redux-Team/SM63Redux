@@ -1,21 +1,20 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://cg5v0h615h11q"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/item/collectible/star_coin.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://pramwxowt1cc" path="res://assets/textures/item/collectible/star_coin.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-8, -8, 48, 48)
 
-[node name="StarCoin" type="Node2D"]
+[node name="StarCoin" type="Node2D" unique_id=528583292]
 script = ExtResource("1")
 id = &"star_coin"
 display_name = "Star Coin"
+icon = SubResource("IconAtlas")
 category = &"Item"
 group = &"Collectible"
 order = 60
-flags = 31
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1410414367]
 texture = ExtResource("2")

@@ -9,14 +9,13 @@
 [ext_resource type="Texture2D" uid="uid://f8cxbh7t5qfy" path="res://assets/textures/entity/enemy/cheep_cheep/cheep_cheep_strike.png" id="6_gthq1"]
 [ext_resource type="Texture2D" uid="uid://dbe1s3md2arrg" path="res://assets/textures/entity/enemy/cheep_cheep/cheep_cheep_swim.png" id="7_spxvw"]
 [ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="8_m5an3"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_effects.gd" id="30_effects"]
 [ext_resource type="Script" uid="uid://c103bnb5445y3" path="res://util/entity/hit_box.gd" id="9_gthq1"]
 [ext_resource type="Script" uid="uid://3ara7t8dqmih" path="res://util/entity/hurt_box.gd" id="9_spxvw"]
 [ext_resource type="Script" uid="uid://drtqc6at2evph" path="res://util/entity/hurt_box_component.gd" id="10_fscfo"]
 [ext_resource type="Script" uid="uid://cnis6m3nb24on" path="res://game/entity/enemy/cheep_cheep/states/submerged.gd" id="10_n3erx"]
 [ext_resource type="Script" uid="uid://l4wqjc546w2" path="res://game/entity/enemy/cheep_cheep/states/swim.gd" id="11_t1a8t"]
 [ext_resource type="Script" uid="uid://lix0lfy2elqu" path="res://game/entity/enemy/cheep_cheep/states/chase.gd" id="12_b1y5l"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_machine.gd" id="12_imbt5"]
+[ext_resource type="Script" uid="uid://ckt07dpulg2mq" path="res://game/entity_data/state/state_machine.gd" id="12_imbt5"]
 [ext_resource type="Script" uid="uid://ceobnxgg033t3" path="res://game/entity/enemy/cheep_cheep/states/dry.gd" id="13_xq1me"]
 [ext_resource type="Script" uid="uid://c54stsmwcotyv" path="res://game/entity/enemy/cheep_cheep/states/flop.gd" id="14_qj7y6"]
 [ext_resource type="Script" uid="uid://d31u80a7usfqn" path="res://game/entity/enemy/cheep_cheep/states/strike.gd" id="15_66cei"]
@@ -25,15 +24,42 @@
 [ext_resource type="Script" uid="uid://cf0fqotw8gu4p" path="res://util/2d/entity_check_area.gd" id="20_b1y5l"]
 [ext_resource type="Script" uid="uid://cye3eo0tyv6vx" path="res://game/entity_data/components/friction_component.gd" id="21_qgp4f"]
 [ext_resource type="Script" uid="uid://dnsd2a8oriy3" path="res://util/entity/force_box.gd" id="27_bwx7d"]
-[ext_resource type="AudioStream" uid="uid://ba2t54uhtn3i5" path="res://assets/sfx/entity/cheep_cheep/cheep_cheep_die.wav" id="sfxres1"]
+[ext_resource type="Script" uid="uid://dir75hkr2361s" path="res://game/entity_data/state/state_effects.gd" id="30_effects"]
+[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
-[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
+[ext_resource type="AudioStream" uid="uid://ba2t54uhtn3i5" path="res://assets/sfx/entity/cheep_cheep/cheep_cheep_die.wav" id="sfxres1"]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_3hxvc"]
-atlas = ExtResource("3_e1qem")
-region = Rect2(0, 0, 32, 32)
+[sub_resource type="Resource" id="RigClip_Sprite_alert"]
+resource_name = "alert"
+script = ExtResource("rig_clip")
+name = &"alert"
+loop = false
+
+[sub_resource type="Resource" id="RigClip_Sprite_chase"]
+resource_name = "chase"
+script = ExtResource("rig_clip")
+name = &"chase"
+fps = 10.0
+
+[sub_resource type="Resource" id="RigClip_Sprite_idle"]
+resource_name = "idle"
+script = ExtResource("rig_clip")
+name = &"idle"
+
+[sub_resource type="Resource" id="RigClip_Sprite_strike"]
+resource_name = "strike"
+script = ExtResource("rig_clip")
+name = &"strike"
+fps = 10.0
+loop = false
+
+[sub_resource type="Resource" id="RigClip_Sprite_swim"]
+resource_name = "swim"
+script = ExtResource("rig_clip")
+name = &"swim"
+fps = 10.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_6u4ql"]
 atlas = ExtResource("5_m5an3")
@@ -66,6 +92,10 @@ region = Rect2(128, 0, 32, 32)
 [sub_resource type="AtlasTexture" id="AtlasTexture_f1ga4"]
 atlas = ExtResource("4_6u4ql")
 region = Rect2(160, 0, 32, 32)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_3hxvc"]
+atlas = ExtResource("3_e1qem")
+region = Rect2(0, 0, 32, 32)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_xq1me"]
 atlas = ExtResource("6_gthq1")
@@ -128,7 +158,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_m5an3")
 }],
-"loop": false,
+"loop": 0,
 "name": &"alert",
 "speed": 5.0
 }, {
@@ -151,7 +181,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_f1ga4")
 }],
-"loop": true,
+"loop": 1,
 "name": &"chase",
 "speed": 10.0
 }, {
@@ -159,7 +189,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_3hxvc")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -179,7 +209,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_qomyu")
 }],
-"loop": false,
+"loop": 0,
 "name": &"strike",
 "speed": 10.0
 }, {
@@ -208,7 +238,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1ojbg")
 }],
-"loop": true,
+"loop": 1,
 "name": &"swim",
 "speed": 10.0
 }]
@@ -217,6 +247,26 @@ animations = [{
 _limits = [-1.0, 1.0, -1.0, 1.0]
 _data = [Vector2(-1, -1), 0.0, 0.0, 0, 0, Vector2(-0.35, -1), 0.0, 0.0, 0, 0, Vector2(0.35, 1), 0.0, 0.0, 0, 0, Vector2(1, 1), 0.0, 0.0, 0, 0]
 point_count = 4
+
+[sub_resource type="Resource" id="Effects_Swim"]
+script = ExtResource("30_effects")
+animation = &"swim"
+
+[sub_resource type="Resource" id="Effects_Chase"]
+script = ExtResource("30_effects")
+animation = &"alert"
+chain_enabled = true
+chain_animations = Array[StringName]([&"chase"])
+
+[sub_resource type="Resource" id="Effects_Flop"]
+script = ExtResource("30_effects")
+animation = &"idle"
+
+[sub_resource type="Resource" id="Effects_Strike"]
+script = ExtResource("30_effects")
+animation = &"strike"
+sfx_enter_enabled = true
+sfx_enter_sound = ExtResource("sfxres1")
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_6u4ql"]
 size = Vector2(18, 16)
@@ -268,56 +318,6 @@ radius = 43.0
 [sub_resource type="CircleShape2D" id="CircleShape2D_4q4ff"]
 radius = 171.01169
 
-[sub_resource type="Resource" id="Effects_Swim"]
-script = ExtResource("30_effects")
-animation = &"swim"
-
-[sub_resource type="Resource" id="Effects_Chase"]
-script = ExtResource("30_effects")
-chain_enabled = true
-animation = &"alert"
-chain_animations = Array[StringName]([&"chase"])
-
-[sub_resource type="Resource" id="Effects_Flop"]
-script = ExtResource("30_effects")
-animation = &"idle"
-
-[sub_resource type="Resource" id="Effects_Strike"]
-script = ExtResource("30_effects")
-sfx_enter_enabled = true
-animation = &"strike"
-sfx_enter_sound = ExtResource("sfxres1")
-
-[sub_resource type="Resource" id="RigClip_Sprite_alert"]
-script = ExtResource("rig_clip")
-resource_name = "alert"
-name = &"alert"
-loop = false
-
-[sub_resource type="Resource" id="RigClip_Sprite_chase"]
-script = ExtResource("rig_clip")
-resource_name = "chase"
-name = &"chase"
-fps = 10.0
-
-[sub_resource type="Resource" id="RigClip_Sprite_idle"]
-script = ExtResource("rig_clip")
-resource_name = "idle"
-name = &"idle"
-
-[sub_resource type="Resource" id="RigClip_Sprite_strike"]
-script = ExtResource("rig_clip")
-resource_name = "strike"
-name = &"strike"
-fps = 10.0
-loop = false
-
-[sub_resource type="Resource" id="RigClip_Sprite_swim"]
-script = ExtResource("rig_clip")
-resource_name = "swim"
-name = &"swim"
-fps = 10.0
-
 [node name="CheepCheep" type="CharacterBody2D" unique_id=663921538 node_paths=PackedStringArray("water_vision_area", "close_vision_area", "lost_vision_area", "sprite", "components_root", "collision_shapes", "machine", "water_check")]
 collision_layer = 8
 collision_mask = 2
@@ -339,8 +339,11 @@ velocity_source = NodePath("..")
 reset_animation = &"idle"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=2066445658]
 use_parent_material = true
+texture = ExtResource("3_e1qem")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_6u4ql")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
@@ -375,10 +378,10 @@ effects = SubResource("Effects_Flop")
 
 [node name="Strike" type="Node" parent="StateMachine" unique_id=2058756983 node_paths=PackedStringArray("friction_component", "hit_box_shape", "hurt_box_shape")]
 script = ExtResource("15_66cei")
-effects = SubResource("Effects_Strike")
 friction_component = NodePath("../../Components/FrictionComponent")
 hit_box_shape = NodePath("../../HitBox/CollisionShape2D")
 hurt_box_shape = NodePath("../../HurtBox/CollisionShape2D")
+effects = SubResource("Effects_Strike")
 
 [node name="Components" type="Node" parent="." unique_id=729948919]
 

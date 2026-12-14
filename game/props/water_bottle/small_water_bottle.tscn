@@ -20,5 +20,4 @@ position = Vector2(0, 1)
 shape = SubResource("RectangleShape2D_vbv22")
 
 [node name="ParticleEmitter" parent="." index="2" unique_id=1980979551]
-amount = 8
 texture = ExtResource("4_fh070")

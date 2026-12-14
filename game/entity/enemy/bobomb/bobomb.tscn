@@ -13,7 +13,6 @@
 [ext_resource type="Script" uid="uid://bd8l4ri83uu5a" path="res://game/entity/enemy/_shared/states/patrol.gd" id="14_qw5am"]
 [ext_resource type="Script" uid="uid://dnsd2a8oriy3" path="res://util/entity/force_box.gd" id="16_glled"]
 [ext_resource type="Script" uid="uid://w00kyf4l0eer" path="res://game/entity/enemy/bobomb/states/chase.gd" id="19_na7jb"]
-[ext_resource type="Script" path="res://game/entity_data/components/player_detector_component.gd" id="detector"]
 [ext_resource type="Script" uid="uid://cs4dlhsjhinrv" path="res://game/entity_data/components/health_component.gd" id="21_fyph1"]
 [ext_resource type="Script" uid="uid://ciewso6hi85f2" path="res://game/entity/enemy/bobomb/states/kaboom.gd" id="21_hy3hd"]
 [ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="22_rkigm"]
@@ -24,18 +23,30 @@
 [ext_resource type="Script" uid="uid://3ara7t8dqmih" path="res://util/entity/hurt_box.gd" id="25_whfh4"]
 [ext_resource type="Script" uid="uid://bhoysiia8munh" path="res://util/2d/water_check_area.gd" id="29_ekeht"]
 [ext_resource type="Script" uid="uid://dir75hkr2361s" path="res://game/entity_data/state/state_effects.gd" id="30_effects"]
+[ext_resource type="Script" uid="uid://cfejoho51ig" path="res://util/entity/carryable.gd" id="carryable"]
+[ext_resource type="Material" path="res://util/entity/carry_outline.tres" id="carry_outline"]
+[ext_resource type="Script" uid="uid://dx3f5mhdkhnrw" path="res://game/entity_data/components/player_detector_component.gd" id="detector"]
+[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
+[ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
+[ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
+[ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
 [ext_resource type="AudioStream" uid="uid://dgmayxvw7oy3w" path="res://assets/sfx/entity/goomba/goomba_step.wav" id="sfxres1"]
 [ext_resource type="AudioStream" uid="uid://334xwjirxlct" path="res://assets/sfx/entity/bobomb/fuse.wav" id="sfxres2"]
 [ext_resource type="AudioStream" uid="uid://cnu88x3ta80kk" path="res://assets/sfx/entity/bobomb/explosion_buildup_1.wav" id="sfxres3"]
 [ext_resource type="AudioStream" uid="uid://dbtylflefgm2o" path="res://assets/sfx/entity/bobomb/explosion.wav" id="sfxres5"]
 [ext_resource type="AudioStream" uid="uid://8ybrcf2gym5t" path="res://assets/sfx/entity/bobomb/knock.wav" id="sfxres6"]
-[ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
-[ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
-[ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
-[ext_resource type="Script" uid="uid://csk0lir3br2qj" path="res://util/entity/drop.gd" id="drop"]
 
-[ext_resource type="Script" uid="uid://cfejoho51ig" path="res://util/entity/carryable.gd" id="carryable"]
-[ext_resource type="Material" path="res://util/entity/carry_outline.tres" id="carry_outline"]
+[sub_resource type="Resource" id="RigClip_Sprite_patrol"]
+resource_name = "patrol"
+script = ExtResource("rig_clip")
+name = &"patrol"
+fps = 8.0
+
+[sub_resource type="Resource" id="RigClip_Sprite_strike"]
+resource_name = "strike"
+script = ExtResource("rig_clip")
+name = &"strike"
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_ap0j0"]
 atlas = ExtResource("3_x8m5v")
 region = Rect2(0, 0, 32, 32)
@@ -112,6 +123,17 @@ animations = [{
 "speed": 5.0
 }]
 
+[sub_resource type="Resource" id="RigClip_Sprite_Offset_Fuse_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+
+[sub_resource type="Resource" id="RigClip_Sprite_Offset_Fuse_fuse"]
+resource_name = "fuse"
+script = ExtResource("rig_clip")
+name = &"fuse"
+fps = 8.0
+
 [sub_resource type="AtlasTexture" id="AtlasTexture_jixoj"]
 atlas = ExtResource("6_6sje6")
 region = Rect2(0, 0, 4, 4)
@@ -153,11 +175,21 @@ animations = [{
 "speed": 8.0
 }]
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_6akqm"]
+[sub_resource type="Resource" id="RigClip_Sprite_Offset_Key_default"]
+resource_name = "default"
+script = ExtResource("rig_clip")
+name = &"default"
+
+[sub_resource type="Resource" id="RigClip_Sprite_Offset_Key_spin"]
+resource_name = "spin"
+script = ExtResource("rig_clip")
+name = &"spin"
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_swvkj"]
 atlas = ExtResource("6_4fxtu")
 region = Rect2(0, 0, 6, 10)
 
-[sub_resource type="AtlasTexture" id="AtlasTexture_swvkj"]
+[sub_resource type="AtlasTexture" id="AtlasTexture_6akqm"]
 atlas = ExtResource("6_4fxtu")
 region = Rect2(0, 0, 6, 10)
 
@@ -415,38 +447,6 @@ animation = &"strike"
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_glled"]
 size = Vector2(16, 18)
 
-[sub_resource type="Resource" id="RigClip_Sprite_patrol"]
-script = ExtResource("rig_clip")
-resource_name = "patrol"
-name = &"patrol"
-fps = 8.0
-
-[sub_resource type="Resource" id="RigClip_Sprite_strike"]
-script = ExtResource("rig_clip")
-resource_name = "strike"
-name = &"strike"
-
-[sub_resource type="Resource" id="RigClip_Sprite_Offset_Fuse_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-
-[sub_resource type="Resource" id="RigClip_Sprite_Offset_Fuse_fuse"]
-script = ExtResource("rig_clip")
-resource_name = "fuse"
-name = &"fuse"
-fps = 8.0
-
-[sub_resource type="Resource" id="RigClip_Sprite_Offset_Key_default"]
-script = ExtResource("rig_clip")
-resource_name = "default"
-name = &"default"
-
-[sub_resource type="Resource" id="RigClip_Sprite_Offset_Key_spin"]
-script = ExtResource("rig_clip")
-resource_name = "spin"
-name = &"spin"
-
 [node name="Bobomb" type="CharacterBody2D" unique_id=2109535957 node_paths=PackedStringArray("fuse", "key", "carryable", "sprite", "components_root", "collision_shapes", "machine", "water_check")]
 collision_layer = 8
 collision_mask = 2
@@ -462,15 +462,18 @@ water_check = NodePath("WaterCheckArea")
 
 [node name="Sprite" type="Node2D" parent="." unique_id=1859430176]
 position = Vector2(0, -6)
-metadata/_edit_lock_ = true
 script = ExtResource("rig_2d")
 clips = Array[ExtResource("rig_clip")]([SubResource("RigClip_Sprite_patrol"), SubResource("RigClip_Sprite_strike")])
 current_animation = &"patrol"
 reset_animation = &"patrol"
+metadata/_edit_lock_ = true
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite"]
+[node name="Layer" type="Sprite2D" parent="Sprite" unique_id=763114864]
 use_parent_material = true
+texture = ExtResource("3_x8m5v")
+region_enabled = true
+region_rect = Rect2(0, 0, 32, 32)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_ibfi8")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
@@ -485,8 +488,11 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite/Offset/Fuse"]
+[node name="Layer" type="Sprite2D" parent="Sprite/Offset/Fuse" unique_id=617346820]
 use_parent_material = true
+texture = ExtResource("6_6sje6")
+region_enabled = true
+region_rect = Rect2(0, 0, 4, 4)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_jixoj")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
@@ -499,8 +505,11 @@ current_animation = &"spin"
 reset_animation = &"spin"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="Sprite/Offset/Key"]
+[node name="Layer" type="Sprite2D" parent="Sprite/Offset/Key" unique_id=1474822854]
 use_parent_material = true
+texture = ExtResource("6_4fxtu")
+region_enabled = true
+region_rect = Rect2(0, 0, 6, 10)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_7nkl5")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
@@ -531,11 +540,11 @@ entity = NodePath("../..")
 script = ExtResource("23_psol5")
 entity = NodePath("../..")
 
-[node name="PlayerDetectorComponent" type="Node" parent="Components" unique_id=393505336 node_paths=PackedStringArray("entity", "detection_area")]
+[node name="PlayerDetectorComponent" type="Node" parent="Components" unique_id=393505336 node_paths=PackedStringArray("detection_area", "entity")]
 script = ExtResource("detector")
-entity = NodePath("../..")
 detection_area = NodePath("../../PlayerCheck")
 ignored_states = Array[StringName]([&"Strike", &"Kaboom"])
+entity = NodePath("../..")
 
 [node name="PlayerCheck" type="Area2D" parent="." unique_id=393505335]
 collision_layer = 0
@@ -616,16 +625,16 @@ floor_check_l = NodePath("../../FloorCheckL")
 floor_check_r = NodePath("../../FloorCheckR")
 effects = SubResource("Effects_Patrol")
 
-[node name="Chase" type="Node" parent="StateMachine" unique_id=2076778657 node_paths=PackedStringArray("floor_check_l", "floor_check_r", "fuse_light", "key", "fuse", "carryable")]
+[node name="Chase" type="Node" parent="StateMachine" unique_id=2076778657 node_paths=PackedStringArray("fuse_light", "key", "fuse", "carryable", "floor_check_l", "floor_check_r")]
 script = ExtResource("19_na7jb")
-chase_speed = 180.0
-floor_check_l = NodePath("../../FloorCheckL")
-floor_check_r = NodePath("../../FloorCheckR")
 fuse_light = NodePath("../../FuseLight")
 modulate_speed_curve = SubResource("Curve_na7jb")
 key = NodePath("../../Sprite/Offset/Key")
 fuse = NodePath("../../Sprite/Offset/Fuse")
 carryable = NodePath("../../Carryable")
+chase_speed = 180.0
+floor_check_l = NodePath("../../FloorCheckL")
+floor_check_r = NodePath("../../FloorCheckR")
 effects = SubResource("Effects_Chase")
 
 [node name="Kaboom" type="Node" parent="StateMachine" unique_id=1881694916 node_paths=PackedStringArray("explosion_shape", "explosion", "hurtbox_shape")]

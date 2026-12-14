@@ -1,16 +1,88 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bjcjhw5cpa5uo"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://bobablra2ae2e" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" uid="uid://c2th8heia55yi" path="res://game/entity/npc/bobomb_buddy/bobomb_buddy.tscn" id="4"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="5"]
 [ext_resource type="Texture2D" uid="uid://jkjdnuo5by38" path="res://assets/textures/gui/dialog/npc/bobomb_buddy.png" id="6_portraits"]
-[ext_resource type="Script" path="res://game/object/object_property.gd" id="3"]
-[ext_resource type="PackedScene" path="res://game/entity/npc/bobomb_buddy/bobomb_buddy.tscn" id="4"]
-[ext_resource type="Script" path="res://game/object/snapshot_view.gd" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(4, 12, 23, 20)
 margin = Rect2(0, 0, 0, 3)
+
+[sub_resource type="Resource" id="Property_dialog"]
+script = ExtResource("3")
+key = &"dialog"
+label = "Dialog"
+group = &"Dialog"
+type = 3
+default_value = ""
+hidden = true
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"dialog"
+
+[sub_resource type="Resource" id="Property_speaker"]
+script = ExtResource("3")
+key = &"speaker"
+label = "Name"
+group = &"Character"
+type = 3
+default_value = "Bob-omb Buddy"
+hidden = true
+max_length = 20
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"speaker"
+
+[sub_resource type="Resource" id="Property_color"]
+script = ExtResource("3")
+key = &"name_color"
+label = "Color"
+group = &"Character"
+type = 5
+default_value = Color(0.91, 0.38, 0.69, 1)
+hidden = true
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"accent"
+
+[sub_resource type="Resource" id="Property_text"]
+script = ExtResource("3")
+key = &"text"
+label = "Text"
+group = &"Dialog"
+type = 3
+default_value = "Hi there!"
+hidden = true
+multiline = true
+placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wave]wave[/wave], [shake]shake[/shake], [speed=0.5]slow[/speed] or [pause=1]."
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"text"
+
+[sub_resource type="Resource" id="Property_speed"]
+script = ExtResource("3")
+key = &"text_speed"
+label = "Speed"
+group = &"Character"
+default_value = 1.0
+hidden = true
+min_value = 0.25
+max_value = 8.0
+step = 0.25
+value_format = "%sx"
+targets = Array[NodePath]([NodePath("Game/Talkable")])
+member = &"text_speed"
+
+[sub_resource type="Resource" id="Property_expression"]
+script = ExtResource("3")
+key = &"expression"
+label = "Expression"
+group = &"Dialog"
+type = 3
+default_value = "normal"
+hidden = true
+targets = Array[NodePath]([NodePath("Game"), NodePath("Editor")])
+method = &"set_pose"
 
 [sub_resource type="AtlasTexture" id="Mood_normal"]
 atlas = ExtResource("6_portraits")
@@ -36,103 +108,29 @@ region = Rect2(320, 0, 80, 80)
 atlas = ExtResource("6_portraits")
 region = Rect2(400, 0, 80, 80)
 
-[sub_resource type="Resource" id="Property_expression"]
-script = ExtResource("3")
-key = &"expression"
-label = "Expression"
-group = &"Dialog"
-hidden = true
-type = 3
-default_value = "normal"
-targets = Array[NodePath]([NodePath("Game"), NodePath("Editor")])
-method = &"set_pose"
-
-[sub_resource type="Resource" id="Property_text"]
-script = ExtResource("3")
-key = &"text"
-label = "Text"
-group = &"Dialog"
-hidden = true
-type = 3
-default_value = "Hi there!"
-multiline = true
-placeholder = "Write here. A blank line starts a new page. Try [b]bold[/b], [wave]wave[/wave], [shake]shake[/shake], [speed=0.5]slow[/speed] or [pause=1]."
-targets = Array[NodePath]([NodePath("Game/Talkable")])
-member = &"text"
-
-[sub_resource type="Resource" id="Property_speaker"]
-script = ExtResource("3")
-key = &"speaker"
-label = "Name"
-group = &"Character"
-hidden = true
-type = 3
-default_value = "Bob-omb Buddy"
-targets = Array[NodePath]([NodePath("Game/Talkable")])
-member = &"speaker"
-max_length = 20
-
-[sub_resource type="Resource" id="Property_speed"]
-script = ExtResource("3")
-key = &"text_speed"
-label = "Speed"
-group = &"Character"
-hidden = true
-type = 2
-default_value = 1.0
-min_value = 0.25
-max_value = 8.0
-value_format = "%sx"
-step = 0.25
-targets = Array[NodePath]([NodePath("Game/Talkable")])
-member = &"text_speed"
-
-[sub_resource type="Resource" id="Property_color"]
-script = ExtResource("3")
-key = &"name_color"
-label = "Color"
-group = &"Character"
-hidden = true
-type = 5
-default_value = Color(0.91, 0.38, 0.69, 1)
-targets = Array[NodePath]([NodePath("Game/Talkable")])
-member = &"accent"
-
-[sub_resource type="Resource" id="Property_dialog"]
-script = ExtResource("3")
-key = &"dialog"
-label = "Dialog"
-group = &"Dialog"
-hidden = true
-type = 3
-default_value = ""
-targets = Array[NodePath]([NodePath("Game/Talkable")])
-member = &"dialog"
-
-[node name="BobombBuddy" type="Node2D" node_paths=PackedStringArray("game_root", "editor_root")]
+[node name="BobombBuddy" type="Node2D" unique_id=1566982229 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"bobomb_buddy"
 display_name = "Bob-omb Buddy"
+icon = SubResource("IconAtlas")
 category = &"Entity"
 group = &"NPC"
 order = 910
-flags = 31
-icon = SubResource("IconAtlas")
 properties = Array[ExtResource("3")]([SubResource("Property_dialog"), SubResource("Property_speaker"), SubResource("Property_color"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_expression")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 metadata/dialog_moods = {
-"normal": SubResource("Mood_normal"),
-"neutral": SubResource("Mood_neutral"),
-"happy": SubResource("Mood_happy"),
 "angry": SubResource("Mood_angry"),
-"shock": SubResource("Mood_shock"),
-"sad": SubResource("Mood_sad")
+"happy": SubResource("Mood_happy"),
+"neutral": SubResource("Mood_neutral"),
+"normal": SubResource("Mood_normal"),
+"sad": SubResource("Mood_sad"),
+"shock": SubResource("Mood_shock")
 }
 
-[node name="Game" parent="." instance=ExtResource("4")]
+[node name="Game" parent="." unique_id=1017292442 instance=ExtResource("4")]
 
-[node name="Editor" type="Node2D" parent="." node_paths=PackedStringArray("source")]
+[node name="Editor" type="Node2D" parent="." unique_id=85040246 node_paths=PackedStringArray("source")]
 script = ExtResource("5")
 source = NodePath("../Game")
 prefer_icon = false

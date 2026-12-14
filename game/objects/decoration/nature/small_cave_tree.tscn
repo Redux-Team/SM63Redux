@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://krhjklmie7lc"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/small_cave_tree.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://b8wx0iofshocy" path="res://assets/textures/objects/decoration/nature/small_cave_tree.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-7, -3, 48, 48)
 
-[node name="SmallCaveTree" type="Node2D"]
+[node name="SmallCaveTree" type="Node2D" unique_id=1676255789]
 script = ExtResource("1")
 id = &"small_cave_tree"
 display_name = "Small Cave Tree"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cave"
 order = 30
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=614675042]
 texture = ExtResource("2")

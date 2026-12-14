@@ -3,6 +3,24 @@
 [ext_resource type="Script" uid="uid://bcaoc88fyi65x" path="res://scenes/level_designer/core/ld_input_map.gd" id="1_map"]
 [ext_resource type="Script" uid="uid://bi3tcb8ovblho" path="res://scenes/level_designer/core/ld_shortcut.gd" id="2_shortcut"]
 
+[sub_resource type="InputEventKey" id="ev_mlf"]
+shift_pressed = true
+keycode = 4194323
+
+[sub_resource type="Resource" id="sc_mlf"]
+script = ExtResource("2_shortcut")
+action = &"ld_move_to_layer_front"
+events = Array[InputEvent]([SubResource("ev_mlf")])
+
+[sub_resource type="InputEventKey" id="ev_mlb"]
+shift_pressed = true
+keycode = 4194324
+
+[sub_resource type="Resource" id="sc_mlb"]
+script = ExtResource("2_shortcut")
+action = &"ld_move_to_layer_back"
+events = Array[InputEvent]([SubResource("ev_mlb")])
+
 [sub_resource type="InputEventKey" id="ev1"]
 command_or_control_autoremap = true
 keycode = 90
@@ -263,24 +281,6 @@ button_index = 12
 script = ExtResource("2_shortcut")
 action = &"ld_layer_down"
 events = Array[InputEvent]([SubResource("ev62"), SubResource("ev63")])
-
-[sub_resource type="InputEventKey" id="ev_mlf"]
-shift_pressed = true
-keycode = 4194323
-
-[sub_resource type="Resource" id="sc_mlf"]
-script = ExtResource("2_shortcut")
-action = &"ld_move_to_layer_front"
-events = Array[InputEvent]([SubResource("ev_mlf")])
-
-[sub_resource type="InputEventKey" id="ev_mlb"]
-shift_pressed = true
-keycode = 4194324
-
-[sub_resource type="Resource" id="sc_mlb"]
-script = ExtResource("2_shortcut")
-action = &"ld_move_to_layer_back"
-events = Array[InputEvent]([SubResource("ev_mlb")])
 
 [sub_resource type="InputEventJoypadButton" id="ev65"]
 button_index = 14

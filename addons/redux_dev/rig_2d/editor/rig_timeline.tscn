@@ -1,4 +1,4 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://buu2onf27bf56"]
 
 [ext_resource type="Script" uid="uid://dw1oxcuix2ejf" path="res://addons/redux_dev/rig_2d/editor/rig_timeline.gd" id="1_timeline"]
 [ext_resource type="Script" uid="uid://c8uw3iabg5yue" path="res://addons/redux_dev/rig_2d/editor/rig_timeline_grid.gd" id="2_grid"]
@@ -34,7 +34,7 @@ keycode = 4194312
 [sub_resource type="Shortcut" id="Shortcut_clear_key"]
 events = [SubResource("InputEventKey_clear_key")]
 
-[node name="RigTimeline" type="VBoxContainer" node_paths=PackedStringArray("edits", "previous", "next", "clips", "clip_menu", "fps", "loop", "play", "reset", "preview", "add_menu", "auto_key", "key_scope", "grid", "rename_dialog", "rename_field", "variant_dialog", "variant_axis", "variant_value")]
+[node name="RigTimeline" type="VBoxContainer" unique_id=2105147626 node_paths=PackedStringArray("edits", "previous", "next", "clips", "clip_menu", "fps", "loop", "play", "reset", "preview", "add_menu", "auto_key", "key_scope", "grid", "rename_dialog", "rename_field", "variant_dialog", "variant_axis", "variant_value")]
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -62,52 +62,52 @@ variant_dialog = NodePath("VariantDialog")
 variant_axis = NodePath("VariantDialog/Fields/Axis")
 variant_value = NodePath("VariantDialog/Fields/Value")
 
-[node name="Toolbar" type="HBoxContainer" parent="."]
+[node name="Toolbar" type="HBoxContainer" parent="." unique_id=1684214029]
 layout_mode = 2
 theme_override_constants/separation = 2
 
-[node name="Previous" type="Button" parent="Toolbar" node_paths=PackedStringArray("shortcut_context")]
+[node name="Previous" type="Button" parent="Toolbar" unique_id=2013617218 node_paths=PackedStringArray("shortcut_context")]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Previous frame (Left)"
 shortcut_context = NodePath("../..")
-shortcut_in_tooltip = false
+theme_type_variation = &"FlatButton"
 shortcut = SubResource("Shortcut_previous")
+shortcut_in_tooltip = false
 metadata/editor_icon = &"Back"
 
-[node name="Play" type="Button" parent="Toolbar" node_paths=PackedStringArray("shortcut_context")]
+[node name="Play" type="Button" parent="Toolbar" unique_id=1980157615 node_paths=PackedStringArray("shortcut_context")]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Play / pause (Space)"
 shortcut_context = NodePath("../..")
-shortcut_in_tooltip = false
-shortcut = SubResource("Shortcut_play")
+theme_type_variation = &"FlatButton"
 toggle_mode = true
+shortcut = SubResource("Shortcut_play")
+shortcut_in_tooltip = false
 metadata/editor_icon = &"Play"
 
-[node name="Next" type="Button" parent="Toolbar" node_paths=PackedStringArray("shortcut_context")]
+[node name="Next" type="Button" parent="Toolbar" unique_id=571529011 node_paths=PackedStringArray("shortcut_context")]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Next frame (Right)"
 shortcut_context = NodePath("../..")
-shortcut_in_tooltip = false
+theme_type_variation = &"FlatButton"
 shortcut = SubResource("Shortcut_next")
+shortcut_in_tooltip = false
 metadata/editor_icon = &"Forward"
 
-[node name="TransportRule" type="VSeparator" parent="Toolbar"]
+[node name="TransportRule" type="VSeparator" parent="Toolbar" unique_id=1912029428]
 layout_mode = 2
 
-[node name="Clips" type="OptionButton" parent="Toolbar"]
+[node name="Clips" type="OptionButton" parent="Toolbar" unique_id=2086432594]
 custom_minimum_size = Vector2(140, 0)
 layout_mode = 2
 tooltip_text = "Clip being edited"
 fit_to_longest_item = false
 
-[node name="ClipMenu" type="MenuButton" parent="Toolbar"]
+[node name="ClipMenu" type="MenuButton" parent="Toolbar" unique_id=1256449924]
 layout_mode = 2
+tooltip_text = "Clip and reset actions"
 theme_type_variation = &"FlatMenuButton"
 flat = false
-tooltip_text = "Clip and reset actions"
 item_count = 10
 popup/item_0/text = "New Clip"
 popup/item_0/id = 0
@@ -117,8 +117,8 @@ popup/item_2/text = "Duplicate"
 popup/item_2/id = 2
 popup/item_3/text = "Delete"
 popup/item_3/id = 3
-popup/item_4/separator = true
 popup/item_4/id = 100
+popup/item_4/separator = true
 popup/item_5/text = "Move Up"
 popup/item_5/id = 4
 popup/item_6/text = "Move Down"
@@ -132,7 +132,7 @@ popup/item_9/text = "Clear Reset"
 popup/item_9/id = 7
 metadata/editor_icon = &"GuiTabMenuHl"
 
-[node name="Fps" type="SpinBox" parent="Toolbar"]
+[node name="Fps" type="SpinBox" parent="Toolbar" unique_id=397765949]
 custom_minimum_size = Vector2(84, 0)
 layout_mode = 2
 tooltip_text = "Frames per second"
@@ -140,34 +140,34 @@ max_value = 120.0
 step = 0.5
 suffix = "fps"
 
-[node name="Loop" type="Button" parent="Toolbar"]
+[node name="Loop" type="Button" parent="Toolbar" unique_id=1824977493]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Loop this clip"
+theme_type_variation = &"FlatButton"
 toggle_mode = true
 metadata/editor_icon = &"Loop"
 
-[node name="Spacer" type="Control" parent="Toolbar"]
+[node name="Spacer" type="Control" parent="Toolbar" unique_id=1252369093]
 layout_mode = 2
 size_flags_horizontal = 3
 
-[node name="Reset" type="Button" parent="Toolbar"]
+[node name="Reset" type="Button" parent="Toolbar" unique_id=1763484274]
 layout_mode = 2
 theme_type_variation = &"FlatButton"
 metadata/editor_icon = &"Reload"
 
-[node name="Preview" type="MenuButton" parent="Toolbar"]
+[node name="Preview" type="MenuButton" parent="Toolbar" unique_id=201927847]
 layout_mode = 2
+tooltip_text = "Preview variants such as caps, nozzles and hold poses"
 theme_type_variation = &"FlatMenuButton"
 flat = false
-tooltip_text = "Preview variants such as caps, nozzles and hold poses"
 metadata/editor_icon = &"GuiVisibilityVisible"
 
-[node name="Add" type="MenuButton" parent="Toolbar"]
+[node name="Add" type="MenuButton" parent="Toolbar" unique_id=1777909486]
 layout_mode = 2
+tooltip_text = "Add a layer or anchor"
 theme_type_variation = &"FlatMenuButton"
 flat = false
-tooltip_text = "Add a layer or anchor"
 item_count = 2
 popup/item_0/text = "Layer"
 popup/item_0/id = 0
@@ -175,42 +175,42 @@ popup/item_1/text = "Anchor"
 popup/item_1/id = 1
 metadata/editor_icon = &"Add"
 
-[node name="KeyRule" type="VSeparator" parent="Toolbar"]
+[node name="KeyRule" type="VSeparator" parent="Toolbar" unique_id=788219239]
 layout_mode = 2
 
-[node name="Key" type="Button" parent="Toolbar" node_paths=PackedStringArray("shortcut_context")]
+[node name="Key" type="Button" parent="Toolbar" unique_id=690212635 node_paths=PackedStringArray("shortcut_context")]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Key the selected anchor on this frame (K)"
 shortcut_context = NodePath("../..")
-shortcut_in_tooltip = false
+theme_type_variation = &"FlatButton"
 shortcut = SubResource("Shortcut_key")
+shortcut_in_tooltip = false
 metadata/editor_icon = &"KeyValue"
 
-[node name="ClearKey" type="Button" parent="Toolbar" node_paths=PackedStringArray("shortcut_context")]
+[node name="ClearKey" type="Button" parent="Toolbar" unique_id=1934108944 node_paths=PackedStringArray("shortcut_context")]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Clear the selected anchor's key on this frame (Delete)"
 shortcut_context = NodePath("../..")
-shortcut_in_tooltip = false
+theme_type_variation = &"FlatButton"
 shortcut = SubResource("Shortcut_clear_key")
+shortcut_in_tooltip = false
 metadata/editor_icon = &"Remove"
 
-[node name="AutoKey" type="Button" parent="Toolbar"]
+[node name="AutoKey" type="Button" parent="Toolbar" unique_id=2002584239]
 layout_mode = 2
-theme_type_variation = &"FlatButton"
 tooltip_text = "Auto key: store a key whenever an anchor is moved in the 2D viewport"
+theme_type_variation = &"FlatButton"
 theme_override_colors/icon_pressed_color = Color(1, 0.42, 0.42, 1)
 theme_override_colors/icon_hover_pressed_color = Color(1, 0.55, 0.55, 1)
 toggle_mode = true
 metadata/editor_icon = &"AutoKey"
 
-[node name="KeyScope" type="MenuButton" parent="Toolbar"]
+[node name="KeyScope" type="MenuButton" parent="Toolbar" unique_id=853008253]
 layout_mode = 2
-theme_type_variation = &"FlatMenuButton"
-flat = false
 tooltip_text = "What auto key changes when an anchor is moved"
+theme_type_variation = &"FlatMenuButton"
 text = "Frame"
+flat = false
 item_count = 3
 popup/item_0/text = "Key This Frame"
 popup/item_0/checkable = 2
@@ -222,15 +222,15 @@ popup/item_2/text = "Offset Every Frame in All Clips"
 popup/item_2/checkable = 2
 popup/item_2/id = 2
 
-[node name="Rule" type="HSeparator" parent="."]
+[node name="Rule" type="HSeparator" parent="." unique_id=1929418992]
 layout_mode = 2
 
-[node name="Scroll" type="ScrollContainer" parent="."]
+[node name="Scroll" type="ScrollContainer" parent="." unique_id=1579213821]
 custom_minimum_size = Vector2(0, 200)
 layout_mode = 2
 size_flags_vertical = 3
 
-[node name="Grid" type="Control" parent="Scroll" node_paths=PackedStringArray("scroll", "menu", "edits")]
+[node name="Grid" type="Control" parent="Scroll" unique_id=1588213299 node_paths=PackedStringArray("scroll", "menu", "edits")]
 texture_filter = 1
 layout_mode = 2
 focus_mode = 1
@@ -240,56 +240,56 @@ scroll = NodePath("..")
 menu = NodePath("Menu")
 edits = NodePath("../../Edits")
 
-[node name="Menu" type="PopupMenu" parent="Scroll/Grid"]
+[node name="Menu" type="PopupMenu" parent="Scroll/Grid" unique_id=1693202166]
 
-[node name="Edits" type="Node" parent="."]
+[node name="Edits" type="Node" parent="." unique_id=667216889]
 script = ExtResource("3_edits")
 
-[node name="RenameDialog" type="ConfirmationDialog" parent="."]
+[node name="RenameDialog" type="ConfirmationDialog" parent="." unique_id=502364625]
 title = "Rename Clip"
 size = Vector2i(380, 120)
 
-[node name="Box" type="VBoxContainer" parent="RenameDialog"]
+[node name="Box" type="VBoxContainer" parent="RenameDialog" unique_id=1978869332]
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 372.0
 offset_bottom = 71.0
 
-[node name="Field" type="LineEdit" parent="RenameDialog/Box"]
+[node name="Field" type="LineEdit" parent="RenameDialog/Box" unique_id=109234388]
 layout_mode = 2
 placeholder_text = "clip_name"
 
-[node name="Note" type="Label" parent="RenameDialog/Box"]
+[node name="Note" type="Label" parent="RenameDialog/Box" unique_id=1413495087]
 modulate = Color(1, 1, 1, 0.6)
 layout_mode = 2
 text = "Strips, aliases and anchor keys follow the new name.
 State effects that play it by name do not."
 
-[node name="VariantDialog" type="ConfirmationDialog" parent="."]
+[node name="VariantDialog" type="ConfirmationDialog" parent="." unique_id=2114589359]
 title = "Edit Variant"
 size = Vector2i(320, 120)
 
-[node name="Fields" type="GridContainer" parent="VariantDialog"]
+[node name="Fields" type="GridContainer" parent="VariantDialog" unique_id=1061580156]
 offset_left = 8.0
 offset_top = 8.0
 offset_right = 312.0
 offset_bottom = 71.0
 columns = 2
 
-[node name="AxisLabel" type="Label" parent="VariantDialog/Fields"]
+[node name="AxisLabel" type="Label" parent="VariantDialog/Fields" unique_id=645326249]
 layout_mode = 2
 text = "Axis"
 
-[node name="Axis" type="LineEdit" parent="VariantDialog/Fields"]
+[node name="Axis" type="LineEdit" parent="VariantDialog/Fields" unique_id=1154654738]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "hold"
 
-[node name="ValueLabel" type="Label" parent="VariantDialog/Fields"]
+[node name="ValueLabel" type="Label" parent="VariantDialog/Fields" unique_id=512684260]
 layout_mode = 2
 text = "Value"
 
-[node name="Value" type="LineEdit" parent="VariantDialog/Fields"]
+[node name="Value" type="LineEdit" parent="VariantDialog/Fields" unique_id=1911305371]
 layout_mode = 2
 size_flags_horizontal = 3
 placeholder_text = "heavy"

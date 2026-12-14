@@ -5,7 +5,6 @@
 [ext_resource type="Script" uid="uid://v420tonoywqp" path="res://scenes/level_designer/interface/ld_window.gd" id="2_r"]
 [ext_resource type="Script" uid="uid://djwxqlemhil25" path="res://util/ui/ui_blur_rect/blur_rect.gd" id="3_r"]
 [ext_resource type="Texture2D" uid="uid://b2mhv8xfkj2ge" path="res://assets/textures/level_designer/ui_icons/close.svg" id="4_r"]
-[ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="5_wr636"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_ymejj"]
 shader = ExtResource("2_7pvns")
@@ -97,8 +96,6 @@ metadata/gdss_classes = PackedStringArray("WindowTitle")
 
 [node name="TitleLabel" type="Label" parent="Fade/Frame/CloseLayer/TitlePlate" unique_id=31437968]
 layout_mode = 2
-theme_override_fonts/font = ExtResource("5_wr636")
-theme_override_font_sizes/font_size = 24
 text = "Window Title"
 metadata/gdss_classes = PackedStringArray("Title")
 

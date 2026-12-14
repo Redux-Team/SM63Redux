@@ -1,21 +1,21 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://5pit43gd2wr7"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/heliconia_flowers.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://dygwyb0gjs33d" path="res://assets/textures/objects/decoration/nature/heliconia_flowers.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-11, -11, 48, 48)
 
-[node name="HeliconiaFlowers" type="Node2D"]
+[node name="HeliconiaFlowers" type="Node2D" unique_id=1470256571]
 script = ExtResource("1")
 id = &"heliconia_flowers"
 display_name = "Heliconia Flowers"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Plants"
 order = 70
 flags = 127
-icon = SubResource("IconAtlas")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1391990933]
 texture = ExtResource("2")

@@ -20,9 +20,9 @@ order = 900
 browsable = false
 unique = true
 flags = 21
-bounds_override = Rect2(-6, -21, 16, 30)
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
+bounds_override = Rect2(-6, -21, 16, 30)
 
 [node name="Game" parent="." unique_id=386677439 instance=ExtResource("3_player")]
 

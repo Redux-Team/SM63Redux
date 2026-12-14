@@ -3,16 +3,45 @@
 [ext_resource type="Script" uid="uid://bph21tonmy3li" path="res://game/entity/passive/goonie/goonie.gd" id="1_jfxkd"]
 [ext_resource type="Texture2D" uid="uid://dcq1kqe3c5wbk" path="res://assets/textures/entity/passive/goonie_flap.png" id="2_dma5t"]
 [ext_resource type="Script" uid="uid://cb672xli6i2ns" path="res://game/entity_data/components/gravity_component.gd" id="2_pbwgp"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_effects.gd" id="30_effects"]
 [ext_resource type="Texture2D" uid="uid://di1d8ih6gfgmm" path="res://assets/textures/entity/passive/goonie_glide.png" id="4_1cx3s"]
 [ext_resource type="Script" uid="uid://uyk8qmuneqcb" path="res://game/entity/passive/goonie/state_machine/states/flap.gd" id="4_xtefv"]
 [ext_resource type="Script" uid="uid://4y5435fv7w4g" path="res://game/entity/passive/goonie/state_machine/states/glide.gd" id="5_xtefv"]
 [ext_resource type="Script" uid="uid://cpfwdp3pr6hbk" path="res://game/entity/passive/goonie/state_machine/states/heavy_flap.gd" id="6_bodhv"]
 [ext_resource type="Script" uid="uid://dvxkxevaf2f45" path="res://util/2d/ride_area.gd" id="6_bslqv"]
-[ext_resource type="Script" path="res://game/entity_data/state/state_machine.gd" id="7_i5hl1"]
+[ext_resource type="Script" uid="uid://ckt07dpulg2mq" path="res://game/entity_data/state/state_machine.gd" id="7_i5hl1"]
+[ext_resource type="Script" uid="uid://dir75hkr2361s" path="res://game/entity_data/state/state_effects.gd" id="30_effects"]
 [ext_resource type="Script" uid="uid://0d7qjje8ik6b" path="res://addons/redux_dev/rig_2d/sprite_rig_2d.gd" id="rig_2d"]
 [ext_resource type="Script" uid="uid://br632xljl6s8f" path="res://addons/redux_dev/rig_2d/rig_clip.gd" id="rig_clip"]
 [ext_resource type="Script" uid="uid://y3tuooioal0x" path="res://addons/redux_dev/rig_2d/rig_layer.gd" id="rig_layer"]
+
+[sub_resource type="Resource" id="Effects_Flap"]
+script = ExtResource("30_effects")
+animation = &"flap"
+
+[sub_resource type="Resource" id="Effects_Glide"]
+script = ExtResource("30_effects")
+animation = &"glide"
+
+[sub_resource type="Resource" id="Effects_HeavyFlap"]
+script = ExtResource("30_effects")
+animation = &"heavy_flap"
+
+[sub_resource type="Resource" id="RigClip_SmartSprite2D_flap"]
+resource_name = "flap"
+script = ExtResource("rig_clip")
+name = &"flap"
+fps = 10.0
+
+[sub_resource type="Resource" id="RigClip_SmartSprite2D_glide"]
+resource_name = "glide"
+script = ExtResource("rig_clip")
+name = &"glide"
+
+[sub_resource type="Resource" id="RigClip_SmartSprite2D_heavy_flap"]
+resource_name = "heavy_flap"
+script = ExtResource("rig_clip")
+name = &"heavy_flap"
+fps = 20.0
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_0v6xk"]
 atlas = ExtResource("2_dma5t")
@@ -70,7 +99,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1cx3s")
 }],
-"loop": true,
+"loop": 1,
 "name": &"flap",
 "speed": 10.0
 }, {
@@ -78,7 +107,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_oohn0")
 }],
-"loop": true,
+"loop": 1,
 "name": &"glide",
 "speed": 5.0
 }, {
@@ -104,7 +133,7 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("AtlasTexture_1cx3s")
 }],
-"loop": true,
+"loop": 1,
 "name": &"heavy_flap",
 "speed": 20.0
 }]
@@ -114,35 +143,6 @@ size = Vector2(32, 3)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_oohn0"]
 size = Vector2(32, 12)
-
-[sub_resource type="Resource" id="Effects_Flap"]
-script = ExtResource("30_effects")
-animation = &"flap"
-
-[sub_resource type="Resource" id="Effects_Glide"]
-script = ExtResource("30_effects")
-animation = &"glide"
-
-[sub_resource type="Resource" id="Effects_HeavyFlap"]
-script = ExtResource("30_effects")
-animation = &"heavy_flap"
-
-[sub_resource type="Resource" id="RigClip_SmartSprite2D_flap"]
-script = ExtResource("rig_clip")
-resource_name = "flap"
-name = &"flap"
-fps = 10.0
-
-[sub_resource type="Resource" id="RigClip_SmartSprite2D_glide"]
-script = ExtResource("rig_clip")
-resource_name = "glide"
-name = &"glide"
-
-[sub_resource type="Resource" id="RigClip_SmartSprite2D_heavy_flap"]
-script = ExtResource("rig_clip")
-resource_name = "heavy_flap"
-name = &"heavy_flap"
-fps = 20.0
 
 [node name="Goonie" type="CharacterBody2D" unique_id=459377689 node_paths=PackedStringArray("ride_area", "sprite", "components_root", "machine")]
 collision_layer = 2
@@ -162,12 +162,10 @@ initial_state = NodePath("Flap")
 [node name="Flap" type="Node" parent="StateMachine" unique_id=668680388]
 script = ExtResource("4_xtefv")
 effects = SubResource("Effects_Flap")
-duration = 6.5
 
 [node name="Glide" type="Node" parent="StateMachine" unique_id=2019713984]
 script = ExtResource("5_xtefv")
 effects = SubResource("Effects_Glide")
-duration = 1.5
 
 [node name="HeavyFlap" type="Node" parent="StateMachine" unique_id=44810290]
 script = ExtResource("6_bodhv")
@@ -186,8 +184,11 @@ current_animation = &"flap"
 reset_animation = &"flap"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="SmartSprite2D"]
+[node name="Layer" type="Sprite2D" parent="SmartSprite2D" unique_id=1142723634]
 use_parent_material = true
+texture = ExtResource("2_dma5t")
+region_enabled = true
+region_rect = Rect2(0, 0, 48, 46)
 script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_bodhv")
 metadata/_custom_type_script = "uid://y3tuooioal0x"

@@ -1,29 +1,29 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://8vjg868prgj4"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/small_rock.png" id="2"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cgf8cokpn8q8s" path="res://assets/textures/objects/decoration/nature/small_rock.png" id="2"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(1, -26, 48, 48)
 
-[node name="SmallRock" type="Node2D" node_paths=PackedStringArray("game_root")]
+[node name="SmallRock" type="Node2D" unique_id=1086533439 node_paths=PackedStringArray("game_root")]
 script = ExtResource("1")
 id = &"small_rock"
 display_name = "Small Rock"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Rocks"
 order = 10
 flags = 127
-icon = SubResource("IconAtlas")
 game_root = NodePath("Game")
 
-[node name="Sprite2D" type="Sprite2D" parent="."]
+[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1084731263]
 texture = ExtResource("2")
 
-[node name="Game" type="StaticBody2D" parent="."]
+[node name="Game" type="StaticBody2D" parent="." unique_id=1934972127]
 collision_layer = 2
 collision_mask = 0
 
-[node name="Collision" type="CollisionPolygon2D" parent="Game"]
+[node name="Collision" type="CollisionPolygon2D" parent="Game" unique_id=1884331672]
 polygon = PackedVector2Array(-23, 9, -11, -9, -8, -9, -2, -7, 3, -4, 7, -2, 13, -1, 17, 3, 23, 5, 22, 9)

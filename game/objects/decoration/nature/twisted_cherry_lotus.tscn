@@ -1,37 +1,38 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://buknvatl8hqg"]
 
-[ext_resource type="Script" path="res://game/object/game_object.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_ld.png" id="2"]
-[ext_resource type="Script" path="res://game/object/shapes/path_shape.gd" id="3"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_stem.png" id="4"]
-[ext_resource type="Texture2D" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_head.png" id="5"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://c7vf7o0vyn2xy" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_ld.png" id="2"]
+[ext_resource type="Script" uid="uid://dkvvhxyqv2h85" path="res://game/object/shapes/path_shape.gd" id="3"]
+[ext_resource type="Texture2D" uid="uid://pigwsbgrdftf" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_stem.png" id="4"]
+[ext_resource type="Texture2D" uid="uid://c31b3y3mkdjhp" path="res://assets/textures/objects/decoration/nature/twisted_cherry_lotus_head.png" id="5"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-13, -15, 48, 48)
 
-[node name="TwistedCherryLotus" type="Node2D" node_paths=PackedStringArray("shape")]
+[node name="TwistedCherryLotus" type="Node2D" unique_id=648597382 node_paths=PackedStringArray("shape")]
 script = ExtResource("1")
 id = &"twisted_cherry_lotus"
 display_name = "Twisted Cherry Lotus"
+icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Cherry"
 order = 90
-flags = 31
-icon = SubResource("IconAtlas")
 shape = NodePath("Shape")
 
-[node name="Shape" type="Node2D" parent="." node_paths=PackedStringArray("stem", "head")]
+[node name="Shape" type="Node2D" parent="." unique_id=1264803009 node_paths=PackedStringArray("stem", "head")]
 script = ExtResource("3")
 stem = NodePath("Stem")
 head = NodePath("Head")
-stem_width = 10
+default_points = PackedVector2Array(0, 0, 0, 48)
+stem_width = 10.0
 
-[node name="Stem" type="Line2D" parent="Shape"]
+[node name="Stem" type="Line2D" parent="Shape" unique_id=260879119]
 texture_repeat = 2
+points = PackedVector2Array(0, 0, 0, 8, 0, 16, 0, 24, 0, 32, 0, 40, 0, 48)
 width = 16.0
 texture = ExtResource("4")
 texture_mode = 1
 
-[node name="Head" type="Sprite2D" parent="Shape"]
+[node name="Head" type="Sprite2D" parent="Shape" unique_id=1812909956]
 texture = ExtResource("5")

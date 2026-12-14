@@ -4,10 +4,9 @@
 [ext_resource type="PackedScene" uid="uid://clpelpscd74y6" path="res://game/level/level.tscn" id="2_level"]
 [ext_resource type="Script" uid="uid://drqi3xfsdisx8" path="res://game/entity/player/ghost/player_ghost_recorder.gd" id="3_ghost"]
 
-[node name="Playtest" type="Node" unique_id=856723805 node_paths=PackedStringArray("level", "return_button")]
+[node name="Playtest" type="Node" unique_id=856723805 node_paths=PackedStringArray("level")]
 script = ExtResource("1_playtest")
 level = NodePath("Level")
-return_button = NodePath("")
 
 [node name="Level" parent="." unique_id=1100343167 instance=ExtResource("2_level")]
 

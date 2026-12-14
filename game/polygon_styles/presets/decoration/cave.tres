@@ -1,10 +1,10 @@
-[gd_resource type="Resource" script_class="PolygonDecorationStyle" format=3]
+[gd_resource type="Resource" script_class="PolygonDecorationStyle" format=3 uid="uid://bckj78a4q2hdp"]
 
-[ext_resource type="Script" path="res://game/polygon_styles/polygon_decoration_style.gd" id="1"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_decoration_1.png" id="2_e34gd"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_decoration_2.png" id="3_cqeeq"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_decoration_3.png" id="4_juwfs"]
-[ext_resource type="Texture2D" path="res://assets/textures/terrain/cave/terrain_cave_decoration_4.png" id="5_nsu78"]
+[ext_resource type="Script" uid="uid://cjiub5xohtsvk" path="res://game/polygon_styles/polygon_decoration_style.gd" id="1"]
+[ext_resource type="Texture2D" uid="uid://cvrmkhj1ij645" path="res://assets/textures/terrain/cave/terrain_cave_decoration_1.png" id="2_e34gd"]
+[ext_resource type="Texture2D" uid="uid://fcdv7e37jxl2" path="res://assets/textures/terrain/cave/terrain_cave_decoration_2.png" id="3_cqeeq"]
+[ext_resource type="Texture2D" uid="uid://c2lwnk0qc4dqk" path="res://assets/textures/terrain/cave/terrain_cave_decoration_3.png" id="4_juwfs"]
+[ext_resource type="Texture2D" uid="uid://boqfgiuspgdog" path="res://assets/textures/terrain/cave/terrain_cave_decoration_4.png" id="5_nsu78"]
 
 [resource]
 script = ExtResource("1")
