@@ -30,6 +30,7 @@ var floor_friction_halflife: float = 0.1482
 @export var fludd: PlayerFludd
 @export var carry: PlayerCarry
 @export var water: PlayerWater
+@export var heal_particles: ParticleEmitter
 @export var caps: MultiModeMachine
 ## Sprites drawn into the silhouette shown while the player is behind terrain.
 @export var silhouette_targets: Array[Sprite2D]

@@ -29,6 +29,7 @@ func _on_entity_check_area_player_entered(player: Player) -> void:
 	var heal_percentage: float = healing_curve.sample(speed)
 	var health_component: HealthComponent = player.get_component(HealthComponent)
 	if health_component.get_hp() < health_component.max_hp:
+		player.heal_particles.restart()
 		heal_sfx.play()
 	
 	health_component.heal_percentage(heal_percentage, HEAL_DURATION)
