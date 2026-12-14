@@ -266,6 +266,8 @@
 
 [ext_resource type="Texture2D" uid="uid://dxuckswux3at8" path="res://assets/textures/entity/player/mario/walk_behind.png" id="read_walk_behind"]
 [ext_resource type="Script" path="res://game/entity/player/states/read_state.gd" id="state_read"]
+[ext_resource type="Texture2D" uid="uid://km4j8i0io8ne" path="res://assets/textures/particle/item/water_bottle_small_particle.png" id="skim_droplet"]
+[ext_resource type="Script" uid="uid://c2df6xnsl5aem" path="res://util/2d/particle_emitter.gd" id="particle_emitter"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_afterimage"]
 shader = ExtResource("afterimage_shader")
@@ -7215,6 +7217,14 @@ shader_parameter/fill_alpha = 0.0
 [sub_resource type="AudioEffectLowPassFilter" id="AudioEffectLowPassFilter_3h1ly"]
 cutoff_hz = 2500.0
 
+[sub_resource type="Curve" id="Curve_skim"]
+_data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0.4), 0.0, 0.0, 0, 0]
+point_count = 2
+
+[sub_resource type="Gradient" id="Gradient_skim"]
+offsets = PackedFloat32Array(0.6, 1)
+colors = PackedColorArray(1, 1, 1, 1, 1, 1, 1, 0)
+
 [node name="Player" type="CharacterBody2D" unique_id=1740348366 node_paths=PackedStringArray("floor_raycast", "fludd", "carry", "water", "caps", "silhouette_targets", "base_collision", "jumps", "ground_pound", "read", "stomp", "shine_get", "sprite", "components_root", "collision_shapes", "machine", "water_check")]
 collision_mask = 2050
 floor_snap_length = 7.0
@@ -7794,6 +7804,28 @@ scale_min = 0.6
 random_flip = true
 metadata/_custom_type_script = "uid://df82mcnubnp0h"
 
+[node name="SkimParticles" type="CPUParticles2D" parent="." unique_id=1914206113]
+z_index = 1
+position = Vector2(2, 10)
+emitting = false
+amount = 12
+texture = ExtResource("skim_droplet")
+lifetime = 0.45
+emission_shape = 3
+emission_rect_extents = Vector2(4, 1)
+direction = Vector2(0, -1)
+spread = 35.0
+gravity = Vector2(0, 500)
+initial_velocity_min = 70.0
+initial_velocity_max = 130.0
+scale_amount_curve = SubResource("Curve_skim")
+color_ramp = SubResource("Gradient_skim")
+script = ExtResource("particle_emitter")
+high_particle_amount = 12
+medium_particle_amount = 8
+low_particle_amount = 4
+metadata/_custom_type_script = "uid://c2df6xnsl5aem"
+
 [node name="JumpParticles" type="Node2D" parent="." unique_id=1251783190]
 z_index = 1
 position = Vector2(2, 6)
@@ -8210,6 +8242,7 @@ water_gravity_scale = 0.7
 water_entry_damping = 0.35
 water_max_fall_speed = 160.0
 water_pound_fall_speed = 280.0
+water_sink_halflife = 0.3
 damage_scale = 0.0
 knockback_scale = 0.5
 recovery_scale = 0.4
@@ -8261,11 +8294,12 @@ base = ExtResource("192_37lcl")
 [node name="ShineJingle" type="AudioStreamPlayer" parent="." unique_id=1558942557]
 bus = &"Music"
 
-[node name="Water" type="Node" parent="." unique_id=12077507 node_paths=PackedStringArray("player")]
+[node name="Water" type="Node" parent="." unique_id=12077507 node_paths=PackedStringArray("player", "skim_particles")]
 script = ExtResource("player_water")
 player = NodePath("..")
 bus_effects = Array[AudioEffect]([SubResource("AudioEffectLowPassFilter_3h1ly")])
 splash_scene = ExtResource("water_splash")
+skim_particles = NodePath("../SkimParticles")
 
 [node name="Carry" type="Node" parent="." unique_id=1127730845 node_paths=PackedStringArray("player", "hold_anchor", "heavy_hold_anchor", "feet_box", "head_box", "catch_box", "kick_particles")]
 script = ExtResource("player_carry")

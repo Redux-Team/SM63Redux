@@ -44,7 +44,9 @@ func _enter() -> void:
 func _tick(delta: float) -> void:
 	_cap = move_toward(_cap, speed, rebuild_acceleration * delta)
 	player.water.set_surface_solid(
-			not player.has_cap(&"ignores_water") and not player.controls.is_held(&"crouch")
+			not player.has_cap(&"ignores_water")
+			and not player.is_in_water()
+			and not player.controls.is_held(&"crouch")
 	)
 	player.ground_speed_override = _cap
 	player.air_speed_override = _cap

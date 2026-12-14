@@ -10,6 +10,7 @@ var area_stack: Dictionary[Area2D, bool]
 func _ready() -> void:
 	collision_layer = 0
 	collision_mask = 4
+	disable_mode = DISABLE_MODE_KEEP_ACTIVE
 	set_deferred(&"monitorable", false)
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
@@ -37,7 +38,16 @@ func _on_area_entered(area: Area2D) -> void:
 
 func _on_area_exited(area: Area2D) -> void:
 	if area.has_meta(&"water") and area in area_stack:
-		area_stack.erase(area)
-		
-		if area_stack.is_empty():
-			water_exited.emit()
+		_settle.call_deferred()
+
+
+func _settle() -> void:
+	if area_stack.is_empty():
+		return
+	
+	for area: Variant in area_stack.keys():
+		if not is_instance_valid(area) or not overlaps_area(area):
+			area_stack.erase(area)
+	
+	if area_stack.is_empty():
+		water_exited.emit()

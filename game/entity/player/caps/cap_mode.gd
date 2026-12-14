@@ -75,6 +75,10 @@ func get_water_fall_speed(_pounding: bool) -> float:
 	return 0.0
 
 
+func get_water_sink_halflife() -> float:
+	return 0.0
+
+
 func redirect_state(_from: StringName, to: StringName) -> StringName:
 	return to
 

@@ -10,6 +10,23 @@ extends Node
 @export_group("Splash", "splash_")
 @export var splash_scene: PackedScene
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var splash_min_speed: float = 60.0
+@export_group("Skim", "skim_")
+@export var skim_particles: CPUParticles2D
+@export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var skim_min_speed: float = 120.0
+@export var skim_strength: float = 4.0
+
+
+func _physics_process(delta: float) -> void:
+	var below: CollisionObject2D = _get_surface()
+	var skimming: bool = below != null and absf(player.velocity.x) >= skim_min_speed
+	skim_particles.emitting = skimming
+	var water: WaterSurface = WaterSurface.of(below) if skimming else null
+	if water:
+		water.disturb(skim_particles.global_position, player.velocity, 0.0, skim_strength * delta)
+
+
+func _exit_tree() -> void:
+	_remove_bus_effects()
 
 
 func set_surface_solid(solid: bool) -> void:
@@ -22,37 +39,44 @@ func set_surface_solid(solid: bool) -> void:
 
 
 func is_on_surface() -> bool:
-	if not player.is_on_floor():
-		return false
-	
-	var below: CollisionObject2D = player.floor_raycast.get_collider() as CollisionObject2D
-	if below and below.collision_layer & surface_layers:
-		return true
-	
-	for i: int in player.get_slide_collision_count():
-		var collision: KinematicCollision2D = player.get_slide_collision(i)
-		var body: CollisionObject2D = collision.get_collider() as CollisionObject2D
-		if body and body.collision_layer & surface_layers:
-			return true
-	
-	return false
+	return _get_surface() != null
 
 
 func _on_water_entered() -> void:
 	_splash()
 	if player.has_cap(&"ignores_water"):
 		player.velocity *= player.get_attribute_scale(&"water_entry_damping")
+	_remove_bus_effects()
 	for effect: AudioEffect in bus_effects:
 		AudioServer.add_bus_effect(0, effect)
 
 
 func _on_water_exited() -> void:
 	_splash()
-	for effect: AudioEffect in bus_effects:
-		for i: int in range(AudioServer.get_bus_effect_count(0) - 1, -1, -1):
-			if AudioServer.get_bus_effect(0, i) == effect:
-				AudioServer.remove_bus_effect(0, i)
-				break
+	_remove_bus_effects()
+
+
+func _remove_bus_effects() -> void:
+	for i: int in range(AudioServer.get_bus_effect_count(0) - 1, -1, -1):
+		if AudioServer.get_bus_effect(0, i) in bus_effects:
+			AudioServer.remove_bus_effect(0, i)
+
+
+func _get_surface() -> CollisionObject2D:
+	if not player.is_on_floor():
+		return null
+	
+	var below: CollisionObject2D = player.floor_raycast.get_collider() as CollisionObject2D
+	if below and below.collision_layer & surface_layers:
+		return below
+	
+	for i: int in player.get_slide_collision_count():
+		var collision: KinematicCollision2D = player.get_slide_collision(i)
+		var body: CollisionObject2D = collision.get_collider() as CollisionObject2D
+		if body and body.collision_layer & surface_layers:
+			return body
+	
+	return null
 
 
 func _splash() -> void:

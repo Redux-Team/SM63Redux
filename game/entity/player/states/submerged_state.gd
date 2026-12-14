@@ -46,6 +46,10 @@ var max_exit_speed: float = 340.0
 var rocket_exit_speed: float = 750.0
 
 
+func _enter() -> void:
+	player.jumps.reset_chain()
+
+
 func _tick(delta: float) -> void:
 	_swim(delta)
 	if not (machine.get_state() as PlayerState).overrides_vertical():

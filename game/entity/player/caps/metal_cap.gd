@@ -15,6 +15,7 @@ extends CapMode
 var water_max_fall_speed: float = 0.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s")
 var water_pound_fall_speed: float = 0.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var water_sink_halflife: float = 0.0
 @export_group("Damage")
 @export var damage_scale: float = 1.0
 @export var knockback_scale: float = 1.0
@@ -33,6 +34,10 @@ func get_animation_override(animation: StringName) -> StringName:
 
 func get_footstep_terrain() -> StringName:
 	return footstep_terrain
+
+
+func get_water_sink_halflife() -> float:
+	return water_sink_halflife
 
 
 func get_water_fall_speed(pounding: bool) -> float:

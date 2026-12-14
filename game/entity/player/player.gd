@@ -263,6 +263,17 @@ func get_fall_speed_cap() -> float:
 	return cap
 
 
+func get_sink_rate() -> float:
+	if not is_in_water() or ground_pound.is_active():
+		return 0.0
+	
+	var rate: float = 0.0
+	for cap_mode: CapMode in get_caps():
+		rate = maxf(rate, Motion.rate(cap_mode.get_water_sink_halflife()))
+	
+	return rate
+
+
 func get_floor_drag_rate() -> float:
 	return Motion.rate(floor_friction_halflife) * friction_modifiers.product()
 
@@ -323,7 +334,14 @@ func has_landed() -> bool:
 
 func _integrate(delta: float) -> void:
 	var start: Vector2 = velocity
-	velocity.y = minf(velocity.y + get_gravity_strength() * delta, get_fall_speed_cap())
+	var cap: float = get_fall_speed_cap()
+	var sink: float = get_sink_rate() if velocity.y >= 0.0 else 0.0
+	velocity.y = minf(
+			Motion.drift(velocity.y, cap * sink, sink, delta)
+			if sink > 0.0
+			else velocity.y + get_gravity_strength() * delta,
+			cap,
+	)
 	var end: Vector2 = velocity
 	velocity.y = (start.y + end.y) * 0.5
 	var mid: Vector2 = velocity
