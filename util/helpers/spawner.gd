@@ -16,6 +16,6 @@ static func spawn_near(source: Node2D, node: Node, offset: Vector2 = Vector2.ZER
 				parent.get_global_transform().affine_inverse()
 				* source.get_global_transform().translated(offset)
 		)
+	var at: int = (anchor if anchor else source).get_index()
 	parent.add_child.call_deferred(node)
-	if behind:
-		parent.move_child.call_deferred(node, (anchor if anchor else source).get_index())
+	parent.move_child.call_deferred(node, at if behind else at + 1)

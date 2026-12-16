@@ -45,9 +45,11 @@ func _settle() -> void:
 	if area_stack.is_empty():
 		return
 	
+	var kept: Dictionary[Area2D, bool] = {}
 	for area: Variant in area_stack.keys():
-		if not is_instance_valid(area) or not overlaps_area(area):
-			area_stack.erase(area)
+		if is_instance_valid(area) and overlaps_area(area):
+			kept.set(area, true)
 	
+	area_stack = kept
 	if area_stack.is_empty():
 		water_exited.emit()

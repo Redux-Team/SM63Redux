@@ -6,6 +6,7 @@
 [ext_resource type="Script" uid="uid://cjl75yk2et6fj" path="res://game/dialog/talkable.gd" id="4_talk"]
 [ext_resource type="Texture2D" uid="uid://cf1ok1m7ti3g3" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_head.png" id="5_eyes"]
 [ext_resource type="Texture2D" uid="uid://jkjdnuo5by38" path="res://assets/textures/gui/dialog/npc/bobomb_buddy.png" id="6_portraits"]
+[ext_resource type="Texture2D" uid="uid://dc7otitsqpkk" path="res://assets/textures/entity/npc/bobomb_buddy/bobomb_buddy_fall.png" id="7_fall"]
 
 [node name="BobombBuddy" type="Node2D" unique_id=1204067832 node_paths=PackedStringArray("key", "body", "head", "talkable")]
 script = ExtResource("1_buddy")
@@ -14,6 +15,7 @@ body = NodePath("Visual/Body")
 head = NodePath("Visual/Eyes")
 talkable = NodePath("Talkable")
 head_sheet = ExtResource("5_eyes")
+fall_body = ExtResource("7_fall")
 faces = Dictionary[StringName, int]({
 &"angry": 3,
 &"happy": 2,
@@ -24,11 +26,12 @@ faces = Dictionary[StringName, int]({
 })
 expression = &"normal"
 idle_fps = 4.0
+head_bob = PackedInt32Array(0, -1, -1)
 
 [node name="Visual" type="Node2D" parent="." unique_id=891693920]
 
 [node name="Key" type="Sprite2D" parent="Visual" unique_id=1343466783]
-position = Vector2(-10, 4)
+position = Vector2(-10, 6)
 texture = ExtResource("3_key")
 hframes = 3
 

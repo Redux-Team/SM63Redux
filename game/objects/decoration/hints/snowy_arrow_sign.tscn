@@ -47,6 +47,7 @@ category = &"Decoration"
 group = &"Hints"
 biome = &"Snow"
 order = 50
+behind_player = true
 flags = 95
 properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 

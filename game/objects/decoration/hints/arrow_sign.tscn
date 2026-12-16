@@ -46,6 +46,7 @@ icon = SubResource("IconAtlas")
 category = &"Decoration"
 group = &"Hints"
 order = 60
+behind_player = true
 flags = 95
 properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
 

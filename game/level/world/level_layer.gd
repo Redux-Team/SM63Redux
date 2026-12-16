@@ -5,6 +5,7 @@ const DISTANCE_MIN: float = -0.8
 const DISTANCE_MAX: float = 9.0
 const Z_STRIDE: int = 16
 const DISABLED_ALPHA: float = 0.3
+const KEEP_ACTIVE_META: StringName = &"decoration_keep_active"
 
 var uuid: StringName
 var index: int = 0
@@ -22,10 +23,6 @@ var editor_visible: bool = true:
 var group_visible: bool = true:
 	set(value):
 		group_visible = value
-		_apply_visibility()
-var soloed_out: bool = false:
-	set(value):
-		soloed_out = value
 		_apply_visibility()
 var locked: bool = false
 var color_tag: int = 0
@@ -167,6 +164,7 @@ func get_objects() -> Array[GameObject]:
 
 func add_object(object: GameObject, at: int = -1) -> void:
 	_objects_root.add_child(object)
+	_apply_colliders(object)
 	if at >= 0:
 		_objects_root.move_child(object, at)
 
@@ -190,7 +188,7 @@ func inherit(group_data: Dictionary) -> void:
 
 
 func is_effective_visible() -> bool:
-	return editor_visible and group_visible and not soloed_out
+	return editor_visible and group_visible
 
 
 func is_effective_enabled() -> bool:
@@ -202,12 +200,27 @@ func is_effective_decoration() -> bool:
 
 
 func get_effective_distance() -> float:
-	return distance + (group_distance if is_effective_decoration() else 0.0)
+	return distance + group_distance if is_effective_decoration() else 0.0
 
 
 func _apply_decoration() -> void:
 	_objects_root.process_mode = Node.PROCESS_MODE_DISABLED if is_effective_decoration() else Node.PROCESS_MODE_INHERIT
+	_apply_colliders(_objects_root)
 	_apply_distance()
+
+
+func _apply_colliders(node: Node) -> void:
+	var collider: CollisionObject2D = node as CollisionObject2D
+	if collider != null:
+		var kept: bool = collider.has_meta(KEEP_ACTIVE_META)
+		if collider.disable_mode == CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE and is_effective_decoration():
+			collider.set_meta(KEEP_ACTIVE_META, true)
+			collider.disable_mode = CollisionObject2D.DISABLE_MODE_REMOVE
+		elif kept and not is_effective_decoration():
+			collider.remove_meta(KEEP_ACTIVE_META)
+			collider.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
+	for child: Node in node.get_children():
+		_apply_colliders(child)
 
 
 func _apply_distance() -> void:

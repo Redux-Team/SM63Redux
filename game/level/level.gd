@@ -174,6 +174,7 @@ func attach(batch: int = ATTACH_BATCH) -> void:
 	
 	if _player:
 		_apply_spawn_override()
+		_keep_behind_player()
 		_bind_player()
 	
 	loaded.emit()
@@ -269,6 +270,13 @@ func _track(object: GameObject) -> void:
 func _apply_spawn_override() -> void:
 	if _debug_spawns.has(spawn_override):
 		_player.object.position = _debug_spawns[spawn_override]
+
+
+func _keep_behind_player() -> void:
+	var layer: LevelLayer = _area.get_layer_of(_player.object)
+	for object: GameObject in layer.get_objects():
+		if object.behind_player and object.get_index() > _player.object.get_index():
+			layer.get_objects_root().move_child(object, _player.object.get_index())
 
 
 func _bind_player() -> void:

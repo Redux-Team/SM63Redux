@@ -10,6 +10,7 @@
 [ext_resource type="Texture2D" uid="uid://crflglle8j605" path="res://assets/textures/entity/npc/toad/toad_angry_talk.png" id="8_angry"]
 [ext_resource type="Texture2D" uid="uid://40x83fcor4u7" path="res://assets/textures/entity/npc/toad/toad_shock_talk.png" id="9_shock"]
 [ext_resource type="Shader" uid="uid://05qr3sfk8dtc" path="res://shader/rage_glow.gdshader" id="10_rage"]
+[ext_resource type="Texture2D" uid="uid://buwoluxsqxqo3" path="res://assets/textures/entity/npc/toad/toad_fall_body.png" id="13_fall"]
 [ext_resource type="Texture2D" uid="uid://dhwfmeve8roml" path="res://assets/textures/entity/npc/toad/toad_sad_talk.png" id="11_sad"]
 [ext_resource type="Texture2D" uid="uid://couka7wss4f00" path="res://assets/textures/gui/dialog/npc/toad.png" id="12_portraits"]
 
@@ -54,6 +55,8 @@ faces = Dictionary[StringName, int]({
 &"shock": 4
 })
 expression = &"normal"
+head_bob = PackedInt32Array(0, -1, -1, -1, 0)
+fall_body = ExtResource("13_fall")
 
 [node name="Visual" type="Node2D" parent="." unique_id=1164996235]
 

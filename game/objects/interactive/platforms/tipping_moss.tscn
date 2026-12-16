@@ -74,6 +74,7 @@ static_body = NodePath("Body")
 [node name="Body" type="StaticBody2D" parent="Game" unique_id=2139896593]
 collision_layer = 2
 collision_mask = 0
+metadata/terrain = &"grass"
 
 [node name="Collision" type="CollisionShape2D" parent="Game/Body" unique_id=759217029]
 position = Vector2(0, -4)

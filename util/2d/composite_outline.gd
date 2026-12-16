@@ -9,6 +9,7 @@ var root: Node2D
 var sprites: Array[Sprite2D] = []
 
 var _signature: Array = []
+var _offset: Vector2 = Vector2.ZERO
 
 
 static func _image_of(source: Texture2D) -> Image:
@@ -23,11 +24,22 @@ static func _image_of(source: Texture2D) -> Image:
 
 func _ready() -> void:
 	centered = false
+	physics_interpolation_mode = Node.PHYSICS_INTERPOLATION_MODE_OFF
 	_refresh()
 
 
 func _process(_delta: float) -> void:
 	_refresh()
+	_follow()
+
+
+func _follow() -> void:
+	var parent: Node2D = get_parent() as Node2D
+	if parent == root or parent == null or not is_instance_valid(root):
+		position = _offset
+	else:
+		var to_parent: Transform2D = parent.get_global_transform().affine_inverse()
+		transform = to_parent * root.get_global_transform() * Transform2D(0.0, _offset)
 
 
 func _refresh() -> void:
@@ -70,7 +82,8 @@ func _refresh() -> void:
 		var at: Vector2i = (part["corner"] as Vector2i) - bounds.position + Vector2i.ONE * PAD
 		image.blend_rect(piece, Rect2i(Vector2i.ZERO, piece.get_size()), at)
 	texture = ImageTexture.create_from_image(image)
-	position = Vector2(bounds.position - Vector2i.ONE * PAD)
+	_offset = Vector2(bounds.position - Vector2i.ONE * PAD)
+	_follow()
 
 
 func _frame_rect(sprite: Sprite2D) -> Rect2i:

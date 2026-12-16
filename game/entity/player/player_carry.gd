@@ -14,6 +14,7 @@ enum Release {
 @export var reach: Rect2 = Rect2(-4.0, -28.0, 32.0, 40.0)
 @export var feet_box: CollisionShape2D
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var touch_kick_speed: float = 20.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var touch_kick_lead: float = 100.0
 @export var head_box: CollisionShape2D
 @export var catch_box: CollisionShape2D
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var under_kick_speed: float = 20.0
@@ -70,7 +71,11 @@ func tick(delta: float) -> void:
 	_grace = maxf(_grace - delta, 0.0)
 	_regrab = maxf(_regrab - delta, 0.0)
 	_tick_kick(delta)
-	var free: bool = not held and not player.shine_get.is_active()
+	var free: bool = (
+			not held
+			and not player.shine_get.is_active()
+			and not drop_states.has(player.machine.get_state_name())
+	)
 	var target: Carryable = find_target() if free and can_grab() else null
 	for node: Node in get_tree().get_nodes_in_group(Carryable.GROUP):
 		(node as Carryable).highlighted = node == target
@@ -240,8 +245,10 @@ func _try_touch_kick() -> void:
 		
 		_ignore(carryable.entity)
 		_play_kick(feet.intersection(body).get_center())
-		carryable.kick(carryable.kick_velocity * Vector2(direction, 1.0), player)
-		if is_equal_approx(direction, float(player.get_facing())):
+		var speed: float = maxf(carryable.kick_velocity.x, absf(player.velocity.x) + touch_kick_lead)
+		carryable.kick(Vector2(speed * direction, carryable.kick_velocity.y), player)
+		var upright: bool = grab_states.has(player.machine.get_state_name())
+		if upright and is_equal_approx(direction, float(player.get_facing())):
 			_start_kick()
 		return
 
@@ -257,8 +264,9 @@ func _shape_rect(box: CollisionShape2D) -> Rect2:
 
 
 func _start_kick() -> void:
+	if not is_kicking():
+		_underlying = player.sprite.current_animation
 	_kick_time = 0.0
-	_underlying = player.sprite.current_animation
 	player.sprite.play_at_frame(kick_animation, 0)
 
 

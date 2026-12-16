@@ -37,6 +37,7 @@ enum Flag {
 @export var biome: StringName
 @export var order: int = 0
 @export var placement: Placement = Placement.BEHIND_PLAYER
+@export var behind_player: bool = false
 @export var browsable: bool = true
 @export var unique: bool = false
 @export var cullable: bool = true

@@ -68,6 +68,7 @@ icon = SubResource("IconAtlas")
 category = &"Interactive"
 group = &"Signs"
 order = 900
+behind_player = true
 flags = 127
 properties = Array[ExtResource("prop")]([SubResource("Property_dialog"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_align")])
 

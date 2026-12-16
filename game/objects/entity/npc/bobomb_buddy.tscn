@@ -108,6 +108,16 @@ region = Rect2(320, 0, 80, 80)
 atlas = ExtResource("6_portraits")
 region = Rect2(400, 0, 80, 80)
 
+[sub_resource type="Resource" id="Property_gravity"]
+script = ExtResource("3")
+key = &"gravity"
+label = "Enable Gravity"
+group = &"Behavior"
+type = 0
+default_value = true
+targets = Array[NodePath]([NodePath("Game")])
+member = &"gravity_enabled"
+
 [node name="BobombBuddy" type="Node2D" unique_id=1566982229 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"bobomb_buddy"
@@ -116,7 +126,7 @@ icon = SubResource("IconAtlas")
 category = &"Entity"
 group = &"NPC"
 order = 910
-properties = Array[ExtResource("3")]([SubResource("Property_dialog"), SubResource("Property_speaker"), SubResource("Property_color"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_expression")])
+properties = Array[ExtResource("3")]([SubResource("Property_dialog"), SubResource("Property_speaker"), SubResource("Property_color"), SubResource("Property_text"), SubResource("Property_speed"), SubResource("Property_expression"), SubResource("Property_gravity")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 metadata/dialog_moods = {

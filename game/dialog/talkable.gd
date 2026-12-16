@@ -8,6 +8,7 @@ signal mood_changed(mood: StringName)
 signal talking_changed(talking: bool)
 
 const UNLOCK_DELAY: float = 0.1
+const DEFAULT_MOOD: StringName = &"normal"
 
 static var _focused: Talkable
 static var _claim: Talkable
@@ -67,7 +68,7 @@ func _ready() -> void:
 		_outline.sprites.append(sprite as Sprite2D)
 	_outline.material = outline_material
 	_outline.modulate.a = 0.0
-	visual.add_child(_outline)
+	visual.add_sibling.call_deferred(_outline)
 
 
 func _process(_delta: float) -> void:
@@ -109,7 +110,7 @@ func get_portrait(mood: StringName) -> Texture2D:
 	var width: float = portraits.get_width() / float(count)
 	var face: AtlasTexture = AtlasTexture.new()
 	face.atlas = portraits
-	var index: int = portrait_faces.get(mood, portrait_faces.values().front())
+	var index: int = portrait_faces.get(mood, portrait_faces.get(DEFAULT_MOOD, portrait_faces.values().front()))
 	face.region = Rect2(width * index, 0.0, width, portraits.get_height())
 	return face
 

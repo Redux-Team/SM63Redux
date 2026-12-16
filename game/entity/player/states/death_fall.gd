@@ -32,7 +32,7 @@ func _enter() -> void:
 	transition.done()
 
 
-func _tick(_delta: float) -> void:
+func _tick(delta: float) -> void:
 	player.velocity.y = velocity_curve.sample(time)
 	sprite.local_rotation = -rad_to_deg(rotation_curve.sample(time))
-	player.move_and_slide()
+	player.position += player.velocity * delta

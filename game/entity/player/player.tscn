@@ -8165,10 +8165,11 @@ leave_jingle = ExtResource("music_shine_get_leave")
 celebration_zoom_time = 2.4
 celebration_zoom_curve = SubResource("Curve_shine_zoom")
 
-[node name="DeathHit" type="Node" parent="StateMachine" unique_id=1901661710 node_paths=PackedStringArray("hurt_box", "cap_music")]
+[node name="DeathHit" type="Node" parent="StateMachine" unique_id=1901661710 node_paths=PackedStringArray("hurt_box", "cap_music", "area_roots")]
 script = ExtResource("117_3nfkn")
 hurt_box = NodePath("../../Hitboxes/HurtBox")
 cap_music = NodePath("../../CapMusic")
+area_roots = [NodePath("../../Hitboxes"), NodePath("../../Regions")]
 effects = SubResource("Resource_2olra")
 
 [node name="DeathFall" type="Node" parent="StateMachine" unique_id=1836648557]
