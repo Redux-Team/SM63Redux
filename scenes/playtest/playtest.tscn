@@ -3,13 +3,56 @@
 [ext_resource type="Script" uid="uid://bi81p0acw8mn5" path="res://scenes/playtest/playtest.gd" id="1_playtest"]
 [ext_resource type="PackedScene" uid="uid://clpelpscd74y6" path="res://game/level/level.tscn" id="2_level"]
 [ext_resource type="Script" uid="uid://drqi3xfsdisx8" path="res://game/entity/player/ghost/player_ghost_recorder.gd" id="3_ghost"]
+[ext_resource type="Script" path="res://game/level/frame/level_frame.gd" id="4_frame"]
+[ext_resource type="Texture2D" uid="uid://d2ms7egugej4j" path="res://assets/textures/gui/title_screen/select_mode_button/campaign.png" id="5_pattern"]
+[ext_resource type="Script" path="res://game/hud/touch/touch_controls.gd" id="6_touch"]
 
 [node name="Playtest" type="Node" unique_id=856723805 node_paths=PackedStringArray("level")]
 script = ExtResource("1_playtest")
-level = NodePath("Level")
+level = NodePath("Frame/Container/Viewport/Level")
 
-[node name="Level" parent="." unique_id=1100343167 instance=ExtResource("2_level")]
+[node name="Frame" type="Control" parent="." unique_id=856723807 node_paths=PackedStringArray("container", "viewport")]
+process_mode = 3
+texture_filter = 1
+texture_repeat = 2
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("4_frame")
+container = NodePath("Container")
+viewport = NodePath("Container/Viewport")
+pattern = ExtResource("5_pattern")
+
+[node name="Container" type="SubViewportContainer" parent="Frame" unique_id=856723808]
+texture_filter = 1
+layout_mode = 0
+
+[node name="Viewport" type="SubViewport" parent="Frame/Container" unique_id=856723809]
+process_mode = 1
+disable_3d = true
+size = Vector2i(640, 360)
+render_target_update_mode = 4
+
+[node name="Level" parent="Frame/Container/Viewport" unique_id=1100343167 instance=ExtResource("2_level")]
 
 [node name="GhostRecorder" type="Node" parent="." unique_id=856723806 node_paths=PackedStringArray("level")]
 script = ExtResource("3_ghost")
-level = NodePath("../Level")
+level = NodePath("../Frame/Container/Viewport/Level")
+
+[node name="TouchLayer" type="CanvasLayer" parent="." unique_id=856723810]
+layer = 10
+
+[node name="TouchControls" type="Control" parent="TouchLayer" unique_id=856723811 node_paths=PackedStringArray("level")]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+script = ExtResource("6_touch")
+level = NodePath("../../Frame/Container/Viewport/Level")

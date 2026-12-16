@@ -80,6 +80,7 @@ var power_drain_rate: float = 45.0
 @export var spray_particles: GPUParticles2D
 ## Water stream shown while a continuous nozzle sprays.
 @export var spray_stream: SprayStream
+@export var outline_group: CanvasGroup
 ## Sound played when hovering starts.
 @export var hover_sfx: AudioStreamPlayer2D
 ## Sound looped while spraying.
@@ -103,6 +104,7 @@ var _spraying: bool = false:
 		spraying_changed.emit(value)
 var _holding: bool = false
 var _stop_sfx_pending: bool = false
+var _outline_material: Material
 var _burst_time: float = 0.0
 var _launch_time: float = 0.0
 var _context: Context = Context.NONE
@@ -116,6 +118,10 @@ func _ready() -> void:
 			_mode_names[fludd_mode.nozzle] = mode.name
 	
 	modes.select(_mode_names.get(equipped_nozzle, &""))
+	if not Engine.is_editor_hint():
+		_outline_material = outline_group.material
+		Settings.graphics.effects_changed.connect(_apply_effects)
+		_apply_effects()
 
 
 func tick(delta: float) -> void:
@@ -275,6 +281,12 @@ func _tick_refill(delta: float) -> void:
 	var mode: FluddMode = get_selected_mode()
 	if mode and mode.recharge_time > 0.0 and not _holding:
 		power += POWER_MAX * delta / mode.recharge_time
+
+
+func _apply_effects() -> void:
+	spray_particles.amount_ratio = Settings.graphics.particle_ratio()
+	var minimal: bool = Settings.graphics.effects() == SettingsCategoryGraphics.Effects.MINIMAL
+	outline_group.material = null if minimal else _outline_material
 
 
 func _tick_burst(delta: float) -> void:

@@ -43,6 +43,9 @@ var _headroom: float = 0.0
 var _image: Image
 var _texture: ImageTexture = ImageTexture.new()
 var _material: ShaderMaterial = ShaderMaterial.new()
+var _flat: bool = false
+var _fill_color: Color = Color.WHITE
+var _band_rect: Rect2i
 
 
 static func of(collider: Object) -> WaterSurface:
@@ -68,22 +71,25 @@ static func _axis_of(normal: Vector2) -> Vector2:
 func _ready() -> void:
 	set_physics_process(false)
 	var object: GameObject = GameObject.of(self)
-	var simple: bool = object != null and object.context == GameObject.Context.EDITOR
-	if simple:
+	var editor: bool = object != null and object.context == GameObject.Context.EDITOR
+	var effects: SettingsCategoryGraphics.Effects = Settings.graphics.effects()
+	var simple: bool = editor or effects != SettingsCategoryGraphics.Effects.FULL
+	_flat = not editor and effects == SettingsCategoryGraphics.Effects.MINIMAL
+	if editor or _flat:
 		band_scroll = 0.0
 		ripple_amplitude = 0.0
 		max_height = 0.0
-		if is_instance_valid(back_buffer):
-			back_buffer.queue_free()
+	if simple and is_instance_valid(back_buffer):
+		back_buffer.queue_free()
 	_headroom = ceilf(max_height + ripple_amplitude) + 1.0
 	_material.shader = SHADER
-	material = _material
+	material = null if _flat else _material
 	if band_texture:
-		var used: Rect2i = band_texture.get_image().get_used_rect()
+		_band_rect = band_texture.get_image().get_used_rect()
 		_material.set_shader_parameter(&"band_texture", band_texture)
-		_material.set_shader_parameter(
-				&"band_rect", Vector4i(used.position.x, used.position.y, used.size.x, used.size.y)
-		)
+		var start: Vector2i = _band_rect.position
+		var size: Vector2i = _band_rect.size
+		_material.set_shader_parameter(&"band_rect", Vector4i(start.x, start.y, size.x, size.y))
 	_material.set_shader_parameter(&"deform_texture", deform_texture)
 	for parameter: StringName in [
 			&"band_scroll",
@@ -103,7 +109,7 @@ func _ready() -> void:
 	shape.changed.connect(_rebuild)
 	surface.style_changed.connect(_apply_fill)
 	_apply_fill()
-	if is_instance_valid(area):
+	if is_instance_valid(area) and not _flat:
 		area.body_entered.connect(_on_body_crossed)
 		area.body_exited.connect(_on_body_crossed)
 	if is_instance_valid(body):
@@ -134,6 +140,9 @@ func _physics_process(delta: float) -> void:
 
 
 func _draw() -> void:
+	if _flat:
+		_draw_flat()
+		return
 	for piece: PackedVector2Array in shape.get_pieces():
 		draw_colored_polygon(piece, Color.WHITE)
 	for strip: PackedVector2Array in _strips:
@@ -144,6 +153,8 @@ func _draw() -> void:
 
 
 func disturb(global_point: Vector2, velocity: Vector2, push: float, drag: float) -> void:
+	if _flat:
+		return
 	var point: Vector2 = shape.get_global_transform().affine_inverse() * global_point
 	var target: Row = null
 	var nearest: float = reach
@@ -167,7 +178,61 @@ func disturb(global_point: Vector2, velocity: Vector2, push: float, drag: float)
 
 func _apply_fill() -> void:
 	var base: PolygonBaseStyle = surface.get_base_style()
-	_material.set_shader_parameter(&"fill_color", (base.color if base else Color.WHITE) * surface.fill_color)
+	_fill_color = (base.color if base else Color.WHITE) * surface.fill_color
+	_material.set_shader_parameter(&"fill_color", _fill_color)
+	if _flat:
+		queue_redraw()
+
+
+func _draw_flat() -> void:
+	for piece: PackedVector2Array in shape.get_pieces():
+		draw_colored_polygon(piece, _fill_color)
+	if band_texture == null or _band_rect.size.y <= 0:
+		return
+	var origin: Vector2 = global_position.round()
+	for row: Row in _rows:
+		_draw_band(row, origin)
+
+
+func _draw_band(row: Row, origin: Vector2) -> void:
+	var texture_size: Vector2 = band_texture.get_size()
+	var depth: float = _band_rect.size.y
+	var side: float = 1.0 if row.normal.x + row.normal.y > 0.0 else -1.0
+	var shift: int = roundi(origin.x if row.is_horizontal() else origin.y)
+	var top: float = _band_rect.position.y / texture_size.y
+	var bottom: float = (_band_rect.position.y + depth) / texture_size.y
+	var points: PackedVector2Array = PackedVector2Array()
+	var uvs: PackedVector2Array = PackedVector2Array()
+	for along: int in range(floori(row.left), ceili(row.right)):
+		var edge: float = floorf(row.rest_at(along + 0.5) + 0.5)
+		var far: float = edge - side * depth
+		var u: float = _band_rect.position.x + posmod(along + shift, _band_rect.size.x)
+		var left_u: float = u / texture_size.x
+		var right_u: float = (u + 1.0) / texture_size.x
+		var corners: Array[Vector2] = [
+			Vector2(along, edge),
+			Vector2(along + 1.0, edge),
+			Vector2(along + 1.0, far),
+			Vector2(along, far),
+		]
+		var corner_uvs: Array[Vector2] = [
+			Vector2(left_u, top),
+			Vector2(right_u, top),
+			Vector2(right_u, bottom),
+			Vector2(left_u, bottom),
+		]
+		for index: int in [0, 1, 2, 0, 2, 3]:
+			points.append(row.from_row(corners.get(index)))
+			uvs.append(corner_uvs.get(index))
+	if points.is_empty():
+		return
+	var colors: PackedColorArray = PackedColorArray()
+	colors.resize(points.size())
+	colors.fill(Color.WHITE)
+	RenderingServer.canvas_item_add_triangle_array(
+			get_canvas_item(), PackedInt32Array(), points, colors, uvs, PackedInt32Array(), PackedFloat32Array(),
+			band_texture.get_rid()
+	)
 
 
 func _rebuild() -> void:
@@ -321,6 +386,10 @@ class Row:
 	
 	func _column_of(along: float) -> float:
 		return (along - origin) / _column_size - first
+	
+	
+	func from_row(point: Vector2) -> Vector2:
+		return _to_row(point)
 	
 	
 	func _to_row(point: Vector2) -> Vector2:

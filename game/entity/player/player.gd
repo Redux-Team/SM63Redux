@@ -74,7 +74,8 @@ func _physics_process(delta: float) -> void:
 	if fludd.is_turbo_active() and is_zero_approx(move_input):
 		move_input = float(get_facing())
 	
-	caps.tick(delta, not shine_get.is_active())
+	var level: Level = Level.of(self)
+	caps.tick(delta, not shine_get.is_active() and not (level != null and level.is_time_stopped()))
 	gravity_modifiers.tick(delta)
 	friction_modifiers.tick(delta)
 	machine.tick(delta)

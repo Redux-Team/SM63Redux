@@ -29,6 +29,8 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_viewport.size = canvas_size
+	if Settings.graphics.effects() == SettingsCategoryGraphics.Effects.MINIMAL:
+		_viewport.render_target_update_mode = SubViewport.UPDATE_DISABLED
 	process_physics_priority = 1
 	reset_anchor()
 

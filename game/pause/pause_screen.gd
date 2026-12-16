@@ -45,6 +45,14 @@ var _retry_holding: bool = false
 var _retry_held: float = 0.0
 
 
+static func is_paused() -> bool:
+	return is_instance_valid(_inst) and _inst._is_open
+
+
+static func is_playing() -> bool:
+	return is_instance_valid(_inst) and not _inst._is_open
+
+
 func _enter_tree() -> void:
 	visible = false
 	_inst = self
@@ -52,6 +60,7 @@ func _enter_tree() -> void:
 
 func _ready() -> void:
 	_level = Level.of(self)
+	UIScaleFit.attach(self, level_info.get_parent() as Control)
 	animation_player.callback_mode_process = AnimationMixer.ANIMATION_CALLBACK_MODE_PROCESS_MANUAL
 	_last_ticks_usec = Time.get_ticks_usec()
 	resume_button.pressed.connect(close)
@@ -74,6 +83,14 @@ func _process(_delta: float) -> void:
 	
 	if _retry_holding:
 		_tick_retry_hold(delta)
+
+
+func _notification(what: int) -> void:
+	if what != NOTIFICATION_APPLICATION_FOCUS_OUT or _is_open or _leaving or not is_inside_tree():
+		return
+	if (_level and _level.pause_locked) or not Settings.gameplay.pause_unfocused.current_value:
+		return
+	open()
 
 
 func _exit_tree() -> void:

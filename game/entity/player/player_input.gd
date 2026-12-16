@@ -9,16 +9,14 @@ const ACTIONS: Array[StringName] = [
 	&"spin",
 	&"use_fludd",
 	&"switch_nozzle",
-	&"glide_up",
-	&"swim_up",
+	&"move_up",
 ]
 const AXIS_THRESHOLD: float = 0.2
 
 ## Horizontal movement axis, -1 for left and 1 for right.
 var move: float = 0.0
-## Vertical swim axis, -1 for up and 1 for down.
-var swim: float = 0.0
-var glide: float = 0.0
+## Vertical aim axis for swimming, gliding and kicking, -1 for up and 1 for down.
+var aim: float = 0.0
 var quiet_time: float = 0.0
 var locked: bool = false
 
@@ -28,14 +26,12 @@ var _press_ages: Dictionary[StringName, float] = {}
 func poll(delta: float) -> void:
 	if locked:
 		move = 0.0
-		swim = 0.0
-		glide = 0.0
+		aim = 0.0
 		_press_ages.clear()
 		return
 	
 	move = Input.get_axis(&"move_left", &"move_right")
-	swim = Input.get_axis(&"swim_up", &"swim_down")
-	glide = Input.get_axis(&"glide_up", &"glide_down")
+	aim = Input.get_axis(&"move_up", &"move_down")
 	for action: StringName in ACTIONS:
 		if Input.is_action_just_pressed(action):
 			_press_ages[action] = 0.0
@@ -50,7 +46,7 @@ func stir() -> void:
 
 
 func has_input() -> bool:
-	if maxf(absf(move), maxf(absf(swim), absf(glide))) > AXIS_THRESHOLD:
+	if maxf(absf(move), absf(aim)) > AXIS_THRESHOLD:
 		return true
 	
 	for action: StringName in ACTIONS:

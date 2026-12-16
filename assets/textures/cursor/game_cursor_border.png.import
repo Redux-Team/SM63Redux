@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://bwagw2ukmw6ci"
-path="res://.godot/imported/game_cursor.png-e708366a265ce4e980eeab29ad4d6aea.ctex"
+uid="uid://qxrgtcemmkhp"
+path="res://.godot/imported/game_cursor_border.png-b3b4489438adc62e11a68827dd376a02.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/font/hud/game_cursor.png"
-dest_files=["res://.godot/imported/game_cursor.png-e708366a265ce4e980eeab29ad4d6aea.ctex"]
+source_file="res://assets/textures/cursor/game_cursor_border.png"
+dest_files=["res://.godot/imported/game_cursor_border.png-b3b4489438adc62e11a68827dd376a02.ctex"]
 
 [params]
 

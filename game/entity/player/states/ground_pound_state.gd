@@ -28,8 +28,7 @@ func _tick(delta: float) -> void:
 	_sync_hitbox()
 	if _wants_cancel():
 		controls.consume(&"jump")
-		controls.consume(&"glide_up")
-		controls.consume(&"swim_up")
+		controls.consume(&"move_up")
 		var cooldown_frames: int = ceili(cancel_cooldown * Engine.physics_ticks_per_second)
 		_ready_frame = Engine.get_physics_frames() + cooldown_frames
 		player.velocity.y *= cancel_speed_scale
@@ -50,13 +49,11 @@ func is_striking() -> bool:
 
 
 func wants_start() -> bool:
-	return (
-			not player.is_on_floor()
-			and controls.is_held(&"ground_pound")
-			and enabled
-			and Engine.get_physics_frames() >= _ready_frame
-			and not player.carry.is_holding()
-	)
+	return can_start() and controls.is_held(&"ground_pound") and Engine.get_physics_frames() >= _ready_frame
+
+
+func can_start() -> bool:
+	return enabled and not player.is_on_floor() and not player.carry.is_holding()
 
 
 func is_impacting() -> bool:
@@ -88,8 +85,4 @@ func _wants_cancel() -> bool:
 	if not fall.is_active() or player.is_swimming():
 		return false
 	var window: float = minf(_elapsed, cancel_buffer)
-	return (
-			controls.was_pressed_within(&"jump", window)
-			or controls.was_pressed_within(&"glide_up", window)
-			or controls.was_pressed_within(&"swim_up", window)
-	)
+	return controls.was_pressed_within(&"jump", window) or controls.was_pressed_within(&"move_up", window)

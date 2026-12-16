@@ -41,7 +41,7 @@ func _enter() -> void:
 
 
 func _tick(delta: float) -> void:
-	_input = Motion.damp(_input, -controls.glide, input_halflife, delta)
+	_input = Motion.damp(_input, -controls.aim, input_halflife, delta)
 	var before: Vector2 = player.velocity
 	_ease_entry(delta)
 	_steer(delta)
@@ -65,10 +65,10 @@ func _render_tick(delta: float) -> void:
 	
 	var animation: StringName
 	# If holding up
-	if controls.glide < 0.0:
+	if controls.aim < 0.0:
 		animation = up_animation
 	# If holding down or descending
-	elif controls.glide > 0.0 or player.velocity.y > 0:
+	elif controls.aim > 0.0 or player.velocity.y > 0:
 		animation = down_animation
 	else:
 		animation = middle_animation

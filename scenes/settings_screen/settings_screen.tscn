@@ -10,7 +10,7 @@ shader = ExtResource("1_xq7de")
 color = Color(1, 1, 1, 0.21176471)
 vertical = true
 
-[node name="SettingsScreen" type="Control" unique_id=510955522 node_paths=PackedStringArray("category_container", "category_label", "widget_container")]
+[node name="SettingsScreen" type="Control" unique_id=510955522 node_paths=PackedStringArray("category_container", "category_label", "widget_container", "restore_button")]
 material = SubResource("ShaderMaterial_nfbke")
 layout_mode = 3
 anchors_preset = 15
@@ -21,7 +21,8 @@ grow_vertical = 2
 script = ExtResource("2_ht7oo")
 category_container = NodePath("MarginContainer/HBoxContainer/VBoxContainer/VBoxContainer")
 category_label = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Label")
-widget_container = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card/ScrollContainer/VBoxContainer")
+widget_container = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/ScrollContainer/VBoxContainer")
+restore_button = NodePath("MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer/Restore Defaults")
 metadata/gdss_mode = 1
 
 [node name="MarginContainer" type="MarginContainer" parent="." unique_id=1703419586]
@@ -94,18 +95,13 @@ metadata/gdss_classes = PackedStringArray("Subheader")
 custom_minimum_size = Vector2(0, 10)
 layout_mode = 2
 
-[node name="Card" type="PanelContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=2080172390]
-layout_mode = 2
-size_flags_vertical = 3
-metadata/gdss_classes = PackedStringArray("Card")
-
-[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card" unique_id=2080172389]
+[node name="ScrollContainer" type="ScrollContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer" unique_id=2080172389]
 layout_mode = 2
 size_flags_vertical = 3
 horizontal_scroll_mode = 0
 metadata/gdss_mode = 3
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/Card/ScrollContainer" unique_id=1125880895]
+[node name="VBoxContainer" type="VBoxContainer" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/ScrollContainer" unique_id=1125880895]
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_constants/separation = 8
@@ -117,8 +113,8 @@ alignment = 2
 
 [node name="Restore Defaults" type="Button" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1694173330]
 layout_mode = 2
-text = "Restore all defaults"
-metadata/gdss_classes = PackedStringArray("GenericButton")
+text = "Restore defaults"
+metadata/gdss_classes = PackedStringArray("GenericButton", "HoldButton")
 
 [node name="CancelButton" type="Button" parent="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer" unique_id=1028287555]
 layout_mode = 2
@@ -130,6 +126,5 @@ layout_mode = 2
 text = "Apply"
 metadata/gdss_classes = PackedStringArray("GenericButton")
 
-[connection signal="pressed" from="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer/Restore Defaults" to="." method="_on_restore_defaults_pressed"]
 [connection signal="pressed" from="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer/CancelButton" to="." method="_on_cancel_button_pressed"]
 [connection signal="pressed" from="MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer/ApplyButton" to="." method="_on_apply_button_pressed"]

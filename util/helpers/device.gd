@@ -4,6 +4,12 @@ class_name Device
 
 
 static func is_mobile() -> bool:
+	match Singleton.input_emulation:
+		Singleton.InputEmulation.TOUCH:
+			return true
+		Singleton.InputEmulation.KEYBOARD, Singleton.InputEmulation.CONTROLLER:
+			return false
+	
 	if OS.has_feature("mobile"):
 		return true
 	elif OS.has_feature("web_android") or OS.has_feature("web_ios"):

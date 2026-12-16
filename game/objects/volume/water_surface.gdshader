@@ -18,6 +18,7 @@ uniform float deform_speed = 0.06;
 uniform float ripple_amplitude = 1.0;
 uniform float ripple_wavelength = 32.0;
 uniform float ripple_speed = 1.0;
+global uniform float world_time;
 
 varying vec2 local;
 varying flat vec2 offset;
@@ -57,7 +58,7 @@ void fragment() {
 		}
 		
 		float x = point.x + (horizontal ? offset.x : offset.y);
-		float ripple = sin((x / ripple_wavelength + TIME * ripple_speed) * TAU) * ripple_amplitude;
+		float ripple = sin((x / ripple_wavelength + world_time * ripple_speed) * TAU) * ripple_amplitude;
 		float taper = clamp(min(point.x - header.b, header.a - point.x) / corner_taper, 0.0, 1.0);
 		float edge = floor(rest - side * (mix(a.g, b.g, fract(column)) + ripple) * taper + 0.5);
 		int row_depth = int(side * (edge - floor(point.y))) - (side > 0.0 ? 1 : 0);
@@ -93,12 +94,12 @@ void fragment() {
 	}
 	
 	if (depth < band_rect.w) {
-		int u = int(mod(floor(along) + floor(TIME * band_scroll), float(band_rect.z)));
+		int u = int(mod(floor(along) + floor(world_time * band_scroll), float(band_rect.z)));
 		COLOR = texelFetch(band_texture, band_rect.xy + ivec2(u, depth), 0) * tint;
 	}
 	
 	if (!simple) {
-		vec2 deform_uv = (local + offset) * deform_scale + vec2(TIME * deform_speed, 0.0);
+		vec2 deform_uv = (local + offset) * deform_scale + vec2(world_time * deform_speed, 0.0);
 		vec2 warp = (texture(deform_texture, deform_uv).rg - 0.5) * 2.0 * deform_strength;
 		vec3 under = texture(screen_texture, SCREEN_UV + warp).rgb;
 		COLOR = vec4(mix(under, COLOR.rgb, COLOR.a), 1.0);

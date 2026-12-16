@@ -1,0 +1,58 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://game/widgets/widget_stepper/widget_stepper.gd" id="1_script"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/prev.svg" id="2_prev"]
+[ext_resource type="Texture2D" path="res://assets/textures/level_designer/ui_icons/next.svg" id="3_next"]
+
+[node name="WidgetStepper" type="HBoxContainer" node_paths=PackedStringArray("label", "value_label", "previous_button", "next_button")]
+offset_right = 144.0
+offset_bottom = 29.0
+size_flags_horizontal = 3
+script = ExtResource("1_script")
+label = NodePath("Label")
+value_label = NodePath("Track/Row/Value")
+previous_button = NodePath("Track/Row/Previous")
+next_button = NodePath("Track/Row/Next")
+metadata/gdss_mode = 1
+
+[node name="Label" type="Label" parent="."]
+layout_mode = 2
+text = "stepper"
+metadata/gdss_overrides = "font_size: 24"
+
+[node name="Control" type="Control" parent="."]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Track" type="PanelContainer" parent="."]
+layout_mode = 2
+size_flags_vertical = 4
+metadata/gdss_classes = PackedStringArray("StepperField")
+
+[node name="Row" type="HBoxContainer" parent="Track"]
+layout_mode = 2
+theme_override_constants/separation = 2
+
+[node name="Previous" type="Button" parent="Track/Row"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+icon = ExtResource("2_prev")
+icon_alignment = 1
+metadata/gdss_classes = PackedStringArray("EditorButton", "ListRow", "StepperArrow")
+
+[node name="Value" type="Label" parent="Track/Row"]
+custom_minimum_size = Vector2(170, 0)
+layout_mode = 2
+horizontal_alignment = 1
+vertical_alignment = 1
+text_overrun_behavior = 3
+metadata/gdss_classes = PackedStringArray("StepperValue")
+
+[node name="Next" type="Button" parent="Track/Row"]
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+icon = ExtResource("3_next")
+icon_alignment = 1
+metadata/gdss_classes = PackedStringArray("EditorButton", "ListRow", "StepperArrow")

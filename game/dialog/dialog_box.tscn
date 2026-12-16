@@ -112,4 +112,4 @@ metadata/gdss_classes = PackedStringArray("Title")
 
 [node name="Choices" type="VBoxContainer" parent="Root/Box/Card" unique_id=413155739]
 layout_mode = 0
-theme_override_constants/separation = 5
+theme_override_constants/separation = 7

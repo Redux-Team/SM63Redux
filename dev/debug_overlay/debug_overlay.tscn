@@ -3,6 +3,7 @@
 [ext_resource type="Script" uid="uid://bjig2y52v1jnp" path="res://dev/debug_overlay/hardware.gd" id="3_tl1ce"]
 [ext_resource type="Script" uid="uid://cunqbbo1l5dfc" path="res://dev/debug_overlay/profile.gd" id="4_a3h30"]
 [ext_resource type="Script" uid="uid://5kwl53ml1k3b" path="res://dev/debug_overlay/input.gd" id="6_2p8dq"]
+[ext_resource type="Script" uid="uid://b71aewbhc7w1p" path="res://dev/debug_overlay/input_emulation.gd" id="7_emulate"]
 
 [node name="DebugOverlay" type="CanvasLayer" unique_id=1072152519 groups=["debug_display"]]
 layer = 99
@@ -96,3 +97,16 @@ grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
 metadata/gdss_mode = 3
+
+[node name="Emulation" type="HBoxContainer" parent="DebugRoot/Hardware" unique_id=923688700]
+layout_mode = 2
+mouse_filter = 2
+
+[node name="Label" type="Label" parent="DebugRoot/Hardware/Emulation" unique_id=923688701]
+layout_mode = 2
+text = "Emulate Input:"
+
+[node name="Mode" type="OptionButton" parent="DebugRoot/Hardware/Emulation" unique_id=923688702]
+layout_mode = 2
+focus_mode = 0
+script = ExtResource("7_emulate")

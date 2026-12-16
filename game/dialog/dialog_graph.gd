@@ -24,24 +24,23 @@ static func from_json(source: String) -> DialogGraph:
 	var json: JSON = JSON.new()
 	var parsed: Variant = json.data if json.parse(source) == OK else null
 	if parsed is Dictionary:
-		for raw: Variant in (parsed as Dictionary).get("messages", []):
-			if raw is Dictionary:
-				graph.messages.append(_clean(raw as Dictionary))
-		graph.again = str((parsed as Dictionary).get("again", ""))
-		for raw: Variant in (parsed as Dictionary).get("starts", []):
-			if raw is Dictionary:
-				graph.starts.append({
-					"id": str((raw as Dictionary).get("id", _make_id())),
-					"next": str((raw as Dictionary).get("next", "")),
-					"mood": str((raw as Dictionary).get("mood", "")),
-				})
-		for raw: Variant in (parsed as Dictionary).get("ends", []):
-			if raw is Dictionary:
-				graph.ends.append({
-					"id": str((raw as Dictionary).get("id", _make_id())),
-					"owner": str((raw as Dictionary).get("owner", "")),
-					"start": str((raw as Dictionary).get("start", "")),
-				})
+		var root: Dictionary = parsed
+		for raw: Dictionary in _records(root.get("messages")):
+			graph.messages.append(_clean(raw))
+		graph.again = _text(root.get("again"))
+		for raw: Dictionary in _records(root.get("starts")):
+			graph.starts.append({
+				"id": _text(raw.get("id"), _make_id()),
+				"next": _text(raw.get("next")),
+				"mood": _text(raw.get("mood")),
+			})
+		for raw: Dictionary in _records(root.get("ends")):
+			graph.ends.append({
+				"id": _text(raw.get("id"), _make_id()),
+				"owner": _text(raw.get("owner")),
+				"start": _text(raw.get("start")),
+			})
+	graph._unique_ids()
 	graph._ensure_start()
 	graph._assign_owners()
 	graph._ensure_ends()
@@ -70,27 +69,43 @@ static func split_pages(text: String) -> PackedStringArray:
 
 static func _clean(raw: Dictionary) -> Dictionary:
 	var choices: Array[Dictionary] = []
-	for choice: Variant in raw.get("choices", []):
-		if choice is Dictionary:
-			choices.append({
-				"text": str((choice as Dictionary).get("text", "")),
-				"next": str((choice as Dictionary).get("next", "")),
-			})
+	for choice: Dictionary in _records(raw.get("choices")).slice(0, MAX_CHOICES):
+		choices.append({ "text": _text(choice.get("text")), "next": _text(choice.get("next")) })
 	var pos: Array = []
-	var raw_pos: Variant = raw.get("pos", [])
-	if raw_pos is Array and (raw_pos as Array).size() == 2:
-		pos = [float(raw_pos[0]), float(raw_pos[1])]
+	var raw_pos: Variant = raw.get("pos")
+	if raw_pos is Array and (raw_pos as Array).size() == 2 and (raw_pos as Array).all(_is_number):
+		pos = [float((raw_pos as Array).front()), float((raw_pos as Array).back())]
+	var then: Variant = raw.get("then")
 	return {
-		"id": str(raw.get("id", _make_id())),
+		"id": _text(raw.get("id"), _make_id()),
 		"pos": pos,
-		"speaker": str(raw.get("speaker", "")),
-		"mood": str(raw.get("mood", "")),
-		"start": str(raw.get("start", "")),
-		"text": str(raw.get("text", "")),
-		"then": clampi(int(raw.get("then", Then.CONTINUE)), Then.CONTINUE, Then.END),
-		"next": str(raw.get("next", NEXT_IN_LIST)),
+		"speaker": _text(raw.get("speaker")),
+		"mood": _text(raw.get("mood")),
+		"start": _text(raw.get("start")),
+		"text": _text(raw.get("text")),
+		"then": clampi(int(then), Then.CONTINUE, Then.END) if _is_number(then) else Then.CONTINUE,
+		"next": _text(raw.get("next"), NEXT_IN_LIST),
 		"choices": choices,
 	}
+
+
+static func _records(value: Variant) -> Array[Dictionary]:
+	var records: Array[Dictionary] = []
+	if value is Array:
+		for item: Variant in value:
+			if item is Dictionary:
+				records.append(item)
+	return records
+
+
+static func _text(value: Variant, fallback: String = "") -> String:
+	if value is String or value is StringName:
+		return str(value)
+	return str(value) if _is_number(value) else fallback
+
+
+static func _is_number(value: Variant) -> bool:
+	return (value is int or value is float) and is_finite(float(value))
 
 
 static func _make_id() -> String:
@@ -301,6 +316,16 @@ func move_message(id: String, offset: int) -> void:
 	var message: Dictionary = messages[index]
 	messages.remove_at(index)
 	messages.insert(target, message)
+
+
+func _unique_ids() -> void:
+	var taken: Dictionary[String, bool] = { STOP: true }
+	for record: Dictionary in starts + messages + ends:
+		var id: String = record.get("id")
+		while id.is_empty() or taken.has(id):
+			id = _make_id()
+		record.set("id", id)
+		taken.set(id, true)
 
 
 func _ensure_start() -> void:

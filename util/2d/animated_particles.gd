@@ -51,8 +51,9 @@ func burst(count: int = amount) -> void:
 	if not sprite_frames or not sprite_frames.has_animation(animation):
 		return
 	
-	for i: int in count:
-		_spawn(i, count)
+	var scaled: int = _scaled_count(count)
+	for i: int in scaled:
+		_spawn(i, scaled)
 
 
 func get_angle_at(index: int, count: int) -> float:
@@ -103,6 +104,17 @@ func _spawn(index: int, count: int) -> void:
 		get_tree().create_timer(life).timeout.connect(particle.queue_free)
 	else:
 		particle.animation_finished.connect(particle.queue_free)
+
+
+func _scaled_count(count: int) -> int:
+	if Engine.is_editor_hint():
+		return count
+	var ratio: float = Settings.graphics.particle_ratio()
+	if ratio <= 0.0:
+		return 0
+	if spread_mode == Spread.EXPLICIT:
+		return count
+	return maxi(roundi(count * ratio), 1)
 
 
 func _particle_lifetime(speed_scale: float) -> float:

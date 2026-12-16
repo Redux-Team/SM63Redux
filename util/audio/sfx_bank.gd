@@ -121,8 +121,12 @@ func play_sfx_at(at: Variant, bus: StringName = bank_group, entity: Entity = nul
 			else:
 				target.add_child(player)
 	else:
-		if not player.is_inside_tree():
-			Singleton.add_child(player)
+		var holder: Node = SFX.world_parent()
+		if player.get_parent() != holder:
+			if player.is_inside_tree():
+				player.reparent(holder)
+			else:
+				holder.add_child(player)
 		player.global_position = at as Vector2
 	player.stream = effects[index]
 	player.bus = bus
@@ -130,6 +134,7 @@ func play_sfx_at(at: Variant, bus: StringName = bank_group, entity: Entity = nul
 
 
 func stop_all() -> void:
+	_prune()
 	for player: Node in _active_players:
 		if player is AudioStreamPlayer and (player as AudioStreamPlayer).playing:
 			(player as AudioStreamPlayer).stop()
@@ -151,9 +156,9 @@ func reset() -> void:
 
 
 func cleanup() -> void:
+	_prune()
 	for player: Node in _active_players:
-		if player != null:
-			player.queue_free()
+		player.queue_free()
 	_active_players.clear()
 	all_banks.erase(self)
 
@@ -210,6 +215,7 @@ func _get_available_global_player() -> AudioStreamPlayer:
 
 
 func _get_available_2d_player() -> AudioStreamPlayer2D:
+	_prune()
 	for player: Node in _active_players:
 		if player is AudioStreamPlayer2D and not (player as AudioStreamPlayer2D).playing:
 			return player as AudioStreamPlayer2D
@@ -219,6 +225,10 @@ func _get_available_2d_player() -> AudioStreamPlayer2D:
 		_active_players.append(player)
 		return player
 	return null
+
+
+func _prune() -> void:
+	_active_players.assign(_active_players.filter(func(player: Variant) -> bool: return is_instance_valid(player)))
 
 
 func _on_player_finished(player: Node) -> void:

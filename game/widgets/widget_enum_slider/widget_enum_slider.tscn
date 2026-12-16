@@ -37,4 +37,5 @@ rounded = true
 [node name="Control2" type="Control" parent="." unique_id=2047385189]
 layout_mode = 2
 
+[connection signal="drag_ended" from="UISlider" to="." method="_on_slider_drag_ended"]
 [connection signal="value_changed" from="UISlider" to="." method="_on_slider_value_changed"]

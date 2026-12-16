@@ -411,22 +411,32 @@ animations = [{
 "speed": 5.0
 }]
 
-[node name="PlayerHUD" type="CanvasLayer" unique_id=1932105440 node_paths=PackedStringArray("health_meter", "fludd_meter", "coin_counters", "shine_banner")]
+[node name="PlayerHUD" type="CanvasLayer" unique_id=1932105440 node_paths=PackedStringArray("root", "health_meter", "fludd_meter", "coin_counters", "shine_banner")]
 script = ExtResource("1_reblr")
-health_meter = NodePath("HealthContainer")
-fludd_meter = NodePath("FLUDDContainer")
+root = NodePath("Root")
+health_meter = NodePath("Root/HealthContainer")
+fludd_meter = NodePath("Root/FLUDDContainer")
 coin_counters = {
-&"purple": NodePath("CollectibleContainer/VBoxContainer/PurpleCoinContainer"),
-&"red": NodePath("CollectibleContainer/VBoxContainer/RedCoinContainer"),
-&"yellow": NodePath("CollectibleContainer/VBoxContainer/YellowCoinContainer")
+&"purple": NodePath("Root/CollectibleContainer/VBoxContainer/PurpleCoinContainer"),
+&"red": NodePath("Root/CollectibleContainer/VBoxContainer/RedCoinContainer"),
+&"yellow": NodePath("Root/CollectibleContainer/VBoxContainer/YellowCoinContainer")
 }
-shine_banner = NodePath("ShineGetBanner")
+shine_banner = NodePath("Root/ShineGetBanner")
 
-[node name="CollectibleContainer" type="Control" parent="." unique_id=1142767291]
+[node name="Root" type="Control" parent="." unique_id=1932105442]
 layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="CollectibleContainer" type="Control" parent="Root" unique_id=1142767291]
+layout_mode = 1
 anchors_preset = 0
 
-[node name="VBoxContainer" type="VBoxContainer" parent="CollectibleContainer" unique_id=2094631082]
+[node name="VBoxContainer" type="VBoxContainer" parent="Root/CollectibleContainer" unique_id=2094631082]
 layout_mode = 0
 offset_left = 10.0
 offset_top = 9.0
@@ -434,30 +444,30 @@ offset_right = 55.0
 offset_bottom = 55.0
 theme_override_constants/separation = -10
 
-[node name="YellowCoinContainer" type="HBoxContainer" parent="CollectibleContainer/VBoxContainer" unique_id=1521011646 node_paths=PackedStringArray("label")]
+[node name="YellowCoinContainer" type="HBoxContainer" parent="Root/CollectibleContainer/VBoxContainer" unique_id=1521011646 node_paths=PackedStringArray("label")]
 layout_mode = 2
 theme_override_constants/separation = 0
 script = ExtResource("hud_coin")
 label = NodePath("YellowCoinLabel")
 flash_color = Color(1.5720325, 1.5720325, 1.5720325, 1)
 
-[node name="TextureRect" type="TextureRect" parent="CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=784504261]
+[node name="TextureRect" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=784504261]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("2_pqwxr")
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=1125386262]
+[node name="TextureRect2" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=1125386262]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("3_pqwxr")
 stretch_mode = 5
 
-[node name="Control" type="Control" parent="CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=791791020]
+[node name="Control" type="Control" parent="Root/CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=791791020]
 custom_minimum_size = Vector2(2, 10)
 layout_mode = 2
 
-[node name="YellowCoinLabel" type="RichTextLabel" parent="CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=1851382956]
+[node name="YellowCoinLabel" type="RichTextLabel" parent="Root/CollectibleContainer/VBoxContainer/YellowCoinContainer" unique_id=1851382956]
 clip_contents = false
 layout_mode = 2
 theme_override_constants/outline_size = 4
@@ -471,7 +481,7 @@ scroll_active = false
 autowrap_mode = 0
 shortcut_keys_enabled = false
 
-[node name="RedCoinContainer" type="HBoxContainer" parent="CollectibleContainer/VBoxContainer" unique_id=475931850 node_paths=PackedStringArray("label")]
+[node name="RedCoinContainer" type="HBoxContainer" parent="Root/CollectibleContainer/VBoxContainer" unique_id=475931850 node_paths=PackedStringArray("label")]
 layout_mode = 2
 theme_override_constants/separation = 0
 script = ExtResource("hud_coin")
@@ -479,23 +489,23 @@ label = NodePath("RedCoinLabel")
 requires_total = true
 flash_color = Color(1.9655429, 1.9655429, 1.9655429, 1)
 
-[node name="TextureRect" type="TextureRect" parent="CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1783616628]
+[node name="TextureRect" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1783616628]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("2_pm01n")
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1525772908]
+[node name="TextureRect2" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1525772908]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("3_pqwxr")
 stretch_mode = 5
 
-[node name="Control" type="Control" parent="CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1452182003]
+[node name="Control" type="Control" parent="Root/CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=1452182003]
 custom_minimum_size = Vector2(2, 10)
 layout_mode = 2
 
-[node name="RedCoinLabel" type="RichTextLabel" parent="CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=94653577]
+[node name="RedCoinLabel" type="RichTextLabel" parent="Root/CollectibleContainer/VBoxContainer/RedCoinContainer" unique_id=94653577]
 clip_contents = false
 layout_mode = 2
 theme_override_constants/outline_size = 4
@@ -508,7 +518,7 @@ scroll_active = false
 autowrap_mode = 0
 shortcut_keys_enabled = false
 
-[node name="PurpleCoinContainer" type="HBoxContainer" parent="CollectibleContainer/VBoxContainer" unique_id=579334068 node_paths=PackedStringArray("label")]
+[node name="PurpleCoinContainer" type="HBoxContainer" parent="Root/CollectibleContainer/VBoxContainer" unique_id=579334068 node_paths=PackedStringArray("label")]
 layout_mode = 2
 theme_override_constants/separation = 0
 script = ExtResource("hud_coin")
@@ -516,23 +526,23 @@ label = NodePath("PurpleCoinLabel")
 requires_total = true
 flash_color = Color(1.361414, 1.361414, 1.361414, 1)
 
-[node name="TextureRect" type="TextureRect" parent="CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=118686388]
+[node name="TextureRect" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=118686388]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("5_sjut3")
 stretch_mode = 5
 
-[node name="TextureRect2" type="TextureRect" parent="CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=1844994863]
+[node name="TextureRect2" type="TextureRect" parent="Root/CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=1844994863]
 layout_mode = 2
 size_flags_vertical = 4
 texture = ExtResource("3_pqwxr")
 stretch_mode = 5
 
-[node name="Control" type="Control" parent="CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=1674258766]
+[node name="Control" type="Control" parent="Root/CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=1674258766]
 custom_minimum_size = Vector2(2, 10)
 layout_mode = 2
 
-[node name="PurpleCoinLabel" type="RichTextLabel" parent="CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=360876710]
+[node name="PurpleCoinLabel" type="RichTextLabel" parent="Root/CollectibleContainer/VBoxContainer/PurpleCoinContainer" unique_id=360876710]
 clip_contents = false
 layout_mode = 2
 theme_override_constants/outline_size = 4
@@ -545,9 +555,9 @@ scroll_active = false
 autowrap_mode = 0
 shortcut_keys_enabled = false
 
-[node name="HealthContainer" type="Control" parent="." unique_id=1581326594 node_paths=PackedStringArray("slices", "background", "power_sprite", "coin_sprite", "cap_effects")]
+[node name="HealthContainer" type="Control" parent="Root" unique_id=1581326594 node_paths=PackedStringArray("slices", "background", "power_sprite", "coin_sprite", "cap_effects")]
 material = SubResource("CanvasItemMaterial_37e64")
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
@@ -560,7 +570,7 @@ power_sprite = NodePath("Base/POWER")
 coin_sprite = NodePath("Base/CoinMeter")
 cap_effects = [NodePath("CapEffects/Metal"), NodePath("CapEffects/Invisible"), NodePath("CapEffects/Invincible"), NodePath("CapEffects/Wing")]
 
-[node name="WingLeft" type="TextureRect" parent="HealthContainer" unique_id=1550567461]
+[node name="WingLeft" type="TextureRect" parent="Root/HealthContainer" unique_id=1550567461]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -575,7 +585,7 @@ pivot_offset = Vector2(41, 17)
 mouse_filter = 2
 texture = ExtResource("wing_meter_base")
 
-[node name="Filled" type="TextureRect" parent="HealthContainer/WingLeft" unique_id=1200415303]
+[node name="Filled" type="TextureRect" parent="Root/HealthContainer/WingLeft" unique_id=1200415303]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -585,7 +595,7 @@ grow_vertical = 2
 mouse_filter = 2
 texture = SubResource("ClippingTexture2D_wing")
 
-[node name="WingRight" type="TextureRect" parent="HealthContainer" unique_id=1922798777]
+[node name="WingRight" type="TextureRect" parent="Root/HealthContainer" unique_id=1922798777]
 visible = false
 layout_mode = 1
 anchors_preset = 5
@@ -601,7 +611,7 @@ mouse_filter = 2
 texture = ExtResource("wing_meter_base")
 flip_h = true
 
-[node name="Filled" type="TextureRect" parent="HealthContainer/WingRight" unique_id=1432993961]
+[node name="Filled" type="TextureRect" parent="Root/HealthContainer/WingRight" unique_id=1432993961]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -612,7 +622,7 @@ mouse_filter = 2
 texture = SubResource("ClippingTexture2D_wing")
 flip_h = true
 
-[node name="Base" type="TextureRect" parent="HealthContainer" unique_id=379024076]
+[node name="Base" type="TextureRect" parent="Root/HealthContainer" unique_id=379024076]
 material = SubResource("ShaderMaterial_hud_overlay")
 layout_mode = 1
 anchors_preset = 5
@@ -625,7 +635,7 @@ offset_bottom = 77.0
 grow_horizontal = 2
 texture = ExtResource("1_e2fet")
 
-[node name="InnerHPBG" type="TextureRect" parent="HealthContainer/Base" unique_id=2134494592]
+[node name="InnerHPBG" type="TextureRect" parent="Root/HealthContainer/Base" unique_id=2134494592]
 show_behind_parent = true
 material = SubResource("ShaderMaterial_hud_overlay_inner")
 layout_mode = 0
@@ -635,7 +645,7 @@ offset_right = 56.0
 offset_bottom = 56.0
 texture = ExtResource("3_0c88u")
 
-[node name="InnerHPTexture" type="ColorRect" parent="HealthContainer/Base/InnerHPBG" unique_id=224584427]
+[node name="InnerHPTexture" type="ColorRect" parent="Root/HealthContainer/Base/InnerHPBG" unique_id=224584427]
 material = SubResource("ShaderMaterial_0c88u")
 layout_mode = 1
 anchors_preset = -1
@@ -650,7 +660,7 @@ offset_bottom = 24.0
 grow_horizontal = 2
 grow_vertical = 2
 
-[node name="POWER" type="Node2D" parent="HealthContainer/Base" unique_id=457957822]
+[node name="POWER" type="Node2D" parent="Root/HealthContainer/Base" unique_id=457957822]
 position = Vector2(31.499989, 9)
 scale = Vector2(1.0781246, 1)
 script = ExtResource("rig_2d")
@@ -661,7 +671,7 @@ reset_animation = &"default"
 reset_frame = 7
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/POWER" unique_id=1581377006]
+[node name="Layer" type="Sprite2D" parent="Root/HealthContainer/Base/POWER" unique_id=1581377006]
 use_parent_material = true
 texture = ExtResource("2_fsh6l")
 region_enabled = true
@@ -670,7 +680,7 @@ script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_rmsoo")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
 
-[node name="CoinMeter" type="Node2D" parent="HealthContainer/Base" unique_id=281389693]
+[node name="CoinMeter" type="Node2D" parent="Root/HealthContainer/Base" unique_id=281389693]
 position = Vector2(32, 32)
 script = ExtResource("rig_2d")
 clips = Array[ExtResource("rig_clip")]([SubResource("RigClip_HealthContainer_Base_CoinMeter_default"), SubResource("RigClip_HealthContainer_Base_CoinMeter_heal")])
@@ -678,7 +688,7 @@ current_animation = &"default"
 reset_animation = &"default"
 metadata/_custom_type_script = "uid://0d7qjje8ik6b"
 
-[node name="Layer" type="Sprite2D" parent="HealthContainer/Base/CoinMeter" unique_id=1677447250]
+[node name="Layer" type="Sprite2D" parent="Root/HealthContainer/Base/CoinMeter" unique_id=1677447250]
 use_parent_material = true
 texture = ExtResource("13_erhw5")
 region_enabled = true
@@ -687,27 +697,27 @@ script = ExtResource("rig_layer")
 frames = SubResource("SpriteFrames_871rv")
 metadata/_custom_type_script = "uid://y3tuooioal0x"
 
-[node name="CapEffects" type="Node" parent="HealthContainer" unique_id=886497731]
+[node name="CapEffects" type="Node" parent="Root/HealthContainer" unique_id=886497731]
 
-[node name="Metal" type="Node" parent="HealthContainer/CapEffects" unique_id=568424315 node_paths=PackedStringArray("targets")]
+[node name="Metal" type="Node" parent="Root/HealthContainer/CapEffects" unique_id=568424315 node_paths=PackedStringArray("targets")]
 script = ExtResource("hud_cap_effect")
 cap = &"Metal"
 targets = [NodePath("../../Base/InnerHPBG"), NodePath("../../Base/InnerHPBG/InnerHPTexture")]
 parameter = &"metal_progress"
 
-[node name="Invisible" type="Node" parent="HealthContainer/CapEffects" unique_id=1190881520 node_paths=PackedStringArray("targets")]
+[node name="Invisible" type="Node" parent="Root/HealthContainer/CapEffects" unique_id=1190881520 node_paths=PackedStringArray("targets")]
 script = ExtResource("hud_cap_effect")
 cap = &"Invisible"
 targets = [NodePath("../../Base")]
 parameter = &"invisible_progress"
 
-[node name="Invincible" type="Node" parent="HealthContainer/CapEffects" unique_id=1200727080 node_paths=PackedStringArray("targets")]
+[node name="Invincible" type="Node" parent="Root/HealthContainer/CapEffects" unique_id=1200727080 node_paths=PackedStringArray("targets")]
 script = ExtResource("hud_cap_effect")
 cap = &"Invincible"
 targets = [NodePath("../../Base/POWER")]
 material = SubResource("ShaderMaterial_hud_rainbow")
 
-[node name="Wing" type="Node" parent="HealthContainer/CapEffects" unique_id=1128982682 node_paths=PackedStringArray("indicators")]
+[node name="Wing" type="Node" parent="Root/HealthContainer/CapEffects" unique_id=1128982682 node_paths=PackedStringArray("indicators")]
 script = ExtResource("hud_cap_effect")
 cap = &"Wing"
 progress_clip = SubResource("ClippingTexture2D_wing")
@@ -715,9 +725,9 @@ indicators = [NodePath("../../WingLeft"), NodePath("../../WingRight")]
 indicator_fade_time = 0.1
 indicator_hidden_scale = 0.8
 
-[node name="FLUDDContainer" type="Control" parent="." unique_id=2013215394 node_paths=PackedStringArray("tank", "nozzle_icon", "fuel_rect", "fuel_label", "power_meter")]
+[node name="FLUDDContainer" type="Control" parent="Root" unique_id=2013215394 node_paths=PackedStringArray("tank", "nozzle_icon", "fuel_rect", "fuel_label", "power_meter")]
 material = SubResource("CanvasItemMaterial_37e64")
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 3
 anchor_left = 1.0
 anchor_top = 1.0
@@ -739,7 +749,7 @@ power_clip = SubResource("Texture2D_ycetg")
 power_full_color = Color(1.5720325, 1.5720325, 1.5720325, 1)
 power_scroll_speed = -5.0
 
-[node name="Tank" type="TextureRect" parent="FLUDDContainer" unique_id=1095548232]
+[node name="Tank" type="TextureRect" parent="Root/FLUDDContainer" unique_id=1095548232]
 layout_mode = 1
 anchors_preset = 8
 anchor_left = 0.5
@@ -754,7 +764,7 @@ grow_horizontal = 2
 grow_vertical = 2
 texture = ExtResource("8_37e64")
 
-[node name="FuelMask" type="TextureRect" parent="FLUDDContainer/Tank" unique_id=2111128244]
+[node name="FuelMask" type="TextureRect" parent="Root/FLUDDContainer/Tank" unique_id=2111128244]
 show_behind_parent = true
 clip_children = 1
 layout_mode = 1
@@ -766,7 +776,7 @@ grow_vertical = 2
 texture = ExtResource("9_ia5qx")
 expand_mode = 1
 
-[node name="FuelRect" type="ColorRect" parent="FLUDDContainer/Tank/FuelMask" unique_id=2069243308]
+[node name="FuelRect" type="ColorRect" parent="Root/FLUDDContainer/Tank/FuelMask" unique_id=2069243308]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -778,7 +788,7 @@ grow_vertical = 2
 pivot_offset_ratio = Vector2(0.5, 1)
 color = Color(0, 0.53333336, 1, 0.54901963)
 
-[node name="BubblesClip" type="ColorRect" parent="FLUDDContainer/Tank/FuelMask/FuelRect" unique_id=301712093]
+[node name="BubblesClip" type="ColorRect" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect" unique_id=301712093]
 clip_contents = true
 layout_mode = 1
 anchors_preset = 15
@@ -789,11 +799,11 @@ grow_vertical = 2
 color = Color(1, 1, 1, 0)
 metadata/_edit_lock_ = true
 
-[node name="Node2D" type="Node2D" parent="FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip" unique_id=534224923]
+[node name="Node2D" type="Node2D" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip" unique_id=534224923]
 modulate = Color(1, 1, 1, 0.53333336)
 position = Vector2(52, 104)
 
-[node name="BigBubbles" type="CPUParticles2D" parent="FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=1129601286]
+[node name="BigBubbles" type="CPUParticles2D" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=1129601286]
 position = Vector2(-36, -7)
 amount = 2
 texture = SubResource("AtlasTexture_cx53y")
@@ -809,7 +819,7 @@ medium_particle_amount = 2
 low_particle_amount = 1
 metadata/_custom_type_script = "uid://c2df6xnsl5aem"
 
-[node name="MediumBubbles" type="CPUParticles2D" parent="FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=892034371]
+[node name="MediumBubbles" type="CPUParticles2D" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=892034371]
 position = Vector2(-36, -7)
 texture = SubResource("AtlasTexture_cx53y")
 lifetime = 10.0
@@ -824,7 +834,7 @@ medium_particle_amount = 4
 low_particle_amount = 2
 metadata/_custom_type_script = "uid://c2df6xnsl5aem"
 
-[node name="SmallBubbles" type="CPUParticles2D" parent="FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=1860666956]
+[node name="SmallBubbles" type="CPUParticles2D" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect/BubblesClip/Node2D" unique_id=1860666956]
 position = Vector2(-36, -7)
 amount = 16
 texture = ExtResource("14_cx53y")
@@ -840,7 +850,7 @@ medium_particle_amount = 8
 low_particle_amount = 4
 metadata/_custom_type_script = "uid://c2df6xnsl5aem"
 
-[node name="FuelTop" type="TextureRect" parent="FLUDDContainer/Tank/FuelMask/FuelRect" unique_id=2005540370]
+[node name="FuelTop" type="TextureRect" parent="Root/FLUDDContainer/Tank/FuelMask/FuelRect" unique_id=2005540370]
 layout_mode = 0
 offset_left = 1.0
 offset_top = -8.5
@@ -848,7 +858,7 @@ offset_right = 33.0
 offset_bottom = 9.5
 texture = ExtResource("11_ia5qx")
 
-[node name="PowerMeter" type="TextureRect" parent="FLUDDContainer/Tank" unique_id=261064672]
+[node name="PowerMeter" type="TextureRect" parent="Root/FLUDDContainer/Tank" unique_id=261064672]
 light_mask = 4
 texture_repeat = 3
 layout_mode = 1
@@ -867,7 +877,7 @@ texture = SubResource("Texture2D_ycetg")
 expand_mode = 1
 stretch_mode = 1
 
-[node name="FuelLabel" type="Label" parent="FLUDDContainer/Tank" unique_id=333857642]
+[node name="FuelLabel" type="Label" parent="Root/FLUDDContainer/Tank" unique_id=333857642]
 layout_mode = 1
 anchors_preset = -1
 anchor_left = 0.4090909
@@ -888,7 +898,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 metadata/_edit_use_anchors_ = true
 
-[node name="Control" type="Control" parent="FLUDDContainer/Tank" unique_id=327615050]
+[node name="Control" type="Control" parent="Root/FLUDDContainer/Tank" unique_id=327615050]
 layout_mode = 1
 anchors_preset = 5
 anchor_left = 0.5
@@ -899,12 +909,12 @@ offset_right = -5.0
 offset_bottom = -7.5
 grow_horizontal = 2
 
-[node name="FluddNozzleIcon" type="AnimatedSprite2D" parent="FLUDDContainer/Tank/Control" unique_id=381679037]
+[node name="FluddNozzleIcon" type="AnimatedSprite2D" parent="Root/FLUDDContainer/Tank/Control" unique_id=381679037]
 sprite_frames = SubResource("SpriteFrames_nygxd")
 
-[node name="ShineGetBanner" type="Control" parent="." unique_id=1932105441]
+[node name="ShineGetBanner" type="Control" parent="Root" unique_id=1932105441]
 visible = false
-layout_mode = 3
+layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0

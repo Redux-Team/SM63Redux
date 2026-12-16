@@ -18,6 +18,7 @@ extends CPUParticles2D
 
 var _frame: int = 0
 var _elapsed: float = 0.0
+var _authored_amount: int = 0
 
 
 func _ready() -> void:
@@ -25,10 +26,11 @@ func _ready() -> void:
 		finished.connect(func() -> void:
 				queue_free()
 		)
-	if high_particle_amount > 0:
-		var density: int = _amount_for_density()
-		amount = maxi(density, 1)
-		visible = density > 0
+	if Engine.is_editor_hint():
+		return
+	_authored_amount = amount
+	_apply_density()
+	Settings.graphics.effects_changed.connect(_apply_density)
 
 
 func _process(delta: float) -> void:
@@ -52,12 +54,21 @@ func _validate_property(property: Dictionary) -> void:
 		property["usage"] = PROPERTY_USAGE_NO_EDITOR
 
 
+func _apply_density() -> void:
+	var density: int = _amount_for_density()
+	if amount != maxi(density, 1):
+		amount = maxi(density, 1)
+	visible = density > 0
+
+
 ## Particle count for the player's chosen density. Scene-authored amounts stay
 ## untouched in the editor, where reading player settings would mean writing a
 ## config file from a tool script.
 func _amount_for_density() -> int:
 	if Engine.is_editor_hint():
 		return high_particle_amount
+	if high_particle_amount <= 0:
+		return roundi(_authored_amount * Settings.graphics.particle_ratio())
 	
 	match Settings.graphics.particle_amount.option():
 		"None":

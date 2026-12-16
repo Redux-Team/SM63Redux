@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://b07ukqnkj1fwi"
-path="res://.godot/imported/game_cursor_hollow.png-6ba55be109c20acad34efa066bcc02f4.ctex"
+uid="uid://1vkuh7800v0q"
+path="res://.godot/imported/dropdown_blank.png-cdba1d6c2fdb3af8c893aae75946ad65.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/font/hud/game_cursor_hollow.png"
-dest_files=["res://.godot/imported/game_cursor_hollow.png-6ba55be109c20acad34efa066bcc02f4.ctex"]
+source_file="res://assets/textures/gui/dropdown_blank.png"
+dest_files=["res://.godot/imported/dropdown_blank.png-cdba1d6c2fdb3af8c893aae75946ad65.ctex"]
 
 [params]
 

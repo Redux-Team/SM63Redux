@@ -11,6 +11,7 @@
 	PLAYTEST_TEXTURE: texture("uid://br1pxo7vu7i6m", NEAREST, true, true)
 	EXIT_TEXTURE: texture("uid://b1kmt3oj7maca", NEAREST, true, true)
 	PIXEL_64_FONT: font("uid://c4fspc7t5o2ac")
+	DROPDOWN_ARROW: texture("uid://cccgdk3oix4b4", NEAREST)
 }
 
 @config {
@@ -21,6 +22,7 @@
 # @chunk Primary
 @global var global_accent: "#6496ed"
 var base_shadow_col: "#1B2A41"
+@instance var hold_fill: 0.0
 
 Label {
 	font: $MAIN_FONT
@@ -30,7 +32,7 @@ Label {
 	}
 	
 	Subheader {
-		font_size: 28
+		font_size: 40
 	}
 	
 	InputBinding {
@@ -42,6 +44,28 @@ Label {
 		border_color: $base_shadow_col
 		corner_radius: 6
 		padding: 8 8 4 4
+	}
+	
+	BindingName {
+		font_size: 20
+	}
+	
+	SettingsSection {
+		font: $MAIN_FONT
+		font_size: 24
+		font_color: WHITE
+	}
+	
+	StepperValue {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: WHITE
+	}
+	
+	FpsText {
+		font: $MAIN_FONT
+		font_size: 20
+		font_color: WHITE
 	}
 }
 
@@ -68,6 +92,19 @@ Button {
 		}
 	}
 	
+	HoldButton {
+		:pressed, :hover_pressed {
+			transition_time: 0 "bg_color"
+			bg_color: linear_gradient($global_accent, $base_shadow_col, 0, $hold_fill, $hold_fill)
+		}
+	}
+	
+	SteadyButton {
+		:hover, :focus {
+			transform_scale: 1
+		}
+	}
+	
 	SidebarButton {
 		font: $BUTTON_FONT
 		font_size: 8
@@ -88,6 +125,45 @@ Button {
 		
 		:hover_pressed, :focus_pressed {
 			bg_color: $global_accent
+			transform_scale: 1.05
+		}
+	}
+	
+	BindingSlot {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: WHITE
+		icon_color: WHITE
+		icon_max_width: 18
+		bg_color: alpha(WHITE, 0.12)
+		border: 0
+		corner_radius: 6
+		padding: 6 6 3 3
+		transition_time: 0.1
+		
+		:hover, :focus {
+			font_color: WHITE
+			bg_color: alpha(WHITE, 0.24)
+			transform_scale: 1.05
+		}
+		
+		:pressed, :hover_pressed {
+			font_color: WHITE
+			bg_color: alpha(WHITE, 0.3)
+		}
+		
+		::empty {
+			font_color: alpha(WHITE, 0.35)
+			bg_color: TRANSPARENT
+			border: 1
+			border_color: alpha(WHITE, 0.15)
+		}
+		
+		::listening {
+			font_color: WHITE
+			bg_color: alpha($global_accent, 0.3)
+			border: 1
+			border_color: $global_accent
 			transform_scale: 1.05
 		}
 	}
@@ -208,30 +284,31 @@ OptionButton {
 	font: $BUTTON_FONT
 	font_size: 8
 	font_color: WHITE
-	bg_color: alpha(WHITE, 0.1)
+	bg_color: $base_shadow_col
 	border: 1
-	border_color: alpha(WHITE, 0.16)
-	corner_radius: 6
-	padding: 9 9 8 8
-	arrow_margin: 9
+	border_color: $base_shadow_col
+	corner_radius: 8
+	padding: 10 10 8 8
+	arrow: $DROPDOWN_ARROW
+	arrow_margin: 10
 	modulate_arrow: 1
 	
 	:hover, :focus {
 		font_color: WHITE
-		bg_color: alpha(WHITE, 0.15)
-		border_color: alpha(WHITE, 0.2)
+		bg_color: lighten($base_shadow_col, 0.08)
+		border_color: lighten($base_shadow_col, 0.08)
 	}
 	
 	:pressed, :hover_pressed {
 		font_color: WHITE
-		bg_color: alpha(WHITE, 0.15)
+		bg_color: lighten($base_shadow_col, 0.08)
 		border_color: $global_accent
 	}
 	
 	:disabled {
-		bg_color: alpha(WHITE, 0.03)
 		font_color: alpha(WHITE, 0.35)
-		border_color: alpha(WHITE, 0.03)
+		bg_color: alpha($base_shadow_col, 0.5)
+		border_color: TRANSPARENT
 	}
 }
 
@@ -259,13 +336,14 @@ PopupMenu {
 	font_color: WHITE
 	bg_color: $base_shadow_col
 	border: 1
-	border_color: alpha(WHITE, 0.16)
+	border_color: alpha(WHITE, 0.12)
 	corner_radius: 8
 	padding: 4 4 4 4
+	h_separation: 6
 	
 	:hover {
 		font_color: WHITE
-		bg_color: alpha($global_accent, 0.5)
+		bg_color: $global_accent
 		border: 0
 		corner_radius: 6
 	}
@@ -348,6 +426,27 @@ Button {
 	}
 }
 
+PanelContainer {
+	FpsCounter {
+		bg_color: TRANSPARENT
+		padding: 0 0 0 0
+	}
+	
+	SettingsCard {
+		bg_color: alpha(BLACK, 0.18)
+		corner_radius: 8
+		padding: 14 14 12 12
+	}
+	
+	StepperField {
+		bg_color: alpha(WHITE, 0.1)
+		border: 1
+		border_color: alpha(WHITE, 0.16)
+		corner_radius: 6
+		padding: 2 2 2 2
+	}
+}
+
 
 # @chunk Title Screen
 @global var blur_amount: 5.0
@@ -369,6 +468,10 @@ Panel {
 		::open {
 			clip_path: polygon(0,0, 1,0, 1,1, 0,1)
 		}
+	}
+	
+	DimBlurPanel {
+		bg_color: blur($blur_amount, BLACK, 0.65)
 	}
 }
 
@@ -643,6 +746,11 @@ Button {
 			:hover, :focus, :pressed, :hover_pressed {
 				transform_scale: 1
 			}
+		}
+		
+		StepperArrow {
+			icon_max_width: 10
+			padding: 6 6 6 6
 		}
 		
 		GroupRow {
@@ -971,7 +1079,7 @@ PanelContainer {
 	}
 	
 	BarExpanded {
-		bg_color: liquid_blur(14, $base_shadow_col, 0.6, 0.15, 0.2)
+		bg_color: liquid_blur($blur_amount, $base_shadow_col, 0.6, 0.15, 0.2)
 	}
 	
 	Window {
@@ -1033,7 +1141,7 @@ PanelContainer {
 	}
 	
 	Inset {
-		bg_color: alpha(BLACK, 0.25)
+		bg_color: alpha(BLACK, 0.2)
 		corner_radius: 8
 		padding: 6 6 6 6
 	}
@@ -1193,7 +1301,7 @@ Label {
 
 PanelContainer {
 	PausePanel {
-		bg_color: blur(4, BLACK, 0.5)
+		bg_color: blur($blur_amount, BLACK, 0.5)
 		clip_path: polygon(0,0 , 1,0 , 1,1, 0.2,1 )
 	}
 }
@@ -1240,7 +1348,7 @@ Button {
 		corner_radius: 10
 		corner_radius_top_right: 4
 		corner_radius_bottom_left: 4
-		padding: 16 16 5 5
+		padding: 14 14 7 7
 		transition_time: 0.14
 		
 		::selected {
@@ -1253,7 +1361,7 @@ Button {
 			shadow_right: 1
 			shadow_offset: 2
 			shadow_blur: 0
-			transform_scale: 1.06
+			transform_scale: 1.03
 		}
 		
 		::held {

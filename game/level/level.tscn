@@ -44,12 +44,7 @@ script = ExtResource("2_culler")
 [node name="SilhouetteSource" type="Node" parent="." unique_id=1695426110]
 script = ExtResource("3_silhouette")
 
-[node name="PlayerHUD" parent="." unique_id=773809394 node_paths=PackedStringArray("coin_counters") instance=ExtResource("5_hud")]
-coin_counters = {
-&"purple": NodePath("CollectibleContainer/VBoxContainer/PurpleCoinContainer"),
-&"red": NodePath("CollectibleContainer/VBoxContainer/RedCoinContainer"),
-&"yellow": NodePath("CollectibleContainer/VBoxContainer/YellowCoinContainer")
-}
+[node name="PlayerHUD" parent="." unique_id=773809394 instance=ExtResource("5_hud")]
 
 [node name="DialogBox" parent="." unique_id=1403247456 instance=ExtResource("9_dialog")]
 

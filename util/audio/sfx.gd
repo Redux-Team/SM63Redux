@@ -63,6 +63,11 @@ static func play_tracked_at(source: AudioStream, at: Variant, bus: StringName = 
 	return _play_stream_at(source, at, bus, max_distance, attenuation)
 
 
+static func world_parent() -> Node:
+	var level: Node = Singleton.get_tree().get_first_node_in_group(&"level")
+	return level if level != null else Singleton
+
+
 static func build(audio_stream: AudioStream = null) -> SFXBuilder:
 	var builder: SFXBuilder = SFXBuilder.new()
 	if audio_stream:
@@ -90,7 +95,7 @@ static func _play_stream_at(stream: AudioStream, at: Variant, bus: StringName, m
 	if at is Node2D:
 		(at as Node2D).add_child(player)
 	else:
-		Singleton.add_child(player)
+		world_parent().add_child(player)
 		player.global_position = at as Vector2
 	player.play()
 	return player

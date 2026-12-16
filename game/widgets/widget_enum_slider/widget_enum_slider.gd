@@ -6,6 +6,7 @@ extends PropertyWidget
 
 var _names: PackedStringArray = []
 var _ids: PackedInt32Array = []
+var _update_on_release: bool = false
 
 
 func _name(widget_name: String) -> void:
@@ -25,6 +26,7 @@ func _info(widget_info: Dictionary) -> void:
 		next_id += 1
 	slider.max_value = maxi(_names.size() - 1, 0)
 	slider.set(&"tick_count", _names.size())
+	_update_on_release = widget_info.get("update_on_release", false)
 
 
 func _value(widget_value: Variant) -> void:
@@ -36,4 +38,11 @@ func _value(widget_value: Variant) -> void:
 
 
 func _on_slider_value_changed(slider_value: float) -> void:
-	_commit(_ids[int(slider_value)])
+	value_label.text = _names.get(int(slider_value))
+	if not (_update_on_release and slider.is_held()):
+		_commit(_ids.get(int(slider_value)))
+
+
+func _on_slider_drag_ended(_value_changed: bool) -> void:
+	if _update_on_release:
+		_commit(_ids.get(int(slider.value)))

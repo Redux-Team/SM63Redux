@@ -8193,11 +8193,12 @@ script = ExtResource("123_ngukv")
 label = NodePath("../../DebugContainer/DebugLabel")
 entity = NodePath("../..")
 
-[node name="Fludd" type="Node" parent="." unique_id=95041123 node_paths=PackedStringArray("player", "modes", "spray_particles", "spray_stream", "hover_sfx", "spray_loop_sfx", "rocket_sfx")]
+[node name="Fludd" type="Node" parent="." unique_id=95041123 node_paths=PackedStringArray("player", "modes", "spray_particles", "spray_stream", "hover_sfx", "spray_loop_sfx", "rocket_sfx", "outline_group")]
 script = ExtResource("124_lettu")
 player = NodePath("..")
 modes = NodePath("Modes")
 spray_particles = NodePath("../CanvasGroup/HoverFluddParticles")
+outline_group = NodePath("../CanvasGroup")
 spray_stream = NodePath("../SprayStream")
 hover_sfx = NodePath("../HoverSFX")
 spray_loop_sfx = NodePath("../SprayLoopSFX")

@@ -38,6 +38,7 @@ func _gui_input(event: InputEvent) -> void:
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 	if mouse_button != null and mouse_button.button_index == MOUSE_BUTTON_LEFT:
 		_held = mouse_button.pressed
+		set_deferred(&"mouse_default_cursor_shape", CURSOR_DRAG if _held else CURSOR_POINTING_HAND)
 		_update_state()
 
 

@@ -1,19 +1,30 @@
 @tool
 extends Node
 
+signal input_emulation_changed
+
 enum DiscordMode {
 	OFF,
 	MINIMAL,
 	DETAILED,
 }
 
+enum InputEmulation {
+	NONE,
+	KEYBOARD,
+	CONTROLLER,
+	TOUCH,
+}
+
 const DISCORD_APP_ID: String = "1496255367607488562"
 const SCREEN_TRANSITION: PackedScene = preload("uid://dc1a8llb7l88l")
 const TOOLTIP: PackedScene = preload("res://util/ui/tooltip/tooltip.tscn")
 const DEBUG_DISPLAY_GROUP: StringName = &"debug_display"
+const WORLD_TIME_ROLLOVER: float = 3600.0
 
 var editor_session: EditorSession = EditorSession.new()
 var debug_display_shown: bool = false
+var input_emulation: InputEmulation = InputEmulation.NONE
 var debug_time: DebugTime = DebugTime.new()
 
 var _discord: DiscordRichPresence
@@ -27,6 +38,7 @@ var _commit_hash: String = ""
 var _git_branch: String = ""
 var _git_fetched: bool = false
 var _screen_transition: ScreenTransition
+var _world_time: float = 0.0
 
 
 func _ready() -> void:
@@ -39,6 +51,15 @@ func _ready() -> void:
 	add_child(debug_time)
 	add_child(SFXLimiter.new())
 	get_tree().node_added.connect(_on_node_added)
+	add_child(GameCursor.new())
+
+
+func _process(delta: float) -> void:
+	var level: Level = get_tree().get_first_node_in_group(&"level") as Level
+	if level != null and level.is_time_stopped():
+		return
+	_world_time = fmod(_world_time + delta, WORLD_TIME_ROLLOVER)
+	RenderingServer.global_shader_parameter_set(&"world_time", _world_time)
 
 
 func _input(event: InputEvent) -> void:
@@ -54,6 +75,11 @@ func set_debug_display(shown: bool) -> void:
 	debug_display_shown = shown and OS.is_debug_build()
 	for node: Node in get_tree().get_nodes_in_group(DEBUG_DISPLAY_GROUP):
 		_apply_debug_display(node)
+
+
+func set_input_emulation(mode: InputEmulation) -> void:
+	input_emulation = mode
+	input_emulation_changed.emit()
 
 
 func build_screen_transition() -> ScreenTransition.Builder:

@@ -54,7 +54,8 @@ func _enter_tree() -> void:
 
 
 func _physics_process(delta: float) -> void:
-	_time += delta
+	if not is_time_stopped():
+		_time += delta
 
 
 func get_time() -> float:
@@ -124,6 +125,10 @@ func is_soft_paused() -> bool:
 
 func is_world_frozen() -> bool:
 	return _world_frozen
+
+
+func is_time_stopped() -> bool:
+	return _world_frozen or _soft_paused
 
 
 func load_data(data: LevelData, area_uuid: StringName = &"") -> void:
@@ -310,6 +315,8 @@ func _renders_silhouette(layer: LevelLayer) -> bool:
 
 
 func _attach_silhouette(object: GameObject) -> void:
+	if Settings.graphics.effects() == SettingsCategoryGraphics.Effects.MINIMAL:
+		return
 	for occluder: CanvasItem in object.get_occluders():
 		var view: SilhouetteView = SilhouetteView.new()
 		view.source = silhouette_source

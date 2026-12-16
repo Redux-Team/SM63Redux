@@ -34,4 +34,4 @@ func _get_direction() -> float:
 	if controls.is_held(&"jump") and not player.fludd.is_aiming():
 		return -1.0
 	
-	return 1.0 if controls.swim > 0.0 else 0.0
+	return 1.0 if controls.aim > 0.0 else 0.0

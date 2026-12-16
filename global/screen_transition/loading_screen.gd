@@ -8,6 +8,7 @@ extends ColorRect
 @export var fade_duration: float = 0.25
 @export var blur_tint: Color = Color(0.106, 0.165, 0.255, 0.55)
 @export var solid_tint: Color = Color.BLACK
+@export var blur_strength: float = 9.0
 
 var _tween: Tween
 var _centered: bool = false
@@ -17,7 +18,9 @@ func open(blurred: bool = false) -> void:
 	if visible:
 		return
 	
-	(material as ShaderMaterial).set_shader_parameter(&"tint", blur_tint if blurred else solid_tint)
+	var blur_material: ShaderMaterial = material as ShaderMaterial
+	blur_material.set_shader_parameter(&"tint", blur_tint if blurred else solid_tint)
+	blur_material.set_shader_parameter(&"blur", blur_strength * Settings.graphics.blur_weight())
 	_place_indicator(blurred)
 	sprite.play(Array(sprite.get_clip_names()).pick_random())
 	modulate.a = 0.0

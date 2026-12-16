@@ -3,13 +3,15 @@ class_name SettingsTypeList
 extends SettingsType
 
 enum Hint {
-	DROPDOWN,
+	STEPPER,
 	SLIDER,
+	SEGMENTED,
 }
 
 @export var options: PackedStringArray
 @export var default_value: int = 0
-@export var hint: Hint = Hint.DROPDOWN
+@export var hint: Hint = Hint.STEPPER
+@export var update_on_release: bool = false
 var current_value: int = 0:
 	set(value):
 		current_value = clampi(value, 0, maxi(options.size() - 1, 0))
@@ -47,9 +49,15 @@ func _property_info() -> Dictionary:
 	var info: Dictionary = {
 		"hint": PROPERTY_HINT_ENUM,
 		"hint_string": ",".join(options),
+		"update_on_release": update_on_release,
 	}
-	if hint == Hint.SLIDER:
-		info["widget"] = &"enum_slider"
+	match hint:
+		Hint.SLIDER:
+			info["widget"] = &"enum_slider"
+		Hint.SEGMENTED:
+			info["widget"] = &"segmented"
+		_:
+			info["widget"] = &"stepper"
 	return info
 
 

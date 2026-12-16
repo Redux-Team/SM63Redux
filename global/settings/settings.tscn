@@ -17,128 +17,147 @@
 [ext_resource type="Resource" uid="uid://b2v8i8nuklxr3" path="res://global/settings/presets/modern.tres" id="15_modern"]
 [ext_resource type="Script" uid="uid://wpq4oiv3l6to" path="res://global/settings/categories/settings_category_level_designer.gd" id="16_level_designer"]
 [ext_resource type="Script" uid="uid://b26se632xf2t0" path="res://global/settings/types/settings_type_checklist.gd" id="17_checklist"]
+[ext_resource type="Script" path="res://global/settings/categories/settings_category_touch.gd" id="18_touch"]
+[ext_resource type="Script" path="res://global/settings/types/settings_type_dictionary.gd" id="19_dictionary"]
 
-[sub_resource type="InputEventKey" id="InputEventKey_blywr"]
+[sub_resource type="InputEventKey" id="Ev_k_A"]
+device = -1
+physical_keycode = 65
+
+[sub_resource type="InputEventKey" id="Ev_k_Left"]
 device = -1
 physical_keycode = 4194319
 
-[sub_resource type="InputEventKey" id="InputEventKey_6vgvj"]
-device = -1
-physical_keycode = 65
-unicode = 97
-
-[sub_resource type="InputEventJoypadButton" id="InputEventJoypadButton_blywr"]
+[sub_resource type="InputEventJoypadButton" id="Ev_b_DLeft"]
 button_index = 13
 pressed = true
 
-[sub_resource type="InputEventJoypadMotion" id="InputEventJoypadMotion_6vgvj"]
+[sub_resource type="InputEventJoypadMotion" id="Ev_a_LSLeft"]
 axis_value = -1.0
 
-[sub_resource type="InputEventKey" id="InputEventKey_ke4p5"]
+[sub_resource type="InputEventKey" id="Ev_k_D"]
+device = -1
+physical_keycode = 68
+
+[sub_resource type="InputEventKey" id="Ev_k_Right"]
 device = -1
 physical_keycode = 4194321
 
-[sub_resource type="InputEventKey" id="InputEventKey_45tku"]
-device = -1
-physical_keycode = 68
-unicode = 100
-
-[sub_resource type="InputEventJoypadButton" id="InputEventJoypadButton_6vgvj"]
+[sub_resource type="InputEventJoypadButton" id="Ev_b_DRight"]
 button_index = 14
 pressed = true
 
-[sub_resource type="InputEventJoypadMotion" id="InputEventJoypadMotion_ke4p5"]
+[sub_resource type="InputEventJoypadMotion" id="Ev_a_LSRight"]
 axis_value = 1.0
 
-[sub_resource type="InputEventKey" id="Key_Up"]
+[sub_resource type="InputEventKey" id="Ev_k_W"]
+device = -1
+physical_keycode = 87
+
+[sub_resource type="InputEventKey" id="Ev_k_Up"]
 device = -1
 physical_keycode = 4194320
 
-[sub_resource type="InputEventKey" id="InputEventKey_jump"]
-device = -1
-physical_keycode = 32
-unicode = 32
-
-[sub_resource type="InputEventJoypadButton" id="InputEventJoypadButton_jump"]
+[sub_resource type="InputEventJoypadButton" id="Ev_b_DUp"]
+button_index = 11
 pressed = true
 
-[sub_resource type="InputEventKey" id="Key_Down"]
-device = -1
-physical_keycode = 4194322
-
-[sub_resource type="InputEventKey" id="Key_S"]
-device = -1
-physical_keycode = 83
-unicode = 115
-
-[sub_resource type="InputEventJoypadButton" id="JoyButton_B"]
-button_index = 1
-pressed = true
-
-[sub_resource type="InputEventJoypadMotion" id="Joy_StickUp"]
+[sub_resource type="InputEventJoypadMotion" id="Ev_a_LSUp"]
 axis = 1
 axis_value = -1.0
 
-[sub_resource type="InputEventJoypadMotion" id="Joy_StickDown"]
+[sub_resource type="InputEventKey" id="Ev_k_S"]
+device = -1
+physical_keycode = 83
+
+[sub_resource type="InputEventKey" id="Ev_k_Down"]
+device = -1
+physical_keycode = 4194322
+
+[sub_resource type="InputEventJoypadButton" id="Ev_b_DDown"]
+button_index = 12
+pressed = true
+
+[sub_resource type="InputEventJoypadMotion" id="Ev_a_LSDown"]
 axis = 1
 axis_value = 1.0
 
-[sub_resource type="InputEventKey" id="Key_Z"]
+[sub_resource type="InputEventKey" id="Ev_k_Space"]
 device = -1
-physical_keycode = 90
-unicode = 122
+physical_keycode = 32
 
-[sub_resource type="InputEventJoypadButton" id="JoyButton_Y"]
-button_index = 3
+[sub_resource type="InputEventJoypadButton" id="Ev_b_A"]
 pressed = true
 
-[sub_resource type="InputEventKey" id="Key_X"]
-device = -1
-physical_keycode = 88
-unicode = 120
-
-[sub_resource type="InputEventJoypadButton" id="JoyButton_X"]
-button_index = 2
+[sub_resource type="InputEventJoypadButton" id="Ev_b_B"]
+button_index = 1
 pressed = true
 
-[sub_resource type="InputEventKey" id="Key_C"]
-device = -1
-physical_keycode = 67
-unicode = 99
-
-[sub_resource type="InputEventJoypadButton" id="JoyButton_LB"]
-button_index = 9
-pressed = true
-
-[sub_resource type="InputEventKey" id="Key_Shift"]
+[sub_resource type="InputEventKey" id="Ev_k_Shift"]
 device = -1
 physical_keycode = 4194325
 
-[sub_resource type="InputEventJoypadButton" id="JoyButton_RB"]
+[sub_resource type="InputEventKey" id="Ev_k_Z"]
+device = -1
+physical_keycode = 90
+
+[sub_resource type="InputEventJoypadButton" id="Ev_b_Y"]
+button_index = 3
+pressed = true
+
+[sub_resource type="InputEventKey" id="Ev_k_X"]
+device = -1
+physical_keycode = 88
+
+[sub_resource type="InputEventJoypadButton" id="Ev_b_X"]
+button_index = 2
+pressed = true
+
+[sub_resource type="InputEventKey" id="Ev_k_C"]
+device = -1
+physical_keycode = 67
+
+[sub_resource type="InputEventJoypadButton" id="Ev_b_LB"]
+button_index = 9
+pressed = true
+
+[sub_resource type="InputEventKey" id="Ev_k_Q"]
+device = -1
+physical_keycode = 81
+
+[sub_resource type="InputEventJoypadButton" id="Ev_b_RB"]
 button_index = 10
 pressed = true
 
-[node name="Settings" type="Node" unique_id=1964874867 node_paths=PackedStringArray("display", "graphics", "ui", "input", "audio", "gameplay", "level_designer", "misc")]
+[sub_resource type="InputEventKey" id="Ev_k_E"]
+device = -1
+physical_keycode = 69
+
+[node name="Settings" type="Node" unique_id=1964874867 node_paths=PackedStringArray("display", "graphics", "ui", "input", "touch", "audio", "gameplay", "level_designer", "misc")]
 script = ExtResource("1_settings")
 display = NodePath("Display")
 graphics = NodePath("Graphics")
 ui = NodePath("UI")
 input = NodePath("Input")
+touch = NodePath("Touch")
 audio = NodePath("Audio")
 gameplay = NodePath("Gameplay")
 level_designer = NodePath("Level Designer")
 misc = NodePath("Misc")
-input_presets = Array[ExtResource("2_preset")]([ExtResource("14_classic"), ExtResource("15_modern")])
 
-[node name="Display" type="Node" parent="." unique_id=1309538916 node_paths=PackedStringArray("window_mode", "fps_cap", "v_sync")]
+[node name="Display" type="Node" parent="." unique_id=1309538916 node_paths=PackedStringArray("window_mode", "fps_cap", "v_sync", "render_scale", "show_fps")]
 script = ExtResource("3_display")
+page = "Video"
 window_mode = NodePath("Window Mode")
 fps_cap = NodePath("FPS Cap")
 v_sync = NodePath("V-Sync")
+render_scale = NodePath("Render Scale")
+show_fps = NodePath("Show FPS")
 
 [node name="Window Mode" type="Node" parent="Display" unique_id=695864478]
 script = ExtResource("10_list")
 options = PackedStringArray("Windowed", "Fullscreen", "Borderless Fullscreen")
+hint = 2
 setting_key = "window_mode"
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
@@ -155,9 +174,29 @@ script = ExtResource("12_boolean")
 setting_key = "v_sync"
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Graphics" type="Node" parent="." unique_id=444964055 node_paths=PackedStringArray("particle_amount")]
+[node name="Render Scale" type="Node" parent="Display" unique_id=1890118762]
+script = ExtResource("10_list")
+options = PackedStringArray("Viewport", "Integer", "Fractional")
+default_value = 2
+hint = 1
+update_on_release = true
+setting_key = "render_scale"
+name_override = "Scaling"
+metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+
+[node name="Show FPS" type="Node" parent="Display" unique_id=1890118763]
+script = ExtResource("12_boolean")
+default_value = false
+setting_key = "show_fps"
+metadata/_custom_type_script = "uid://wbytn3c5m6h8"
+
+[node name="Graphics" type="Node" parent="." unique_id=444964055 node_paths=PackedStringArray("particle_amount", "effects_quality", "animated_border", "ui")]
 script = ExtResource("4_graphics")
+page = "Video"
 particle_amount = NodePath("Particle Amount")
+effects_quality = NodePath("Effects Quality")
+animated_border = NodePath("Animated Border")
+ui = NodePath("../UI")
 
 [node name="Particle Amount" type="Node" parent="Graphics" unique_id=452400835]
 script = ExtResource("10_list")
@@ -165,26 +204,46 @@ options = PackedStringArray("None", "Performance", "Low", "Standard")
 default_value = 3
 hint = 1
 setting_key = "particle_amount"
-requires_apply = false
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
-[node name="UI" type="Node" parent="." unique_id=2070063653 node_paths=PackedStringArray("scale", "blur_strength", "animations")]
+[node name="Effects Quality" type="Node" parent="Graphics" unique_id=452400836]
+script = ExtResource("10_list")
+options = PackedStringArray("Minimal", "Reduced", "Full")
+default_value = 2
+hint = 1
+setting_key = "effects_quality"
+metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+
+[node name="Animated Border" type="Node" parent="Graphics" unique_id=452400837]
+script = ExtResource("12_boolean")
+default_value = true
+requires_apply = false
+setting_key = "animated_border"
+metadata/_custom_type_script = "uid://wbytn3c5m6h8"
+
+[node name="UI" type="Node" parent="." unique_id=2070063653 node_paths=PackedStringArray("scale", "blur_strength", "animations", "cursor_size", "hide_cursor", "graphics")]
 script = ExtResource("5_ui")
+page = "Video"
+title = "Interface"
 scale = NodePath("Scale")
-blur_strength = NodePath("Blur Strength")
+blur_strength = NodePath("Panel Blur")
 animations = NodePath("Animations")
+cursor_size = NodePath("Cursor Size")
+hide_cursor = NodePath("Hide Cursor While Playing")
+graphics = NodePath("../Graphics")
 
 [node name="Scale" type="Node" parent="UI" unique_id=949698302]
 script = ExtResource("11_float")
 default_value = 1.0
-minimum = 0.1
-maximum = 3.0
+minimum = 0.5
+maximum = 1.5
+step = 0.05
 slider_text = "%.2fx"
 update_on_release = true
-setting_key = "scale"
+setting_key = "ui_scale"
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
 
-[node name="Blur Strength" type="Node" parent="UI" unique_id=1987189430]
+[node name="Panel Blur" type="Node" parent="UI" unique_id=1987189430]
 script = ExtResource("11_float")
 default_value = 100.0
 maximum = 100.0
@@ -198,107 +257,179 @@ script = ExtResource("12_boolean")
 setting_key = "animations"
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Input" type="Node" parent="." unique_id=1479907878 node_paths=PackedStringArray("move_left", "move_right", "jump", "crouch", "dive", "glide_up", "glide_down", "ground_pound", "spin", "use_fludd", "switch_nozzle", "interact", "skip_dialogue")]
+[node name="Cursor Size" type="Node" parent="UI" unique_id=1870479658]
+script = ExtResource("11_float")
+default_value = 100.0
+minimum = 50.0
+maximum = 200.0
+step = 25.0
+slider_text = "%d%%"
+setting_key = "cursor_size"
+metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
+
+[node name="Hide Cursor While Playing" type="Node" parent="UI" unique_id=1870479659]
+script = ExtResource("12_boolean")
+setting_key = "hide_cursor"
+requires_apply = false
+metadata/_custom_type_script = "uid://wbytn3c5m6h8"
+
+[node name="Input" type="Node" parent="." unique_id=1479907878 node_paths=PackedStringArray("move_left", "move_right", "move_up", "move_down", "jump", "crouch", "dive", "ground_pound", "spin", "use_fludd", "switch_nozzle", "interact", "skip_dialogue", "stick_deadzone")]
 script = ExtResource("6_input")
 move_left = NodePath("Move Left")
 move_right = NodePath("Move Right")
+move_up = NodePath("Move Up")
+move_down = NodePath("Move Down")
 jump = NodePath("Jump")
 crouch = NodePath("Crouch")
 dive = NodePath("Dive")
-glide_up = NodePath("Glide Up")
-glide_down = NodePath("Glide Down")
 ground_pound = NodePath("Ground Pound")
 spin = NodePath("Spin")
 use_fludd = NodePath("Use FLUDD")
 switch_nozzle = NodePath("Switch Nozzle")
 interact = NodePath("Interact")
 skip_dialogue = NodePath("Skip Dialogue")
+builtin_presets = Array[ExtResource("2_preset")]([ExtResource("14_classic"), ExtResource("15_modern")])
+stick_deadzone = NodePath("Stick Deadzone")
 
 [node name="Move Left" type="Node" parent="Input" unique_id=61699404]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("InputEventKey_blywr"), SubResource("InputEventKey_6vgvj"), SubResource("InputEventJoypadButton_blywr"), SubResource("InputEventJoypadMotion_6vgvj")])
+default_value = Array[InputEvent]([SubResource("Ev_k_A"), SubResource("Ev_k_Left"), SubResource("Ev_b_DLeft"), SubResource("Ev_a_LSLeft")])
 setting_key = "move_left"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Move Right" type="Node" parent="Input" unique_id=623624706]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("InputEventKey_ke4p5"), SubResource("InputEventKey_45tku"), SubResource("InputEventJoypadButton_6vgvj"), SubResource("InputEventJoypadMotion_ke4p5")])
+default_value = Array[InputEvent]([SubResource("Ev_k_D"), SubResource("Ev_k_Right"), SubResource("Ev_b_DRight"), SubResource("Ev_a_LSRight")])
 setting_key = "move_right"
+metadata/_custom_type_script = "uid://bjib53snokv2m"
+
+[node name="Move Up" type="Node" parent="Input" unique_id=1830176421]
+script = ExtResource("13_action")
+default_value = Array[InputEvent]([SubResource("Ev_k_W"), SubResource("Ev_k_Up"), SubResource("Ev_b_DUp"), SubResource("Ev_a_LSUp")])
+setting_key = "move_up"
+metadata/_custom_type_script = "uid://bjib53snokv2m"
+
+[node name="Move Down" type="Node" parent="Input" unique_id=1830176422]
+script = ExtResource("13_action")
+default_value = Array[InputEvent]([SubResource("Ev_k_S"), SubResource("Ev_k_Down"), SubResource("Ev_b_DDown"), SubResource("Ev_a_LSDown")])
+setting_key = "move_down"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Jump" type="Node" parent="Input" unique_id=485737962]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Up"), SubResource("InputEventKey_jump"), SubResource("InputEventJoypadButton_jump")])
+default_value = Array[InputEvent]([SubResource("Ev_k_Space"), SubResource("Ev_b_A")])
 setting_key = "jump"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Crouch" type="Node" parent="Input" unique_id=1944391953]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Down"), SubResource("Key_S"), SubResource("JoyButton_B")])
+default_value = Array[InputEvent]([SubResource("Ev_k_S"), SubResource("Ev_b_B")])
 setting_key = "crouch"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Dive" type="Node" parent="Input" unique_id=1596969360]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Down"), SubResource("Key_S"), SubResource("JoyButton_B")])
+default_value = Array[InputEvent]([SubResource("Ev_k_Shift"), SubResource("Ev_b_B")])
 setting_key = "dive"
-metadata/_custom_type_script = "uid://bjib53snokv2m"
-
-[node name="Glide Up" type="Node" parent="Input" unique_id=1161668246]
-script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Up"), SubResource("InputEventKey_jump"), SubResource("Joy_StickUp")])
-setting_key = "glide_up"
-metadata/_custom_type_script = "uid://bjib53snokv2m"
-
-[node name="Glide Down" type="Node" parent="Input" unique_id=417402063]
-script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Down"), SubResource("Key_S"), SubResource("Joy_StickDown")])
-setting_key = "glide_down"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Ground Pound" type="Node" parent="Input" unique_id=1366211424]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Z"), SubResource("JoyButton_Y")])
+default_value = Array[InputEvent]([SubResource("Ev_k_Z"), SubResource("Ev_b_Y")])
 setting_key = "ground_pound"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Spin" type="Node" parent="Input" unique_id=1188171719]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_X"), SubResource("JoyButton_X")])
+default_value = Array[InputEvent]([SubResource("Ev_k_X"), SubResource("Ev_b_X")])
 setting_key = "spin"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Use FLUDD" type="Node" parent="Input" unique_id=307460454]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_C"), SubResource("InputEventKey_jump"), SubResource("JoyButton_LB")])
+default_value = Array[InputEvent]([SubResource("Ev_k_C"), SubResource("Ev_b_LB")])
 setting_key = "use_fludd"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Switch Nozzle" type="Node" parent="Input" unique_id=730936225]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Shift"), SubResource("JoyButton_RB")])
+default_value = Array[InputEvent]([SubResource("Ev_k_Q"), SubResource("Ev_b_RB")])
 setting_key = "switch_nozzle"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Interact" type="Node" parent="Input" unique_id=1586391110]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_Z"), SubResource("JoyButton_Y")])
+default_value = Array[InputEvent]([SubResource("Ev_k_E"), SubResource("Ev_b_Y")])
 setting_key = "interact"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
 [node name="Skip Dialogue" type="Node" parent="Input" unique_id=1560048672]
 script = ExtResource("13_action")
-default_value = Array[InputEvent]([SubResource("Key_X"), SubResource("JoyButton_X")])
+default_value = Array[InputEvent]([SubResource("Ev_k_X"), SubResource("Ev_b_X")])
 setting_key = "skip_dialogue"
 metadata/_custom_type_script = "uid://bjib53snokv2m"
 
-[node name="Audio" type="Node" parent="." unique_id=335171066 node_paths=PackedStringArray("output_device", "master_volume", "music_volume", "sfx_volume", "player_volume")]
+[node name="Stick Deadzone" type="Node" parent="Input" unique_id=1830176423]
+script = ExtResource("11_float")
+default_value = 20.0
+minimum = 5.0
+maximum = 60.0
+step = 1.0
+slider_text = "%d%%"
+setting_key = "stick_deadzone"
+metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
+
+[node name="Touch" type="Node" parent="." unique_id=1479907879 node_paths=PackedStringArray("visibility", "button_size", "opacity", "snapping", "layout")]
+script = ExtResource("18_touch")
+page = "Input"
+title = "Touch Controls"
+visibility = NodePath("Show Touch Controls")
+button_size = NodePath("Button Size")
+opacity = NodePath("Opacity")
+snapping = NodePath("Snapping")
+layout = NodePath("Layout")
+
+[node name="Show Touch Controls" type="Node" parent="Touch" unique_id=1479907880]
+script = ExtResource("10_list")
+options = PackedStringArray("Auto", "Always")
+hint = 2
+setting_key = "touch_visibility"
+name_override = "Show"
+
+[node name="Button Size" type="Node" parent="Touch" unique_id=1479907881]
+script = ExtResource("11_float")
+default_value = 100.0
+minimum = 50.0
+maximum = 150.0
+step = 5.0
+slider_text = "%d%%"
+setting_key = "touch_size"
+
+[node name="Opacity" type="Node" parent="Touch" unique_id=1479907882]
+script = ExtResource("11_float")
+default_value = 70.0
+minimum = 0.0
+maximum = 100.0
+step = 5.0
+slider_text = "%d%%"
+setting_key = "touch_opacity"
+
+[node name="Snapping" type="Node" parent="Touch" unique_id=1479907883]
+script = ExtResource("12_boolean")
+setting_key = "touch_snapping"
+
+[node name="Layout" type="Node" parent="Touch" unique_id=1479907884]
+script = ExtResource("19_dictionary")
+setting_key = "touch_layout"
+
+[node name="Audio" type="Node" parent="." unique_id=335171066 node_paths=PackedStringArray("output_device", "master_volume", "music_volume", "sfx_volume", "player_volume", "mute_unfocused")]
 script = ExtResource("7_audio")
 output_device = NodePath("Output Device")
 master_volume = NodePath("Master Volume")
 music_volume = NodePath("Music Volume")
 sfx_volume = NodePath("SFX Volume")
 player_volume = NodePath("Player Volume")
+mute_unfocused = NodePath("Mute When Unfocused")
 
 [node name="Output Device" type="Node" parent="Audio" unique_id=971169493]
 script = ExtResource("10_list")
@@ -342,10 +473,18 @@ slider_text = "%d%%"
 setting_key = "player_volume"
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
 
-[node name="Gameplay" type="Node" parent="." unique_id=1508292649 node_paths=PackedStringArray("screen_shake", "faster_death")]
+[node name="Mute When Unfocused" type="Node" parent="Audio" unique_id=550015523]
+script = ExtResource("12_boolean")
+default_value = false
+setting_key = "mute_unfocused"
+requires_apply = false
+metadata/_custom_type_script = "uid://wbytn3c5m6h8"
+
+[node name="Gameplay" type="Node" parent="." unique_id=1508292649 node_paths=PackedStringArray("screen_shake", "faster_death", "pause_unfocused")]
 script = ExtResource("8_gameplay")
 screen_shake = NodePath("Screen Shake")
 faster_death = NodePath("Faster Death Animation")
+pause_unfocused = NodePath("Pause When Unfocused")
 
 [node name="Screen Shake" type="Node" parent="Gameplay" unique_id=63225717]
 script = ExtResource("12_boolean")
@@ -359,14 +498,18 @@ setting_key = "faster_death"
 requires_apply = false
 metadata/_custom_type_script = "uid://wbytn3c5m6h8"
 
-[node name="Level Designer" type="Node" parent="." unique_id=1202033911 node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "layout", "ui_size", "dialog_tags")]
+[node name="Pause When Unfocused" type="Node" parent="Gameplay" unique_id=291617325]
+script = ExtResource("12_boolean")
+setting_key = "pause_unfocused"
+requires_apply = false
+metadata/_custom_type_script = "uid://wbytn3c5m6h8"
+
+[node name="Level Designer" type="Node" parent="." unique_id=1202033911 node_paths=PackedStringArray("tooltip_delay", "editor_music", "loop_music", "player_ghost_length", "dialog_tags")]
 script = ExtResource("16_level_designer")
 tooltip_delay = NodePath("Tooltip Delay")
 editor_music = NodePath("Editor Music")
 loop_music = NodePath("Loop Editor Music")
 player_ghost_length = NodePath("Player Ghost Length")
-layout = NodePath("Layout")
-ui_size = NodePath("UI Size")
 dialog_tags = NodePath("Dialog Tags")
 
 [node name="Tooltip Delay" type="Node" parent="Level Designer" unique_id=963919964]
@@ -401,31 +544,17 @@ setting_key = "player_ghost_length"
 requires_apply = false
 metadata/_custom_type_script = "uid://dqx6u66fpb5ys"
 
-[node name="Layout" type="Node" parent="Level Designer" unique_id=1846203311]
-script = ExtResource("10_list")
-options = PackedStringArray("Docked", "Thumb Rails", "Command Bar")
-setting_key = "ld_layout"
-requires_apply = false
-metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
-
-[node name="UI Size" type="Node" parent="Level Designer" unique_id=1846203312]
-script = ExtResource("10_list")
-options = PackedStringArray("Auto", "Compact", "Comfortable", "Large")
-setting_key = "ld_ui_size"
-requires_apply = false
-metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
-
 [node name="Dialog Tags" type="Node" parent="Level Designer" unique_id=1493299546]
 script = ExtResource("10_list")
 options = PackedStringArray("While Editing", "Around Cursor")
+hint = 2
 setting_key = "ld_dialog_tags"
 requires_apply = false
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
-[node name="Misc" type="Node" parent="." unique_id=1016970897 node_paths=PackedStringArray("language", "force_touch_controls", "discord_rpc")]
+[node name="Misc" type="Node" parent="." unique_id=1016970897 node_paths=PackedStringArray("language", "discord_rpc")]
 script = ExtResource("9_misc")
 language = NodePath("Language")
-force_touch_controls = NodePath("Force Touch Controls")
 discord_rpc = NodePath("Discord RPC")
 
 [node name="Language" type="Node" parent="Misc" unique_id=1763125853]
@@ -433,15 +562,11 @@ script = ExtResource("10_list")
 setting_key = "language"
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
 
-[node name="Force Touch Controls" type="Node" parent="Misc" unique_id=1984470812]
-script = ExtResource("12_boolean")
-setting_key = "force_touch_controls"
-metadata/_custom_type_script = "uid://wbytn3c5m6h8"
-
 [node name="Discord RPC" type="Node" parent="Misc" unique_id=1816549171]
 script = ExtResource("10_list")
 options = PackedStringArray("Off", "Minimal", "Detailed")
 default_value = 2
+hint = 2
 setting_key = "discord_rpc"
 name_override = "Discord Status"
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"

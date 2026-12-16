@@ -18,8 +18,6 @@ var turn_speed_threshold: float = 10.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:s")
 var overspeed_halflife: float = 0.12
 @export_group("Vertical")
-## Upward speed steered toward while holding swim up.
-@export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var rise_speed: float = 140.0
 ## Downward speed steered toward while holding swim down.
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var sink_speed: float = 140.0
 ## Time for vertical steering to close half the gap to its target speed.
@@ -105,9 +103,9 @@ func _drift(delta: float) -> void:
 	if player.fludd.is_aiming():
 		return
 	
-	if player.fludd.is_spraying() or is_zero_approx(controls.swim):
+	if player.fludd.is_spraying():
 		player.velocity.y = Motion.damp(player.velocity.y, drift_speed, drift_halflife, delta)
-	elif controls.swim < 0.0:
-		player.velocity.y = Motion.damp(player.velocity.y, -rise_speed, steer_halflife, delta)
-	else:
+	elif controls.aim > 0.0:
 		player.velocity.y = Motion.damp(player.velocity.y, sink_speed, steer_halflife, delta)
+	else:
+		player.velocity.y = Motion.damp(player.velocity.y, drift_speed, drift_halflife, delta)

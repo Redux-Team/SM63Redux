@@ -4,7 +4,7 @@ extends CanvasLayer
 signal page_shown(index: int)
 signal closed
 
-const LINES: int = 3
+const LINES: int = 4
 const LINE_SPACING: int = 5
 const BOARD_SCALE: float = 1.7
 const PADDING: String = "\n\u200b"
@@ -23,8 +23,10 @@ const CHOICE_STAGGER: float = 0.05
 const CHOICE_GAP: float = 8.0
 const CHOICE_OUT_TIME: float = 0.2
 const CHOICE_DRIFT: float = 8.0
-const CHOICE_WIDTH: float = 200.0
+const CHOICE_WIDTH: float = 260.0
+const CHOICE_LINE_SPACING: int = 3
 const MIN_CHOICE_WIDTH: float = 80.0
+const MAX_NAME_WIDTH: float = 240.0
 const OPEN_GRACE_MSEC: int = 150
 const OPEN_TIME: float = 0.24
 const CLOSE_TIME: float = 0.12
@@ -42,7 +44,6 @@ const PAUSES: Dictionary[String, float] = {
 }
 
 static var _control_tag: RegEx = RegEx.create_from_string("\\[(/?)(speed|pause)(?:=([0-9]*\\.?[0-9]+))?\\]")
-static var _any_tag: RegEx = RegEx.create_from_string("\\[[^\\[\\]]*\\]")
 
 @export var box: Control
 @export var card: Control
@@ -82,17 +83,18 @@ var _tween: Tween
 var _slide_tween: Tween
 var _board: PanelContainer
 var _lines: int = LINES
+var _trail: Dictionary[String, bool] = {}
 
 
 static func format_page(page: String, highlight: Color, speeds: Dictionary[int, float], pauses: Dictionary[int, float]) -> String:
-	var source: String = TextDisplay.format(page)
+	var source: String = TextDisplay.format(DialogTags.sanitize(page))
 	var kept: String = ""
 	var stack: Array[float] = [1.0]
 	var from: int = 0
 	for found: RegExMatch in _control_tag.search_all(source):
 		kept += source.substr(from, found.get_start() - from)
 		from = found.get_end()
-		var at: int = _any_tag.sub(kept, "", true).length()
+		var at: int = DialogTags.visible_length(kept)
 		var value: float = float(found.get_string(3)) if found.get_string(3) != "" else 1.0
 		if found.get_string(2) == "pause":
 			pauses[at] = pauses.get(at, 0.0) + value
@@ -137,6 +139,22 @@ static func lines_for(style: StyleBox) -> int:
 
 
 static func box_breaks(page: String, width: float = TEXT_WIDTH, lines: int = LINES, text_size: int = TEXT_SIZE) -> PackedInt32Array:
+	var ruler: RichTextLabel = _ruler(page, width, text_size)
+	var breaks: PackedInt32Array = []
+	for line: int in range(lines, ruler.get_line_count(), lines):
+		breaks.append(ruler.get_line_range(line).x)
+	ruler.free()
+	return breaks
+
+
+static func line_count_for(page: String, width: float, text_size: int) -> int:
+	var ruler: RichTextLabel = _ruler(page, width, text_size)
+	var count: int = ruler.get_line_count()
+	ruler.free()
+	return count
+
+
+static func _ruler(page: String, width: float, text_size: int) -> RichTextLabel:
 	var ruler: RichTextLabel = RichTextLabel.new()
 	ruler.bbcode_enabled = true
 	ruler.scroll_active = false
@@ -149,15 +167,7 @@ static func box_breaks(page: String, width: float = TEXT_WIDTH, lines: int = LIN
 	var speeds: Dictionary[int, float] = {}
 	var pauses: Dictionary[int, float] = {}
 	ruler.text = format_page(page, Color.WHITE, speeds, pauses)
-	var breaks: PackedInt32Array = []
-	var line: int = 0
-	for i: int in ruler.get_total_character_count():
-		var at: int = ruler.get_character_line(i)
-		if at != line and at % lines == 0:
-			breaks.append(i)
-		line = at
-	ruler.free()
-	return breaks
+	return ruler
 
 
 static func _apply_fonts(label: RichTextLabel, face: Font, size: int) -> void:
@@ -168,9 +178,11 @@ static func _apply_fonts(label: RichTextLabel, face: Font, size: int) -> void:
 
 func _ready() -> void:
 	_level = Level.of(self)
+	UIScaleFit.attach(self, box.get_parent() as Control)
 	visible = false
 	_apply_fonts(text_label, font, TEXT_SIZE)
 	panel.sort_children.connect(_tilt_text)
+	text_label.resized.connect(func() -> void: text_label.scroll_to_line.call_deferred(_top_line))
 	(portrait.get_parent() as Container).sort_children.connect(_tilt_text)
 	_board = PanelContainer.new()
 	_board.visible = false
@@ -239,6 +251,7 @@ func open(source: Talkable) -> void:
 	visible = true
 	set_process(true)
 	_apply_style()
+	_trail.clear()
 	_show_message(start)
 	await get_tree().process_frame
 	_layout()
@@ -279,13 +292,18 @@ func close() -> void:
 
 func _show_message(id: String) -> void:
 	_message = _graph.get_message(id)
+	_trail[id] = true
 	_pages = DialogGraph.split_pages(_message["text"])
 	if _pages.is_empty():
 		_pages = PackedStringArray([""])
-	var speaker: String = _message["speaker"]
-	if speaker.strip_edges().is_empty():
+	var speaker: String = DialogTags.plain(_message["speaker"])
+	if speaker.is_empty():
 		speaker = _source.speaker
 	name_label.text = speaker
+	name_label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
+	var name_font: Font = name_label.get_theme_font(&"font")
+	var name_width: float = name_font.get_string_size(speaker, 0, -1, name_label.get_theme_font_size(&"font_size")).x
+	name_label.custom_minimum_size.x = minf(name_width, MAX_NAME_WIDTH)
 	name_tag.visible = not speaker.is_empty()
 	var mood: StringName = StringName(_message.get("mood", ""))
 	_source.set_mood(mood)
@@ -322,7 +340,11 @@ func _finish_message() -> void:
 			else:
 				_show_choices()
 		DialogGraph.Then.CONTINUE:
-			_go_to(_graph.resolve_next(_message))
+			var next: String = _graph.resolve_next(_message)
+			if _trail.has(next):
+				close()
+			else:
+				_go_to(next)
 		_:
 			close()
 
@@ -397,13 +419,15 @@ func _show_choices() -> void:
 	_choosing = true
 	_clear_choices()
 	var animated: bool = Settings.ui.animations.current_value
-	var choices: Array = _message["choices"]
+	var choices: Array = (_message["choices"] as Array).slice(0, DialogGraph.MAX_CHOICES)
 	for i: int in choices.size():
 		var button: Button = Button.new()
-		var text: String = str((choices[i] as Dictionary)["text"]).strip_edges()
+		var text: String = DialogTags.plain((choices[i] as Dictionary)["text"])
 		button.text = text if not text.is_empty() else "..."
 		button.focus_mode = Control.FOCUS_NONE
-		button.size_flags_horizontal = Control.SIZE_SHRINK_BEGIN
+		button.size_flags_horizontal = Control.SIZE_FILL
+		button.alignment = HORIZONTAL_ALIGNMENT_LEFT
+		button.add_theme_constant_override(&"line_spacing", CHOICE_LINE_SPACING)
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 		button.action_mode = BaseButton.ACTION_MODE_BUTTON_RELEASE
 		button.pressed.connect(_pick.bind(i))
@@ -422,14 +446,18 @@ func _show_choices() -> void:
 
 
 func _place_choices() -> void:
-	var screen: float = get_viewport().get_visible_rect().size.x
-	var room: float = screen - MARGIN * 2.0 - CHOICE_GAP - card.size.x
-	var width: float = clampf(room, MIN_CHOICE_WIDTH, CHOICE_WIDTH)
+	var screen: float = (box.get_parent() as Control).size.x
+	var left: float = box.get_global_rect().position.x
+	var slack: float = maxf(left - MARGIN + TITLE_OFFSET.x, 0.0)
+	var room: float = screen - MARGIN - CHOICE_GAP - card.size.x - (left - slack)
+	var widest: float = 0.0
+	for button: Button in choice_list.get_children():
+		widest = maxf(widest, button.get_combined_minimum_size().x)
+	var width: float = clampf(widest, MIN_CHOICE_WIDTH, maxf(minf(room, CHOICE_WIDTH), MIN_CHOICE_WIDTH))
 	for button: Button in choice_list.get_children():
 		if button.get_combined_minimum_size().x > width:
-			button.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-			button.alignment = HORIZONTAL_ALIGNMENT_LEFT
-			button.custom_minimum_size.x = width
+			_wrap_choice(button, width)
+		button.custom_minimum_size.x = width
 	
 	await get_tree().process_frame
 	if not _choosing:
@@ -441,7 +469,20 @@ func _place_choices() -> void:
 	choice_list.position = Vector2(card.size.x + CHOICE_GAP, top)
 	var home: Rect2 = box.get_global_rect()
 	var overflow: float = home.end.x + CHOICE_GAP + size.x + MARGIN - screen
-	_slide(-clampf(overflow, 0.0, home.position.x - MARGIN))
+	_slide(-clampf(overflow, 0.0, slack))
+
+
+func _wrap_choice(button: Button, width: float) -> void:
+	var style: StyleBox = button.get_theme_stylebox(&"normal")
+	var paragraph: TextParagraph = TextParagraph.new()
+	paragraph.break_flags = TextServer.BREAK_MANDATORY | TextServer.BREAK_WORD_BOUND | TextServer.BREAK_ADAPTIVE
+	paragraph.add_string(button.text, button.get_theme_font(&"font"), button.get_theme_font_size(&"font_size"))
+	paragraph.width = width - style.get_margin(SIDE_LEFT) - style.get_margin(SIDE_RIGHT)
+	var lines: PackedStringArray = []
+	for i: int in paragraph.get_line_count():
+		var span: Vector2i = paragraph.get_line_range(i)
+		lines.append(button.text.substr(span.x, span.y - span.x).strip_edges())
+	button.text = "\n".join(lines)
 
 
 func _slide(to: float) -> void:
@@ -482,6 +523,7 @@ func _pick(index: int) -> void:
 	var choices: Array = _message["choices"]
 	var target: String = str((choices[index] as Dictionary)["next"])
 	_choosing = false
+	_trail.clear()
 	await _clear_away(index)
 	_hide_choices()
 	_go_to(target)
@@ -589,7 +631,7 @@ func _frame() -> PanelContainer:
 
 
 func _layout() -> void:
-	var screen: float = get_viewport().get_visible_rect().size.x
+	var screen: float = (box.get_parent() as Control).size.x
 	var frame: PanelContainer = _frame()
 	var style: StyleBox = frame.get_theme_stylebox(&"panel")
 	var width: float = text_width_for(style) + style.get_margin(SIDE_LEFT) + style.get_margin(SIDE_RIGHT)
@@ -639,8 +681,8 @@ func _is_halted() -> bool:
 
 func _is_direction(event: InputEvent, direction: int) -> bool:
 	if direction < 0:
-		return event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"swim_up")
-	return event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"swim_down")
+		return event.is_action_pressed(&"ui_up") or event.is_action_pressed(&"move_up")
+	return event.is_action_pressed(&"ui_down") or event.is_action_pressed(&"move_down")
 
 
 func _is_tap(event: InputEvent) -> bool:

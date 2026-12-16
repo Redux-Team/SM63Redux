@@ -127,7 +127,8 @@ func _process(delta: float) -> void:
 	shader.set_shader_parameter(&"body_length", _get_natural_length(line.texture))
 	shader.set_shader_parameter(&"top_length", _get_natural_length(top_cap))
 	shader.set_shader_parameter(&"flow_speed", flow_speed)
-	shader.set_shader_parameter(&"wobble_amount", wobble_amount)
+	var full: bool = Settings.graphics.effects() == SettingsCategoryGraphics.Effects.FULL
+	shader.set_shader_parameter(&"wobble_amount", wobble_amount if full else 0.0)
 	shader.set_shader_parameter(&"wobble_frequency", wobble_frequency)
 	shader.set_shader_parameter(&"wobble_speed", wobble_speed)
 

@@ -9,6 +9,7 @@ const SILENT_DB: float = -80.0
 @export var music_volume: SettingsTypeFloat
 @export var sfx_volume: SettingsTypeFloat
 @export var player_volume: SettingsTypeFloat
+@export var mute_unfocused: SettingsTypeBoolean
 
 
 func _ready() -> void:
@@ -17,6 +18,15 @@ func _ready() -> void:
 	var devices: PackedStringArray = PackedStringArray()
 	devices.append_array(AudioServer.get_output_device_list())
 	output_device.options = devices
+
+
+func _notification(what: int) -> void:
+	if Engine.is_editor_hint() or master_volume == null:
+		return
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT and mute_unfocused.current_value:
+		AudioServer.set_bus_mute(AudioServer.get_bus_index(&"Master"), true)
+	elif what == NOTIFICATION_APPLICATION_FOCUS_IN:
+		_apply_bus(&"Master", master_volume)
 
 
 func _apply_setting(setting: SettingsType) -> void:

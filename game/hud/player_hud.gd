@@ -1,6 +1,7 @@
 class_name PlayerHUD
 extends CanvasLayer
 
+@export var root: Control
 @export var player: Player
 @export var health_meter: HealthMeter
 @export var fludd_meter: FluddMeter
@@ -9,6 +10,7 @@ extends CanvasLayer
 
 
 func _ready() -> void:
+	UIScaleFit.attach(self, root)
 	if player:
 		bind(player)
 

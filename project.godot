@@ -24,8 +24,8 @@ config/windows_native_icon="res://meta/icon.ico"
 [autoload]
 
 Singleton="*uid://gi77agsivaq5"
-Settings="*uid://cvkmj15pmf6qf"
 GdssRuntime="*uid://yu6lhnx763yp"
+Settings="*uid://cvkmj15pmf6qf"
 
 [debug]
 
@@ -135,65 +135,6 @@ toggle_debug={
 "script": null
 )]
 }
-swim_up={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 87,
-"key_label": 0,
-"unicode": 119,
-"location": 0,
-"echo": false,
-"script": null
-)]
-}
-swim_down={
-"deadzone": 0.2,
-"events": [Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 83,
-"key_label": 0,
-"unicode": 115,
-"location": 0,
-"echo": false,
-"script": null
-), Object(InputEventKey,
-"resource_local_to_scene": false,
-"resource_name": "",
-"device": -1,
-"window_id": 0,
-"alt_pressed": false,
-"shift_pressed": false,
-"ctrl_pressed": false,
-"meta_pressed": false,
-"pressed": false,
-"keycode": 0,
-"physical_keycode": 4194322,
-"key_label": 0,
-"unicode": 0,
-"location": 0,
-"echo": false,
-"script": null
-)]
-}
 dev_zoom_in={
 "deadzone": 0.2,
 "events": [Object(InputEventKey,
@@ -288,6 +229,10 @@ textures/vram_compression/import_etc2_astc=true
 [shader_globals]
 
 gdss_time={
+"type": "float",
+"value": 0.0
+}
+world_time={
 "type": "float",
 "value": 0.0
 }

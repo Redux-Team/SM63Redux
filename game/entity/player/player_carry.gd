@@ -169,7 +169,7 @@ func release_pending() -> void:
 func redirect(from: State, to: StringName) -> StringName:
 	if not held or not from:
 		return to
-	if to == &"BaseJump" and player.controls.is_held(&"crouch"):
+	if to == &"BaseJump" and player.controls.is_held(&"move_down") and _holding_up():
 		return from.name
 	if not redirected_states.has(to):
 		return to
@@ -205,11 +205,8 @@ func _tick_held() -> void:
 
 
 func _choose_release() -> Release:
-	var down: bool = player.controls.is_held(&"crouch")
-	var up: bool = (
-			minf(player.controls.glide, player.controls.swim) < -PlayerInput.AXIS_THRESHOLD
-			or down and player.controls.is_held(&"jump")
-	)
+	var down: bool = player.controls.is_held(&"move_down")
+	var up: bool = _holding_up()
 	if down and not up:
 		return Release.DROP
 	if held.heavy:
@@ -217,6 +214,10 @@ func _choose_release() -> Release:
 	if up and not (down and not player.is_on_floor()):
 		return Release.UPKICK
 	return Release.KICK
+
+
+func _holding_up() -> bool:
+	return player.controls.is_held(&"move_up")
 
 
 func _try_touch_kick() -> void:

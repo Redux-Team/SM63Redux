@@ -19,6 +19,7 @@ const SCENES: Dictionary[StringName, String] = {
 	&"flags": "res://game/widgets/widget_flags/widget_flags.tscn",
 	&"Color": "res://game/widgets/widget_color/widget_color.tscn",
 	&"segmented": "res://game/widgets/widget_segmented/widget_segmented.tscn",
+	&"stepper": "res://game/widgets/widget_stepper/widget_stepper.tscn",
 	&"swatches": "res://game/widgets/widget_swatches/widget_swatches.tscn",
 	&"checklist": "res://game/widgets/widget_checklist/widget_checklist.tscn",
 }
