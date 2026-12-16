@@ -42,6 +42,7 @@ runs:
       run: |
         curl -fsSLO --retry 3 "$GODOT_RELEASE/$NAME.zip"
         grep "  $NAME.zip$" SHA512-SUMS.txt | sha512sum --check --strict
+        mkdir -p "$GODOT_DIR"
         unzip -q "$NAME.zip" -d "$GODOT_DIR"
         mv "$GODOT_DIR/$NAME" "$GODOT_DIR/godot"
 
@@ -63,6 +64,7 @@ runs:
       run: |
         curl -fsSLO --retry 3 "$GODOT_RELEASE/$NAME"
         grep "  $NAME$" SHA512-SUMS.txt | sha512sum --check --strict
+        mkdir -p "$TEMPLATES_DIR"
         unzip -q -j "$NAME" templates/version.txt $(printf 'templates/%s ' $TEMPLATES) -d "$TEMPLATES_DIR"
 
     # This should catch most of the random import errors people get when opening the project on a new machine.
