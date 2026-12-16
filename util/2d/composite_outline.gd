@@ -29,6 +29,10 @@ func _ready() -> void:
 
 
 func _process(_delta: float) -> void:
+	refresh()
+
+
+func refresh() -> void:
 	_refresh()
 	_follow()
 

@@ -11,6 +11,7 @@ extends LDComponent
 @export var shrink_vertically: bool = false
 @export var max_size: Vector2 = Vector2.INF
 @export var presentation: LDWindow.Presentation = LDWindow.Presentation.MODAL
+@export var rail_focus: bool = false
 @export var columns: BoxContainer
 @export var stacked_list: Control
 @export var stacked_list_height: float = 84.0
@@ -49,10 +50,10 @@ func _setup() -> void:
 				_column_widths.set(child, (child as Control).custom_minimum_size.x)
 				_column_flags.set(child, (child as Control).size_flags_vertical)
 	
-	LD.bind_button(toggle_button, toggle)
+	LDUi.bind_button(toggle_button, toggle)
 	editor.interface_handler.panel_changed.connect(
 			func(panel: LDPanel) -> void:
-				LD.set_active(toggle_button, panel == self)
+				LDUi.set_active(toggle_button, panel == self)
 	)
 
 

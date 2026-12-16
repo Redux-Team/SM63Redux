@@ -6,6 +6,7 @@ const PRESETS_ROOT: String = "res://game/backgrounds/"
 const DEFAULT_PRESET: StringName = &"mushroom_hills"
 const PREVIEW_SIZE: Vector2i = Vector2i(640, 360)
 const THUMBNAIL_SIZE: Vector2i = Vector2i(256, 144)
+const MAX_DATA_THUMBNAILS: int = 32
 
 static var _presets: Dictionary[StringName, Dictionary] = {}
 static var _thumbnails: Dictionary[StringName, Texture2D] = {}
@@ -57,7 +58,10 @@ static func thumbnail_for(host: Node, data: Dictionary, on_ready: Callable) -> T
 	var resolved: Dictionary = resolve(data)
 	var key: int = hash(resolved)
 	if _data_thumbnails.has(key):
-		return _data_thumbnails[key]
+		var cached: Texture2D = _data_thumbnails.get(key)
+		_data_thumbnails.erase(key)
+		_data_thumbnails.set(key, cached)
+		return cached
 	
 	if not _pending.has(key):
 		_pending[key] = true
@@ -111,14 +115,19 @@ static func _store_thumbnail(host: Node, data: Dictionary, key: int, on_ready: C
 	var texture: Texture2D = await render_thumbnail(host, data)
 	_pending.erase(key)
 	if texture:
-		_data_thumbnails[key] = texture
+		while _data_thumbnails.size() >= MAX_DATA_THUMBNAILS:
+			_data_thumbnails.erase(_data_thumbnails.keys().front())
+		_data_thumbnails.set(key, texture)
 	if on_ready.is_valid():
 		on_ready.call()
 
 
 func apply_data(data: Dictionary) -> void:
 	var resolved: Dictionary = resolve(data)
+	_batching = true
 	background_texture = ResourceCodec.decode(resolved.get("texture")) as Texture2D
 	autoscroll = resolved.get("autoscroll", Vector2.ZERO)
 	follow_camera = resolved.get("follow_camera", true)
 	layers = decode_layers(resolved)
+	_batching = false
+	_refresh_background()

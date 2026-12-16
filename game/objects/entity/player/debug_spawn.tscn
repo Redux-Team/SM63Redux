@@ -1,6 +1,6 @@
 [gd_scene format=3 uid="uid://cwo1qawoqqyyf"]
 
-[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1_object"]
+[ext_resource type="Script" uid="uid://bjyhrokou5nu1" path="res://game/objects/entity/player/debug_spawn.gd" id="1_object"]
 [ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="2_property"]
 [ext_resource type="Texture2D" uid="uid://ccsrslfjf3xxe" path="res://assets/textures/entity/player/mario/idle.png" id="3_idle"]
 [ext_resource type="FontFile" uid="uid://cnmgtcgow66hp" path="res://assets/font/pixel_redux_border.fnt" id="4_font"]
@@ -30,6 +30,8 @@ order = 901
 cullable = false
 inspect_transform = false
 properties = Array[ExtResource("2_property")]([SubResource("Property_spawn_name")])
+marker = NodePath("Editor/Marker")
+mario = NodePath("Editor/Mario")
 
 [node name="Editor" type="Node2D" parent="." unique_id=1352257671]
 

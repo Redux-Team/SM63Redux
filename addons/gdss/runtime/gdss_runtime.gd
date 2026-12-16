@@ -174,6 +174,8 @@ func _reload_parsed() -> void:
 	if not GdssStylesheet.current_scheme.is_empty() and GdssStylesheet.schemes.has(GdssStylesheet.current_scheme):
 		GDSS.set_scheme(GdssStylesheet.current_scheme)
 	_refresh_all_styleboxes()
+	if not Engine.is_editor_hint():
+		_bind_unbound(get_tree().root)
 	parsed_reloaded.emit()
 
 
@@ -202,7 +204,6 @@ func _ensure_parsed() -> void:
 		var val: Variant = (raw as Dictionary).get(key)
 		if val is Dictionary:
 			GdssStylesheet.parsed.set(key, val)
-	GdssStylesheet.refresh_descendant_flag()
 	if data.has("global_defaults") and data.get("global_defaults") is Dictionary:
 		for key: String in (data.get("global_defaults") as Dictionary):
 			var val: Variant = (data.get("global_defaults") as Dictionary).get(key)
@@ -252,8 +253,15 @@ func _bind_tree(node: Node) -> void:
 		_bind_tree(child)
 
 
+func _bind_unbound(node: Node) -> void:
+	if (node is Control or node is Window) and not GdssNodeBinder.is_bound(node):
+		_try_bind(node)
+	for child: Node in node.get_children(true):
+		_bind_unbound(child)
+
+
 func _on_node_added(node: Node) -> void:
-	if not (node is CanvasItem or node is Window):
+	if not (node is Control or node is Window):
 		return
 	if GdssStylesheet.has_descendant_rules and not Engine.is_editor_hint() and GdssNodeBinder.is_bound(node):
 		GdssNodeBinder.reposition(node)
@@ -277,7 +285,7 @@ func _prebind_children(node: Node) -> void:
 		if child.is_inside_tree() or not child is Control or GdssNodeBinder.is_bound(child):
 			continue
 		var node_type: GdssNodeType = node_types.get(child.get_class())
-		if node_type != null and GDSS.resolve_mode(child):
+		if node_type != null and GdssNodeBinder.wants_binding(child, node_type) and GDSS.resolve_mode(child):
 			if _prebound.is_empty():
 				_flush_prebound.call_deferred()
 			GdssNodeBinder.bind(child, true, node_type)
@@ -308,7 +316,7 @@ func _on_node_removed(node: Node) -> void:
 
 func _try_bind(canvas_item: Node) -> void:
 	var node_type: GdssNodeType = GDSS._get_node_types().get(canvas_item.get_class())
-	if not node_type:
+	if not node_type or not GdssNodeBinder.wants_binding(canvas_item, node_type):
 		return
 	if not GDSS.resolve_mode(canvas_item):
 		if GdssNodeBinder.is_bound(canvas_item):
@@ -316,6 +324,8 @@ func _try_bind(canvas_item: Node) -> void:
 		else:
 			GdssNodeBinder.detach_foreign_styleboxes(canvas_item, node_type)
 		return
+	var fresh: bool = not GdssNodeBinder.is_bound(canvas_item)
 	GdssNodeBinder.bind(canvas_item, true, node_type)
-	node_type.update_state(canvas_item)
+	if not (fresh and node_type.is_static):
+		node_type.update_state(canvas_item)
 	GdssNodeBinder.sync_event_signals(canvas_item)

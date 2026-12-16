@@ -105,6 +105,8 @@ func _ready() -> void:
 
 func _process(delta: float) -> void:
 	global_transform = Transform2D.IDENTITY
+	if _segments.is_empty():
+		return
 	var fraction: float = (
 			Engine.get_physics_interpolation_fraction()
 			if nozzle.is_physics_interpolated_and_enabled()

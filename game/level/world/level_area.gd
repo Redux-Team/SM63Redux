@@ -15,6 +15,8 @@ static func build(data: AreaData, context: GameObject.Context) -> LevelArea:
 	var area: LevelArea = LevelArea.new()
 	area.apply_data(data)
 	for layer_data: LayerData in data.layers:
+		if context == GameObject.Context.GAME and not area._is_enabled(layer_data):
+			continue
 		area.insert_layer(LevelLayer.build(layer_data, context))
 	area.apply_layer_groups()
 	if context == GameObject.Context.GAME:
@@ -91,11 +93,7 @@ func get_or_create_layer(index: int) -> LevelLayer:
 
 func apply_layer_groups() -> void:
 	for layer: LevelLayer in get_layers():
-		var entry: Dictionary = {}
-		for group: Dictionary in layer_groups:
-			if group.get("uuid") == layer.group:
-				entry = group
-		layer.inherit(entry)
+		layer.inherit(_group_entry(layer.group))
 
 
 func insert_layer(layer: LevelLayer) -> void:
@@ -132,7 +130,7 @@ func find_object(object_uuid: StringName) -> GameObject:
 	return null
 
 
-func get_layer_of(object: GameObject) -> LevelLayer:
+func get_layer_of(object: Node) -> LevelLayer:
 	var current: Node = object.get_parent()
 	while current and current != self:
 		if current is LevelLayer:
@@ -140,3 +138,16 @@ func get_layer_of(object: GameObject) -> LevelLayer:
 		current = current.get_parent()
 	
 	return null
+
+
+func _group_entry(group: StringName) -> Dictionary:
+	var entry: Dictionary = {}
+	for each: Dictionary in layer_groups:
+		if each.get("uuid") == group:
+			entry = each
+	
+	return entry
+
+
+func _is_enabled(layer_data: LayerData) -> bool:
+	return layer_data.enabled and _group_entry(layer_data.group).get("enabled", true)

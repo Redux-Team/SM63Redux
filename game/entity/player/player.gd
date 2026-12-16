@@ -91,7 +91,7 @@ func _physics_process(delta: float) -> void:
 
 func get_attribute_scale(attribute: StringName) -> float:
 	var result: float = 1.0
-	for cap: CapMode in get_caps():
+	for cap: CapMode in caps.get_running_modes():
 		result *= cap.get_scale(attribute)
 	
 	return result
@@ -188,7 +188,10 @@ func get_caps() -> Array[CapMode]:
 
 
 func has_cap(cap_trait: StringName) -> bool:
-	return get_caps().any(func(cap: CapMode) -> bool: return cap.traits.has(cap_trait))
+	for cap: CapMode in caps.get_running_modes():
+		if cap.traits.has(cap_trait):
+			return true
+	return false
 
 
 func get_cap_animation(animation: StringName) -> StringName:

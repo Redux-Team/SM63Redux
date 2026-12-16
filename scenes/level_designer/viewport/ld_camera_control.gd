@@ -7,6 +7,8 @@ const ARRIVE_DURATION: float = 0.55
 const DEPART_DURATION: float = 0.6
 const DEPART_ZOOM: float = 0.35
 const OVERVIEW_MARGIN: float = 0.85
+const GESTURE_PAN_SCALE: float = 8.0
+const MACOS_GESTURE_PAN_SCALE: float = 0.24
 
 @export var camera: Camera2D
 @export var min_zoom: float = 0.05
@@ -15,6 +17,7 @@ const OVERVIEW_MARGIN: float = 0.85
 @export var pan_speed: float = 600.0
 
 var _panning: bool = false
+var _gesture_pan_scale: float = MACOS_GESTURE_PAN_SCALE if OS.get_name() == "macOS" else GESTURE_PAN_SCALE
 var _glide: Tween
 
 
@@ -33,16 +36,12 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is not InputEventKey:
 		return
 	
-	if editor.is_shortcut(event, &"ld_camera_reset"):
-		reset()
-	elif editor.is_shortcut(event, &"ld_zoom_in"):
-		zoom_at(zoom_step, camera.get_viewport_rect().size / 2.0)
-	elif editor.is_shortcut(event, &"ld_zoom_out"):
-		zoom_at(1.0 / zoom_step, camera.get_viewport_rect().size / 2.0)
-	else:
-		return
-	
-	get_viewport().set_input_as_handled()
+	var center: Vector2 = camera.get_viewport_rect().size / 2.0
+	editor.run_shortcuts(event, {
+		&"ld_camera_reset": reset,
+		&"ld_zoom_in": zoom_at.bind(zoom_step, center),
+		&"ld_zoom_out": zoom_at.bind(1.0 / zoom_step, center),
+	})
 
 
 func handle_input(event: InputEvent) -> bool:
@@ -75,7 +74,7 @@ func handle_input(event: InputEvent) -> bool:
 	
 	var gesture: InputEventPanGesture = event as InputEventPanGesture
 	if gesture:
-		pan(gesture.delta * 8.0)
+		pan(gesture.delta * _gesture_pan_scale)
 		return true
 	
 	return false
@@ -95,7 +94,7 @@ func zoom_at(factor: float, screen_position: Vector2) -> void:
 
 
 func reset() -> void:
-	var spawn: GameObject = editor.level_handler.get_active_spawn()
+	var spawn: GameObject = editor.level_handler.spawns.get_active()
 	glide_to(spawn.global_position if spawn else _home(editor.level_handler.active_area), 1.0)
 
 
@@ -106,7 +105,7 @@ func depart() -> void:
 func reveal(area: LevelArea) -> void:
 	var objects: Array[GameObject] = \
 			area.get_all_objects().filter(func(object: GameObject) -> bool: return object.visible)
-	if objects.is_empty() or not Settings.ui.animations.current_value:
+	if objects.is_empty() or not LDUi.animates():
 		glide_to(_home(area), 1.0, 0.0)
 		return
 	
@@ -142,7 +141,7 @@ func glide_to(target_position: Vector2, target_zoom: float, duration: float = GL
 		_glide.kill()
 	
 	target_zoom = clampf(target_zoom, min_zoom, max_zoom)
-	if not Settings.ui.animations.current_value or duration <= 0.0:
+	if not LDUi.animates() or duration <= 0.0:
 		camera.position = target_position
 		camera.zoom = Vector2.ONE * target_zoom
 		return

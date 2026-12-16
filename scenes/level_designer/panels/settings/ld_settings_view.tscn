@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://dvcxn3exceuc8"]
+
+[ext_resource type="PackedScene" uid="uid://5ihpqfwwsxbo" path="res://scenes/settings_screen/settings_screen.tscn" id="1_r"]
+
+[node name="SettingsView" type="Control" unique_id=1380705132]
+visible = false
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Backdrop" type="Panel" parent="." unique_id=1380705133]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+metadata/gdss_classes = PackedStringArray("DimBlurPanel")
+metadata/gdss_mode = 1
+
+[node name="SettingsScreen" parent="." unique_id=1790920643 instance=ExtResource("1_r")]
+layout_mode = 1

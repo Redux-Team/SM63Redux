@@ -41,6 +41,8 @@ var override_disable_on_hit: bool = false
 @export var override_disable_target: HurtBoxComponent.DisableTarget = HurtBoxComponent.DisableTarget.HURTBOX
 
 var _toggle_count: int = 0
+var _expression: Expression
+var _expression_source: String = ""
 
 
 func _init() -> void:
@@ -58,13 +60,22 @@ func bounce_squisher() -> void:
 		(owner as Entity).bounce_off_squish()
 
 
+static func shares_id(ids: Array[String], filter: PackedStringArray) -> bool:
+	for id: String in ids:
+		if filter.has(id):
+			return true
+	return false
+
+
 func is_valid() -> bool:
 	if hit_expression.is_empty():
 		return true
-	var e: Expression = Expression.new()
-	e.parse(hit_expression)
-	var result: Variant = e.execute([], owner)
-	if e.has_execute_failed():
+	if _expression == null or _expression_source != hit_expression:
+		_expression = Expression.new()
+		_expression.parse(hit_expression)
+		_expression_source = hit_expression
+	var result: Variant = _expression.execute([], owner)
+	if _expression.has_execute_failed():
 		return false
 	return bool(result)
 

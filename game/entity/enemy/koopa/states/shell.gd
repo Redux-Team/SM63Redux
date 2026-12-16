@@ -19,24 +19,28 @@ const WATER_KEY: StringName = &"shell_water"
 
 
 var _floor_block_backup: bool = true
+var _friction: FrictionComponent
+var _gravity: GravityComponent
+
+
+func _bind() -> void:
+	_friction = entity.get_component(FrictionComponent) as FrictionComponent
+	_gravity = entity.get_component(GravityComponent) as GravityComponent
 
 
 func _enter() -> void:
 	_floor_block_backup = entity.floor_block_on_wall
 	entity.floor_block_on_wall = false
-	var friction: FrictionComponent = entity.get_component(FrictionComponent) as FrictionComponent
-	if friction:
-		friction.modifiers.set_modifier(FRICTION_KEY, FRICTION_SCALE)
+	if _friction:
+		_friction.modifiers.set_modifier(FRICTION_KEY, FRICTION_SCALE)
 
 
 func _exit() -> void:
 	entity.floor_block_on_wall = _floor_block_backup
-	var friction: FrictionComponent = entity.get_component(FrictionComponent) as FrictionComponent
-	if friction:
-		friction.modifiers.clear_modifier(FRICTION_KEY)
-	var gravity: GravityComponent = entity.get_component(GravityComponent) as GravityComponent
-	if gravity:
-		gravity.clear_modifier(WATER_KEY)
+	if _friction:
+		_friction.modifiers.clear_modifier(FRICTION_KEY)
+	if _gravity:
+		_gravity.clear_modifier(WATER_KEY)
 
 
 func _tick(delta: float) -> void:
@@ -61,11 +65,10 @@ func _tick(delta: float) -> void:
 
 func _apply_water(delta: float) -> void:
 	var submerged: bool = entity.water_check != null and entity.is_in_water()
-	var gravity: GravityComponent = entity.get_component(GravityComponent) as GravityComponent
-	if gravity and submerged:
-		gravity.set_modifier(WATER_KEY, water_weight)
-	elif gravity:
-		gravity.clear_modifier(WATER_KEY)
+	if _gravity and submerged:
+		_gravity.set_modifier(WATER_KEY, water_weight)
+	elif _gravity:
+		_gravity.clear_modifier(WATER_KEY)
 	if submerged:
 		var rise_drag: float = water_rise_drag if entity.velocity.y < 0.0 else water_drag
 		entity.velocity.x *= exp(-water_drag * delta)

@@ -11,6 +11,7 @@ extends EntityComponent
 var modifiers: ModifierStack = ModifierStack.new()
 
 var _locks: int = 0
+var _started: bool = false
 
 
 func _init() -> void:
@@ -20,13 +21,16 @@ func _init() -> void:
 
 func _ready() -> void:
 	await owner.ready
-	set_process(true)
+	_started = true
+	set_process(enabled)
 	set_physics_process(true)
 
 
 func _process(_delta: float) -> void:
 	if enabled and entity and rotate_root:
-		entity.rotation = get_angle()
+		var angle: float = get_angle()
+		if entity.rotation != angle:
+			entity.rotation = angle
 		entity.up_direction = direction.rotated(PI)
 
 
@@ -38,6 +42,10 @@ func _physics_process(delta: float) -> void:
 				if entity.water_check and entity.is_in_water()
 				else 1.0
 		)
+
+
+func _on_enabled_changed() -> void:
+	set_process(_started and enabled)
 
 
 func lock() -> void:

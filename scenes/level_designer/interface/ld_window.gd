@@ -29,6 +29,7 @@ const PADDED_META: StringName = &"ld_scroll_padded"
 @export var title_label: Label
 @export var close_button: BaseButton
 @export var backdrop: BlurRect
+@export var dock_backdrop: BlurRect
 @export var backdrop_tint: Color = Color(0.0, 0.0, 0.0, 0.4)
 @export var screen_margin: float = 16.0
 @export var side_area: Control
@@ -42,6 +43,7 @@ var _backdrop_weight: float = 0.0
 var _dim: float = 1.0
 var _open: bool = false
 var _presentation: Presentation = Presentation.MODAL
+var _rail_focus: bool = false
 var _tween: Tween
 var _resize_tween: Tween
 var _fit_queued: bool = false
@@ -59,6 +61,7 @@ func _ready() -> void:
 	close_button.pressed.connect(close)
 	content.minimum_size_changed.connect(queue_fit)
 	backdrop.gui_input.connect(_on_backdrop_input)
+	dock_backdrop.gui_input.connect(_on_backdrop_input)
 	_set_backdrop(0.0)
 	set_process(false)
 	_release_scrollbars(scroll)
@@ -84,24 +87,19 @@ func set_title(title: String) -> void:
 	title_margin.add_theme_constant_override(&"margin_top", title_space if title_plate.visible else 0)
 
 
-func show_view(view: Control, title: String, view_scale: Vector2, dim: bool = true, presentation: Presentation = Presentation.MODAL) -> void:
-	var dim_weight: float = 1.0 if dim and presentation == Presentation.MODAL else 0.0
-	if _open and presentation == _presentation:
-		create_tween().tween_property(
-				self, ^"_dim", dim_weight, (SWITCH_DURATION if Settings.ui.animations.current_value else 0.0)
-		)
+func show_view(view: Control, title: String, view_scale: Vector2, dim: bool = true, presentation: Presentation = Presentation.MODAL, rail_focus: bool = false) -> void:
+	var dim_weight: float = 1.0 if dim and _blurs(presentation) else 0.0
+	if not (_open and view.get_parent() == content and view.visible):
+		SFX.play(SFX.LD_OPEN)
+	if _open and presentation == _presentation and rail_focus == _rail_focus:
+		create_tween().tween_property(self, ^"_dim", dim_weight, LDUi.duration(SWITCH_DURATION))
 		_switch(view, title, view_scale)
 		return
 	
-	if not _open:
-		SFX.play(SFX.LD_OPEN)
-	
 	_presentation = presentation
-	backdrop.mouse_filter = (
-			Control.MOUSE_FILTER_STOP
-			if presentation == Presentation.MODAL
-			else Control.MOUSE_FILTER_IGNORE
-	)
+	_rail_focus = rail_focus
+	backdrop.mouse_filter = _blocking(presentation == Presentation.MODAL and not rail_focus)
+	dock_backdrop.mouse_filter = _blocking(_behind_rail() and presentation != Presentation.SHEET)
 	_dim = dim_weight
 	_open = true
 	_apply(view, title, view_scale)
@@ -110,7 +108,7 @@ func show_view(view: Control, title: String, view_scale: Vector2, dim: bool = tr
 	frame.scale = _target_scale() * START_RATIO
 	frame.rotation = START_ROTATION
 	fade.modulate = Color.TRANSPARENT
-	_animate(_target_scale(), 0.0, Color.WHITE, 1.0 if presentation == Presentation.MODAL else 0.0)
+	_animate(_target_scale(), 0.0, Color.WHITE, 1.0 if _blurs(presentation) else 0.0)
 
 
 func close() -> void:
@@ -118,6 +116,7 @@ func close() -> void:
 		return
 	
 	_open = false
+	dock_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	SFX.play(SFX.LD_CLOSE)
 	closing.emit()
 	_animate(_target_scale() * START_RATIO, -START_ROTATION, Color.TRANSPARENT, 0.0).finished.connect(_on_closed)
@@ -171,7 +170,7 @@ func fit() -> void:
 	var target: float = content.get_combined_minimum_size().y
 	if (
 			Time.get_ticks_msec() >= _settle_at
-			and Settings.ui.animations.current_value
+			and LDUi.animates()
 			and not is_equal_approx(target, scroll.custom_minimum_size.y)
 	):
 		_resize_to(target)
@@ -223,7 +222,7 @@ func _switch(view: Control, title: String, view_scale: Vector2) -> void:
 	if view.get_parent() == content and view.visible:
 		return
 	
-	if not Settings.ui.animations.current_value:
+	if not LDUi.animates():
 		_apply(view, title, view_scale)
 		return
 	
@@ -240,13 +239,17 @@ func _animate(target_scale: Vector2, target_rotation: float, target_modulate: Co
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	
-	var duration: float = ANIM_DURATION if Settings.ui.animations.current_value else 0.0
+	var duration: float = LDUi.duration(ANIM_DURATION)
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_tween.tween_property(frame, ^"scale", target_scale, duration)
 	_tween.tween_property(frame, ^"rotation", target_rotation, duration)
 	_tween.tween_property(fade, ^"modulate", target_modulate, duration).set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(self, ^"_backdrop_weight", backdrop_weight, duration * 1.5).set_trans(Tween.TRANS_CUBIC)
 	return _tween
+
+
+func _blurs(presentation: Presentation) -> bool:
+	return presentation != Presentation.SHEET
 
 
 func _sheet_rect(presentation: Presentation) -> Rect2:
@@ -263,8 +266,22 @@ func _sheet_position() -> Vector2:
 
 
 func _set_backdrop(weight: float) -> void:
-	backdrop.blur_strength = 5.0 * Settings.ui.blur_strength.current_value / 100.0 * weight
-	backdrop.tint = Color(backdrop_tint, backdrop_tint.a * weight)
+	var docked: bool = _behind_rail()
+	_blur(backdrop, 0.0 if docked else weight)
+	_blur(dock_backdrop, weight if docked else 0.0)
+
+
+func _behind_rail() -> bool:
+	return _presentation == Presentation.DOCK or _rail_focus
+
+
+func _blur(rect: BlurRect, weight: float) -> void:
+	rect.blur_strength = 5.0 * weight
+	rect.tint = Color(backdrop_tint, backdrop_tint.a * weight)
+
+
+func _blocking(blocks: bool) -> Control.MouseFilter:
+	return Control.MOUSE_FILTER_STOP if blocks else Control.MOUSE_FILTER_IGNORE
 
 
 func _release_scrollbars(view: Control) -> void:

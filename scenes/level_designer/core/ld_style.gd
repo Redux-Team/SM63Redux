@@ -1,0 +1,10 @@
+class_name LDStyle
+
+const ACCENT: Color = Color("6496ed")
+const HIGHLIGHT: Color = Color("3da4ff")
+const ACTIVE: String = "Active"
+const LIST_ROW: String = "ListRow"
+const MUTE: String = "Mute"
+const FIELD_LABEL: String = "FieldLabel"
+const FIELD_VALUE: String = "FieldValue"
+const MINI_ICON: String = "MiniIcon"

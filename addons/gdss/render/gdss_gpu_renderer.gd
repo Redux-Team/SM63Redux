@@ -416,6 +416,25 @@ func _gpu_draw(to_canvas_item: RID, rect: Rect2, vals: Dictionary, node: Node, f
 	_gpu_emit_quad(rect, vals, pad)
 
 
+static func _gpu_is_empty(vals: Dictionary) -> bool:
+	if vals.get("bg_texture") != null or not _is_clear(at_blur_quality(vals.get("bg_color"))):
+		return false
+	if Vector4(vals.get("border", Vector4i.ZERO)) != Vector4.ZERO and not _is_clear(vals.get("border_color")):
+		return false
+	var shadow_color: Variant = vals.get("shadow_color", GdssRenderer.DEFAULT_SHADOW_COLOR)
+	return GdssRenderer.max_side(Vector4(vals.get("shadow", Vector4i.ZERO))) <= 0.5 \
+		or (shadow_color is Color and (shadow_color as Color).a <= 0.0)
+
+
+static func _is_clear(value: Variant) -> bool:
+	if value is Array:
+		for side: Variant in value as Array:
+			if not _is_clear(side):
+				return false
+		return true
+	return value == null or (value is Color and (value as Color).a <= 0.0)
+
+
 static func _gpu_is_plain(vals: Dictionary) -> bool:
 	var border: Variant = vals.get("border_color")
 	return vals.get("bg_color") is Color and (border == null or border is Color) and vals.get("bg_texture") == null and not vals.get("clip_path") is GdssClipPath

@@ -1,0 +1,6 @@
+[gd_resource type="Resource" script_class="LDHandleStyle" format=3 uid="uid://b8a0b11rvptui"]
+
+[ext_resource type="Script" uid="uid://0ai7f4w6k7ft" path="res://scenes/level_designer/tools/edit/ld_handle_style.gd" id="1_style"]
+
+[resource]
+script = ExtResource("1_style")

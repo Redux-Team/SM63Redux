@@ -4,6 +4,7 @@ extends Resource
 
 
 const INHERIT_BUS: StringName = &"Inherit"
+const AUDIBLE_MARGIN: float = 100.0
 
 @export_group("Sprite")
 @export var animation: StringName = &""
@@ -117,7 +118,7 @@ func render_tick(state: State) -> void:
 		return
 	
 	state.sfx_frame_index = frame
-	if sfx_frame_indices.has(frame):
+	if sfx_frame_indices.has(frame) and _is_audible(state):
 		_play_sfx(state, sfx_frame_sound)
 
 
@@ -198,6 +199,16 @@ func _play_sfx(state: State, stream: AudioStream) -> Node:
 	if sfx_spatial and state.sprite:
 		return SFX.play_tracked_at(stream, state.sprite, bus)
 	return SFX.play_tracked(stream, bus)
+
+
+func _is_audible(state: State) -> bool:
+	if not sfx_spatial:
+		return true
+	var camera: Camera2D = state.sprite.get_viewport().get_camera_2d()
+	if not camera:
+		return true
+	var reach: float = SFX.SPATIAL_MAX_DISTANCE + AUDIBLE_MARGIN
+	return state.sprite.global_position.distance_squared_to(camera.get_screen_center_position()) <= reach * reach
 
 
 func _bus_hint_string() -> String:

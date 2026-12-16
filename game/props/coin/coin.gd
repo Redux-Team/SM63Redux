@@ -46,7 +46,12 @@ func reward(player: Player, coins: int, power: int, fludd_power: float) -> void:
 
 
 func _spawn_collect_particles() -> void:
-	var emitter: ParticleEmitter = particle_emitter.duplicate()
+	if particle_emitter == null:
+		return
+	
+	var emitter: ParticleEmitter = particle_emitter
+	particle_emitter = null
+	emitter.get_parent().remove_child(emitter)
 	emitter.emitting = true
 	Spawner.spawn_near(self, emitter)
 

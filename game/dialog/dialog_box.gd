@@ -8,6 +8,8 @@ const LINES: int = 4
 const LINE_SPACING: int = 5
 const BOARD_SCALE: float = 1.7
 const PADDING: String = "\n\u200b"
+const POP_OPEN: String = "[pop]"
+const POP_CLOSE: String = "[/pop]"
 const MARGIN: float = 10.0
 const TEXT_WIDTH: float = 424.0
 const TEXT_SIZE: int = 10
@@ -69,6 +71,9 @@ var _top_line: int = 0
 var _shown: int = 0
 var _total: int = 0
 var _parsed: String = ""
+var _body: String = ""
+var _popping: bool = false
+var _revealed_at: float = 0.0
 var _speeds: Dictionary[int, float] = {}
 var _pauses: Dictionary[int, float] = {}
 var _speed: float = 1.0
@@ -109,7 +114,7 @@ static func format_page(page: String, highlight: Color, speeds: Dictionary[int, 
 	
 	kept += source.substr(from)
 	var color: String = "[color=#%s]" % highlight.to_html(false)
-	return "[pop]%s[/pop]" % kept.replace("[b]", color).replace("[/b]", "[/color]")
+	return POP_OPEN + kept.replace("[b]", color).replace("[/b]", "[/color]") + POP_CLOSE
 
 
 static func text_width_for(style: StyleBox) -> float:
@@ -198,7 +203,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
-	if not _typing or _is_halted():
+	if not _typing:
+		if _popping and DialogPopEffect.now() - _revealed_at >= DialogPopEffect.POP_TIME:
+			_set_popping(false)
+		return
+	if _is_halted():
 		return
 	
 	_wait -= delta
@@ -323,6 +332,8 @@ func _show_page(index: int) -> void:
 	text_label.text = content
 	_total = text_label.get_total_character_count()
 	_parsed = text_label.get_parsed_text()
+	_body = content.trim_prefix(POP_OPEN).trim_suffix(POP_CLOSE)
+	_popping = true
 	text_label.text = content + PADDING.repeat(_lines)
 	text_label.scroll_to_line(0)
 	_pop.reveal_times.clear()
@@ -350,6 +361,7 @@ func _finish_message() -> void:
 
 
 func _continue_typing() -> void:
+	_set_popping(true)
 	_wait = 0.0
 	_set_typing(true)
 	progress.show_page(_page, DialogProgress.Prompt.NONE)
@@ -383,6 +395,7 @@ func _set_typing(typing: bool) -> void:
 
 func _reveal(count: int) -> void:
 	var time: float = DialogPopEffect.now()
+	_revealed_at = time
 	while _pop.reveal_times.size() < count:
 		_pop.reveal_times.append(time)
 	_shown = count
@@ -398,6 +411,15 @@ func _reveal_lines() -> void:
 		if index <= end:
 			_pauses.erase(index)
 	_stop_typing()
+
+
+func _set_popping(popping: bool) -> void:
+	if popping == _popping:
+		return
+	_popping = popping
+	text_label.text = (POP_OPEN + _body + POP_CLOSE if popping else _body) + PADDING.repeat(_lines)
+	text_label.visible_characters = _shown
+	text_label.scroll_to_line(_top_line)
 
 
 func _stop_typing() -> void:

@@ -521,6 +521,7 @@ static func refresh(node: Node) -> void:
 	if node == null or not node is CanvasItem:
 		return
 	var canvas_item: CanvasItem = node as CanvasItem
+	_bind_on_demand(canvas_item)
 	GdssNodeBinder.refresh(canvas_item)
 	var node_type: GdssNodeType = _get_node_types().get(canvas_item.get_class())
 	if node_type != null:
@@ -576,8 +577,11 @@ static func get_classes(node: Node) -> PackedStringArray:
 ## GDSS.set_classes(my_button, PackedStringArray(["GhostButton", "PillButton"]))
 ## [/codeblock]
 static func set_classes(node: Node, classes: PackedStringArray) -> void:
+	if get_classes(node) == classes:
+		return
 	node.set_meta(CLASSES_META, classes)
 	if node is CanvasItem:
+		_bind_on_demand(node)
 		GdssNodeBinder.refresh(node as CanvasItem)
 
 
@@ -640,6 +644,7 @@ static func set_state(node: Node, state: String) -> void:
 		node.set_meta(STATE_META, custom)
 	if not node is CanvasItem:
 		return
+	_bind_on_demand(node)
 	var node_type: GdssNodeType = _get_node_types().get(node.get_class())
 	if node_type != null:
 		node_type.update_state(node)
@@ -670,11 +675,16 @@ static func get_override_text(node: Node) -> String:
 ## [/codeblock]
 static func set_override_text(node: Node, text: String) -> void:
 	if text.strip_edges().is_empty():
-		if node.has_meta(OVERRIDES_META):
-			node.remove_meta(OVERRIDES_META)
+		if not node.has_meta(OVERRIDES_META):
+			return
+		node.remove_meta(OVERRIDES_META)
 	else:
+		var current: Variant = node.get_meta(OVERRIDES_META, null)
+		if current is String and current == text:
+			return
 		node.set_meta(OVERRIDES_META, text)
 	if node is CanvasItem or node is Window:
+		_bind_on_demand(node)
 		GdssNodeBinder.refresh(node)
 
 
@@ -697,9 +707,12 @@ static func set_prop_override(node: Node, prop: String, value: Variant) -> void:
 		push_warning("[GDSS] %s has text-form overrides; clear them before using set_prop_override." % node)
 		return
 	var overrides: Dictionary = (raw as Dictionary).duplicate() if raw is Dictionary else {}
+	if overrides.has(prop) and typeof(overrides.get(prop)) == typeof(value) and overrides.get(prop) == value:
+		return
 	overrides.set(prop, value)
 	node.set_meta(OVERRIDES_META, overrides)
 	if node is CanvasItem or node is Window:
+		_bind_on_demand(node)
 		GdssNodeBinder.refresh(node)
 
 
@@ -707,7 +720,7 @@ static func set_prop_override(node: Node, prop: String, value: Variant) -> void:
 ## style. Removes the meta entirely when the last override is cleared.
 static func clear_prop_override(node: Node, prop: String) -> void:
 	var raw: Variant = node.get_meta(OVERRIDES_META) if node.has_meta(OVERRIDES_META) else null
-	if not raw is Dictionary:
+	if not raw is Dictionary or not (raw as Dictionary).has(prop):
 		return
 	var overrides: Dictionary = (raw as Dictionary).duplicate()
 	overrides.erase(prop)
@@ -839,9 +852,7 @@ static func create_tween() -> Tween:
 
 ## Creates a [SceneTreeTimer] that follows [member real_time_animations].
 static func create_timer(seconds: float) -> SceneTreeTimer:
-	return (Engine.get_main_loop() as SceneTree).create_timer(
-			seconds, true, false, real_time_animations
-	)
+	return (Engine.get_main_loop() as SceneTree).create_timer(seconds, true, false, real_time_animations)
 
 
 ## Registers [constant CLOCK_PARAM] with the [RenderingServer] unless the project already
@@ -855,9 +866,7 @@ static func register_clock() -> void:
 	# A script reload resets the flag but not the server, and listing is editor-only.
 	if Engine.is_editor_hint() and RenderingServer.global_shader_parameter_get_list().has(CLOCK_PARAM):
 		return
-	RenderingServer.global_shader_parameter_add(
-			CLOCK_PARAM, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, _clock
-	)
+	RenderingServer.global_shader_parameter_add(CLOCK_PARAM, RenderingServer.GLOBAL_VAR_TYPE_FLOAT, _clock)
 
 
 ## Marks the object with [param id] as drawing with the clock, such as a panel whose fill
@@ -979,6 +988,11 @@ static func get_resource(key: String) -> Resource:
 	if result is GdssTexture:
 		return (result as GdssTexture).texture
 	return result as Resource
+
+
+static func _bind_on_demand(node: Node) -> void:
+	if _runtime != null and not Engine.is_editor_hint() and node.is_inside_tree() and not GdssNodeBinder.is_bound(node):
+		_runtime.call(&"_try_bind", node)
 
 
 static func _redraw_all() -> void:

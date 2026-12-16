@@ -12,6 +12,10 @@ var _falling: bool = false
 var _triggered: bool = false
 
 
+func _on_init() -> void:
+	set_physics_process(false)
+
+
 func _physics_process(delta: float) -> void:
 	if _shaking:
 		sprite.offset = Vector2(randi_range(0, SHAKE_OFFSET), 0)
@@ -25,6 +29,7 @@ func _on_ride_area_new_player_rider(_player: Player) -> void:
 	
 	_triggered = true
 	_shaking = true
+	set_physics_process(true)
 	await get_tree().create_timer(SHAKE_DURATION).timeout
 	_shaking = false
 	_falling = true

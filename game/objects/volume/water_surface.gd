@@ -2,7 +2,9 @@ class_name WaterSurface
 extends Node2D
 
 const SHADER: Shader = preload("res://game/objects/volume/water_surface.gdshader")
+const SIMPLE_SHADER: Shader = preload("res://game/objects/volume/water_surface_simple.gdshader")
 const REST_THRESHOLD: float = 0.05
+const VIEW_MARGIN: float = 64.0
 const META: StringName = &"water_surface"
 
 @export var shape: PolygonShape
@@ -42,10 +44,19 @@ var _calm: bool = true
 var _headroom: float = 0.0
 var _image: Image
 var _texture: ImageTexture = ImageTexture.new()
+var _heights: Image
+var _height_texture: ImageTexture = ImageTexture.new()
+var _width: int = 1
+var _bounds: Rect2
 var _material: ShaderMaterial = ShaderMaterial.new()
+var _editor: bool = false
+var _effects: int = -1
 var _flat: bool = false
 var _fill_color: Color = Color.WHITE
 var _band_rect: Rect2i
+var _authored_band_scroll: float = 0.0
+var _authored_ripple_amplitude: float = 0.0
+var _authored_max_height: float = 0.0
 
 
 static func of(collider: Object) -> WaterSurface:
@@ -71,55 +82,34 @@ static func _axis_of(normal: Vector2) -> Vector2:
 func _ready() -> void:
 	set_physics_process(false)
 	var object: GameObject = GameObject.of(self)
-	var editor: bool = object != null and object.context == GameObject.Context.EDITOR
-	var effects: SettingsCategoryGraphics.Effects = Settings.graphics.effects()
-	var simple: bool = editor or effects != SettingsCategoryGraphics.Effects.FULL
-	_flat = not editor and effects == SettingsCategoryGraphics.Effects.MINIMAL
-	if editor or _flat:
-		band_scroll = 0.0
-		ripple_amplitude = 0.0
-		max_height = 0.0
-	if simple and is_instance_valid(back_buffer):
-		back_buffer.queue_free()
-	_headroom = ceilf(max_height + ripple_amplitude) + 1.0
-	_material.shader = SHADER
-	material = null if _flat else _material
+	_editor = object != null and object.context == GameObject.Context.EDITOR
+	_authored_band_scroll = band_scroll
+	_authored_ripple_amplitude = ripple_amplitude
+	_authored_max_height = max_height
 	if band_texture:
 		_band_rect = band_texture.get_image().get_used_rect()
-		_material.set_shader_parameter(&"band_texture", band_texture)
-		var start: Vector2i = _band_rect.position
-		var size: Vector2i = _band_rect.size
-		_material.set_shader_parameter(&"band_rect", Vector4i(start.x, start.y, size.x, size.y))
-	_material.set_shader_parameter(&"deform_texture", deform_texture)
-	for parameter: StringName in [
-			&"band_scroll",
-			&"deform_strength",
-			&"deform_scale",
-			&"deform_speed",
-			&"ripple_amplitude",
-			&"ripple_wavelength",
-			&"ripple_speed",
-			&"column_size",
-			&"corner_taper",
-	]:
-		_material.set_shader_parameter(parameter, get(parameter))
-	_material.set_shader_parameter(&"simple", simple)
-	_material.set_shader_parameter(&"headroom", _headroom + 2.0)
-	_material.set_shader_parameter(&"surface_data", _texture)
 	shape.changed.connect(_rebuild)
 	surface.style_changed.connect(_apply_fill)
-	_apply_fill()
-	if is_instance_valid(area) and not _flat:
+	if is_instance_valid(area):
 		area.body_entered.connect(_on_body_crossed)
 		area.body_exited.connect(_on_body_crossed)
 	if is_instance_valid(body):
 		body.set_meta(META, self)
-	_rebuild()
+	if not _editor:
+		Settings.graphics.effects_changed.connect(_apply_effects)
+	_apply_effects()
 
 
 func _physics_process(delta: float) -> void:
+	if not _is_in_view():
+		if not _calm:
+			_settle()
+		set_physics_process(area.has_overlapping_bodies())
+		return
+	
 	for body: Node2D in area.get_overlapping_bodies():
-		disturb(body.global_position, _velocity_of(body), 0.0, wake_strength * delta)
+		if body.can_process():
+			disturb(body.global_position, _velocity_of(body), 0.0, wake_strength * delta)
 	
 	if _calm:
 		set_physics_process(area.has_overlapping_bodies())
@@ -132,11 +122,10 @@ func _physics_process(delta: float) -> void:
 		for i: int in steps:
 			energy = maxf(energy, ring.step(delta / steps, speed, stiffness, damping, max_height))
 	
-	_calm = energy < REST_THRESHOLD
-	if _calm:
-		for ring: Ring in _rings:
-			ring.settle()
-	_upload()
+	if energy < REST_THRESHOLD:
+		_settle()
+	else:
+		_upload()
 
 
 func _draw() -> void:
@@ -174,6 +163,50 @@ func disturb(global_point: Vector2, velocity: Vector2, push: float, drag: float)
 	target.push(point, maxf(splash_width / column_size * 0.5, 1.0), force)
 	_calm = false
 	set_physics_process(true)
+
+
+func _apply_effects() -> void:
+	var effects: SettingsCategoryGraphics.Effects = Settings.graphics.effects()
+	if effects == _effects:
+		return
+	_effects = effects
+	var simple: bool = _editor or effects != SettingsCategoryGraphics.Effects.FULL
+	_flat = not _editor and effects == SettingsCategoryGraphics.Effects.MINIMAL
+	var still: bool = _editor or _flat
+	band_scroll = 0.0 if still else _authored_band_scroll
+	ripple_amplitude = 0.0 if still else _authored_ripple_amplitude
+	max_height = 0.0 if still else _authored_max_height
+	_headroom = ceilf(max_height + ripple_amplitude) + 1.0
+	if is_instance_valid(back_buffer):
+		back_buffer.copy_mode = BackBufferCopy.COPY_MODE_DISABLED if simple else BackBufferCopy.COPY_MODE_VIEWPORT
+	_material.shader = SIMPLE_SHADER if simple else SHADER
+	material = null if _flat else _material
+	if band_texture:
+		_material.set_shader_parameter(&"band_texture", band_texture)
+		var start: Vector2i = _band_rect.position
+		var size: Vector2i = _band_rect.size
+		_material.set_shader_parameter(&"band_rect", Vector4i(start.x, start.y, size.x, size.y))
+	_material.set_shader_parameter(&"deform_texture", deform_texture)
+	for parameter: StringName in [
+			&"band_scroll",
+			&"deform_strength",
+			&"deform_scale",
+			&"deform_speed",
+			&"ripple_amplitude",
+			&"ripple_wavelength",
+			&"ripple_speed",
+			&"column_size",
+			&"corner_taper",
+	]:
+		_material.set_shader_parameter(parameter, get(parameter))
+	_material.set_shader_parameter(&"headroom", _headroom + 2.0)
+	_material.set_shader_parameter(&"surface_data", _texture)
+	_material.set_shader_parameter(&"surface_heights", _height_texture)
+	_calm = true
+	if _flat:
+		set_physics_process(false)
+	_apply_fill()
+	_rebuild()
 
 
 func _apply_fill() -> void:
@@ -237,19 +270,28 @@ func _draw_band(row: Row, origin: Vector2) -> void:
 
 func _rebuild() -> void:
 	var bounds: Rect2 = shape.get_local_bounds()
+	_bounds = bounds.grow(_headroom)
+	_width = ceili(maxf(bounds.size.x, bounds.size.y) / column_size) + 3
 	_rows.clear()
 	_rings.clear()
 	_strips.clear()
 	_add_runs(TerrainPolygon.ensure_clockwise(TerrainPolygon.clean_polygon(shape.outer)), bounds, false)
 	for hole: PackedVector2Array in shape.holes:
 		_add_runs(TerrainPolygon.ensure_counter_clockwise(TerrainPolygon.clean_polygon(hole)), bounds, true)
-	_image = Image.create_empty(
-			ceili(maxf(bounds.size.x, bounds.size.y) / column_size) + 3, maxi(_rows.size(), 1), false,
-			Image.FORMAT_RGBAF
-	)
+	var count: int = maxi(_rows.size(), 1)
+	var rest: PackedFloat32Array = PackedFloat32Array()
+	for row: Row in _rows:
+		rest.append_array(row.to_texels(row.rest))
+	if rest.is_empty():
+		rest.resize(_width)
+		rest.fill(0.0)
+	_image = Image.create_from_data(_width, count, false, Image.FORMAT_RF, rest.to_byte_array())
+	_image.convert(Image.FORMAT_RGBAF)
 	for y: int in _rows.size():
 		_image.set_pixel(0, y, (_rows.get(y) as Row).get_header())
 	_texture.set_image(_image)
+	_heights = Image.create_empty(_width, count, false, Image.FORMAT_RF)
+	_height_texture.set_image(_heights)
 	_material.set_shader_parameter(&"surface_count", _rows.size())
 	_upload()
 	queue_redraw()
@@ -276,6 +318,7 @@ func _add_runs(ring: PackedVector2Array, bounds: Rect2, hole: bool) -> void:
 		run.append(ring.get(next))
 		if k == count - 1 or normals.get(next) != normals.get(i):
 			var row: Row = Row.new(run, normals.get(i), bounds, column_size, loop)
+			row.pad_to(_width)
 			var strip: PackedVector2Array = row.get_strip(_headroom)
 			_rows.append(row)
 			_strips.append_array(
@@ -287,15 +330,31 @@ func _add_runs(ring: PackedVector2Array, bounds: Rect2, hole: bool) -> void:
 
 
 func _upload() -> void:
-	for y: int in _rows.size():
-		var row: Row = _rows.get(y)
-		for i: int in row.rest.size():
-			var texel: Color = Color(row.rest.get(i), row.get_height(i), 0.0, 0.0)
-			_image.set_pixel(row.first + i + 1, y, texel)
-	_texture.update(_image)
+	var heights: PackedFloat32Array = PackedFloat32Array()
+	for row: Row in _rows:
+		heights.append_array(row.to_texels(row.get_heights()))
+	if heights.is_empty():
+		heights.resize(_width)
+		heights.fill(0.0)
+	_heights.set_data(_width, _heights.get_height(), false, Image.FORMAT_RF, heights.to_byte_array())
+	_height_texture.update(_heights)
+
+
+func _settle() -> void:
+	_calm = true
+	for ring: Ring in _rings:
+		ring.settle()
+	_upload()
+
+
+func _is_in_view() -> bool:
+	var view: Rect2 = get_viewport().get_visible_rect().grow(VIEW_MARGIN)
+	return view.intersects(get_global_transform_with_canvas() * _bounds)
 
 
 func _on_body_crossed(body: Node2D) -> void:
+	if _flat:
+		return
 	disturb(body.global_position, _velocity_of(body), splash_strength, 0.0)
 	set_physics_process(true)
 
@@ -312,6 +371,8 @@ class Row:
 	var _offset: int
 	var _reversed: bool
 	var _column_size: float
+	var _lead: PackedFloat32Array
+	var _tail: PackedFloat32Array
 	
 	
 	func _init(run: PackedVector2Array, axis: Vector2, bounds: Rect2, column_size: float, ring: Ring) -> void:
@@ -349,8 +410,23 @@ class Row:
 		return Color(code, origin, left, right)
 	
 	
-	func get_height(column: int) -> float:
-		return _ring.height.get(roundi(_index_of(column)))
+	func get_heights() -> PackedFloat32Array:
+		var heights: PackedFloat32Array = _ring.height.slice(_offset, _offset + rest.size())
+		if _reversed:
+			heights.reverse()
+		
+		return heights
+	
+	
+	func pad_to(width: int) -> void:
+		_lead.resize(first + 1)
+		_lead.fill(0.0)
+		_tail.resize(maxi(width - first - 1 - rest.size(), 0))
+		_tail.fill(0.0)
+	
+	
+	func to_texels(values: PackedFloat32Array) -> PackedFloat32Array:
+		return _lead + values + _tail
 	
 	
 	func get_strip(headroom: float) -> PackedVector2Array:
@@ -397,8 +473,12 @@ class Row:
 
 
 class Ring:
+	const SILENT: float = 0.001
+	
 	var height: PackedFloat32Array
 	var velocity: PackedFloat32Array
+	var _low: int = 0
+	var _high: int = -1
 	
 	
 	func extend(count: int) -> int:
@@ -410,26 +490,40 @@ class Ring:
 	
 	func push(center: float, spread: float, force: float) -> void:
 		var extent: int = ceili(spread * 3.0)
-		for i: int in range(floori(center) - extent, ceili(center) + extent + 1):
+		var from: int = floori(center) - extent
+		var to: int = ceili(center) + extent
+		for i: int in range(from, to + 1):
 			var offset: float = (i - center) / spread
 			var index: int = posmod(i, height.size())
 			var profile: float = (1.0 - offset * offset) * exp(-offset * offset * 0.5)
 			velocity.set(index, velocity.get(index) + force * profile)
+		_cover(from if _high < _low else mini(_low, from), to if _high < _low else maxi(_high, to))
 	
 	
 	func step(delta: float, speed: float, stiffness: float, damping: float, limit: float) -> float:
 		var count: int = height.size()
+		if _high < _low:
+			return 0.0
+		
+		_cover(_low - 1, _high + 1)
 		var tension: float = speed * speed
 		var energy: float = 0.0
-		for i: int in count:
-			var h: float = height.get(i)
-			var curve: float = height.get(posmod(i - 1, count)) + height.get((i + 1) % count) - 2.0 * h
-			var force: float = curve * tension - h * stiffness - velocity.get(i) * damping
-			var v: float = velocity.get(i) + force * delta
+		var first: float = height.get(0)
+		var previous: float = height.get(posmod(_low - 1, count))
+		var h: float = height.get(_low)
+		for i: int in range(_low, _high + 1):
+			var next: float = first if i == count - 1 else height.get(i + 1)
+			var v: float = velocity.get(i)
+			v += ((previous + next - 2.0 * h) * tension - h * stiffness - v * damping) * delta
 			velocity.set(i, v)
 			energy = maxf(energy, absf(v) + absf(h))
-		for i: int in count:
-			height.set(i, clampf(height.get(i) + velocity.get(i) * delta, -limit, limit))
+			height.set(i, clampf(h + v * delta, -limit, limit))
+			previous = h
+			h = next
+		while _low <= _high and _silence(_low):
+			_low += 1
+		while _high >= _low and _silence(_high):
+			_high -= 1
 		
 		return energy
 	
@@ -437,3 +531,20 @@ class Ring:
 	func settle() -> void:
 		height.fill(0.0)
 		velocity.fill(0.0)
+		_low = 0
+		_high = -1
+	
+	
+	func _silence(index: int) -> bool:
+		if absf(height.get(index)) + absf(velocity.get(index)) >= SILENT:
+			return false
+		
+		height.set(index, 0.0)
+		velocity.set(index, 0.0)
+		return true
+	
+	
+	func _cover(from: int, to: int) -> void:
+		var wraps: bool = from < 0 or to >= height.size()
+		_low = 0 if wraps else from
+		_high = height.size() - 1 if wraps else to

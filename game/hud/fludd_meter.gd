@@ -36,14 +36,19 @@ var _fuel: float = 0.0
 var _power: float = 0.0
 var _bob_phase: float = 0.0
 var _bob_rate: float = 0.0
-var _fuel_tween: Tween
-var _power_tween: Tween
+var _fuel_fill: Fill = Fill.new()
+var _power_fill: Fill = Fill.new()
 
 
 func _process(delta: float) -> void:
 	power_scroll.scroll.y += power_scroll_speed * delta
 	_bob_phase = fmod(_bob_phase + _bob_rate * delta, TAU)
 	nozzle_icon.position = Vector2(0.0, bob_amplitude * sin(_bob_phase))
+	if _fuel_fill.is_running():
+		_set_fuel(_fuel_fill.advance(delta))
+	if _power_fill.is_running():
+		_set_power(_power_fill.advance(delta))
+	set_process(tank.visible or _fuel_fill.is_running() or _power_fill.is_running())
 
 
 func bind(fludd: PlayerFludd) -> void:
@@ -60,6 +65,7 @@ func bind(fludd: PlayerFludd) -> void:
 
 func _on_nozzle_changed(nozzle: PlayerFludd.Nozzle) -> void:
 	tank.visible = nozzle != PlayerFludd.Nozzle.NONE
+	set_process(true)
 	if tank.visible:
 		nozzle_icon.frame = nozzle - 1
 	_on_spraying_changed(_fludd.is_spraying())
@@ -78,10 +84,8 @@ func _on_fuel_changed(fuel: float) -> void:
 		flash.chain().tween_property(fuel_rect, ^"color", fuel_color, flash_out_time)
 		flash.tween_property(fuel_label, ^"modulate", Color.WHITE, flash_out_time)
 	
-	if _fuel_tween:
-		_fuel_tween.kill()
-	_fuel_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_fuel_tween.tween_method(_set_fuel, _fuel, ratio, fill_time)
+	_fuel_fill.start(_fuel, ratio, fill_time)
+	set_process(true)
 
 
 func _on_power_changed(power: float) -> void:
@@ -91,10 +95,8 @@ func _on_power_changed(power: float) -> void:
 		flash.tween_property(power_meter, ^"modulate", power_full_color, flash_out_time)
 		flash.tween_property(power_meter, ^"modulate", Color.WHITE, flash_out_time)
 	
-	if _power_tween:
-		_power_tween.kill()
-	_power_tween = create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_QUAD)
-	_power_tween.tween_method(_set_power, _power, ratio, fill_time)
+	_power_fill.start(_power, ratio, fill_time)
+	set_process(true)
 
 
 func _set_fuel(ratio: float) -> void:
@@ -112,3 +114,32 @@ func _set_fuel(ratio: float) -> void:
 func _set_power(ratio: float) -> void:
 	_power = ratio
 	power_clip.clip_ratio.y = ratio
+
+
+class Fill:
+	var _from: float = 0.0
+	var _to: float = 0.0
+	var _elapsed: float = 0.0
+	var _duration: float = 0.0
+	var _running: bool = false
+	
+	
+	func start(from: float, to: float, duration: float) -> void:
+		_from = from
+		_to = to
+		_elapsed = 0.0
+		_duration = duration
+		_running = true
+	
+	
+	func is_running() -> bool:
+		return _running
+	
+	
+	func advance(delta: float) -> float:
+		_elapsed += delta
+		_running = _elapsed < _duration
+		if not _running:
+			return _to
+		
+		return Tween.interpolate_value(_from, _to - _from, _elapsed, _duration, Tween.TRANS_QUAD, Tween.EASE_OUT)

@@ -32,7 +32,7 @@ func _refresh(animate: bool = false) -> void:
 	_view = GhostTrailView.new()
 	_view.trail = trail
 	layer.add_overlay(_view)
-	if animate and Settings.ui.animations.current_value:
+	if animate and LDUi.animates():
 		_view.pop_in()
 
 

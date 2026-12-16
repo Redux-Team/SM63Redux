@@ -26,6 +26,7 @@ var _backdrop: Parallax2D
 var _visible_size: Vector2
 var _content_scale: float = 1.0
 var _dirty: bool = false
+var _batching: bool = false
 
 
 func _ready() -> void:
@@ -63,7 +64,7 @@ func _queue_refresh() -> void:
 
 
 func _refresh_background() -> void:
-	if not is_node_ready():
+	if _batching or not is_node_ready():
 		return
 	follow_viewport_enabled = false
 	for bg_layer: BackgroundLayer in _active:

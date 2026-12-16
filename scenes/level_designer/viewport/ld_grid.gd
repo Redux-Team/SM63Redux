@@ -50,11 +50,7 @@ func _on_layer_changed(layer: LevelLayer) -> void:
 	if layer == _layer:
 		return
 	
-	var animate: bool = (
-			_is_drawable(_layer)
-			and Settings.ui.animations.current_value
-			and not editor.level_handler.focus_enabled
-	)
+	var animate: bool = _is_drawable(_layer) and LDUi.animates() and not editor.level_handler.focus_enabled
 	_layer = layer
 	if _blend_tween and _blend_tween.is_valid():
 		_blend_tween.kill()

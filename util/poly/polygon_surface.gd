@@ -12,6 +12,8 @@ enum LineMode {
 
 const DEFAULT_TOPLINE_THRESHOLD: float = 0.55
 
+static var _shadow_cache: GeometryCache = GeometryCache.new(256)
+
 @export var line_mode: LineMode = LineMode.TOPLINE:
 	set(value):
 		line_mode = value
@@ -62,16 +64,23 @@ var rng_seed: int = 0:
 
 var _shape: PolygonShape
 var _queued: bool = false
+var _shadow: ShadowStrip = ShadowStrip.new()
+var _shadow_key: Array = []
 
 
 func _ready() -> void:
+	if shadow_container and not shadow_container.draw.is_connected(_draw_shadow):
+		shadow_container.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
+		shadow_container.draw.connect(_draw_shadow)
 	queue_rebuild()
 
 
 func draw_shape(shape: PolygonShape) -> void:
 	_shape = shape
-	if decorations and not is_inside_tree():
-		decorations.prepare(shape.outer, shape.holes, get_decoration_style(), rng_seed, decorations_enabled)
+	if not is_inside_tree():
+		if decorations:
+			decorations.prepare(shape.outer, shape.holes, get_decoration_style(), rng_seed, decorations_enabled)
+		_prepare_shadow()
 	queue_rebuild()
 
 
@@ -120,21 +129,57 @@ func rebuild() -> void:
 		fill.texture = base.texture if base else null
 		fill.color = (base.color if base else Color.WHITE) * fill_color
 	
-	for container: Node2D in [shadow_container, outline_container, topline_container]:
-		if container:
-			for child: Node in container.get_children():
-				child.queue_free()
-	
 	if decorations:
 		decorations.rebuild(_shape.outer, _shape.holes, get_decoration_style(), rng_seed, decorations_enabled)
 	
-	if _shape.outer.size() < 3 or line_mode == LineMode.NONE:
+	var toplines: TerrainPolygon.NodeReuse = TerrainPolygon.NodeReuse.new(topline_container)
+	var outlines: TerrainPolygon.NodeReuse = TerrainPolygon.NodeReuse.new(outline_container)
+	if _shape.outer.size() >= 3 and line_mode != LineMode.NONE:
+		if line_mode == LineMode.TOPLINE:
+			_build_toplines(toplines)
+		if base:
+			_build_outlines(outlines, base.make_outline_style())
+	toplines.finish()
+	outlines.finish()
+	_prepare_shadow()
+	if shadow_container:
+		var style: PolygonToplineStyle = get_topline_style()
+		var shaded: bool = style != null and not _shadow.is_empty()
+		shadow_container.material = TerrainPolygon.make_line_material(style.make_shadow_style()) if shaded else null
+		shadow_container.queue_redraw()
+
+
+func _prepare_shadow() -> void:
+	if shadow_container == null or _shape == null:
 		return
 	
-	if line_mode == LineMode.TOPLINE:
-		_build_toplines()
-	if base:
-		_build_outlines(base.make_outline_style())
+	var style: PolygonToplineStyle = get_topline_style()
+	if style == null or style.shadow_texture == null or line_mode != LineMode.TOPLINE or _shape.outer.size() < 3:
+		_shadow = ShadowStrip.new()
+		_shadow_key = []
+		return
+	
+	var key: Array = [
+		style, style.shadow_texture, style.shadow_width, style.shadow_gap, style.cap_left, style.cap_right,
+		style.cap_inset, _shape.get_topline_segments(), _shape.get_pieces(),
+	]
+	if key == _shadow_key:
+		return
+	
+	_shadow_key = key
+	var cached: ShadowStrip = _shadow_cache.fetch(key)
+	if cached:
+		_shadow = cached
+		return
+	
+	var strip: ShadowStrip = ShadowStrip.new()
+	var shadow: TerrainPolygon.LineStyle = style.make_shadow_style()
+	var caps: TerrainPolygon.CapStyle = style.make_cap_style()
+	for segment: PackedVector2Array in _shape.get_topline_segments():
+		TerrainPolygon.add_topline_shadow(strip, segment, shadow, caps, style.shadow_gap)
+	_shadow = strip.clipped(_shape.get_pieces()) if not strip.is_empty() else strip
+	if not is_inside_tree():
+		_shadow_cache.store(key, _shadow)
 
 
 func _apply_fill(pieces: Array[PackedVector2Array]) -> void:
@@ -152,33 +197,35 @@ func _apply_fill(pieces: Array[PackedVector2Array]) -> void:
 	fill.polygons = indices
 
 
-func _build_toplines() -> void:
+func _build_toplines(nodes: TerrainPolygon.NodeReuse) -> void:
 	var style: PolygonToplineStyle = get_topline_style()
 	if style == null:
 		return
 	
 	var line: TerrainPolygon.LineStyle = style.make_line_style()
-	var shadow: TerrainPolygon.LineStyle = style.make_shadow_style()
 	var caps: TerrainPolygon.CapStyle = style.make_cap_style()
-	for segment: PackedVector2Array in _shape.get_topline_segments():
-		if topline_container:
-			TerrainPolygon.add_topline_segment(topline_container, segment, line, caps)
-		if shadow_container:
-			TerrainPolygon.add_topline_shadow(shadow_container, segment, shadow, caps, style.shadow_gap)
+	if topline_container:
+		for segment: PackedVector2Array in _shape.get_topline_segments():
+			TerrainPolygon.add_topline_segment(nodes, segment, line, caps)
 
 
-func _build_outlines(style: TerrainPolygon.LineStyle) -> void:
+func _build_outlines(nodes: TerrainPolygon.NodeReuse, style: TerrainPolygon.LineStyle) -> void:
 	if outline_container == null:
 		return
 	
 	TerrainPolygon.add_outline(
-			outline_container, TerrainPolygon.get_closed_points(TerrainPolygon.ensure_clockwise(_shape.outer)), style
+			nodes, TerrainPolygon.get_closed_points(TerrainPolygon.ensure_clockwise(_shape.outer)), style
 	)
 	for hole: PackedVector2Array in _shape.holes:
 		TerrainPolygon.add_outline(
-				outline_container, TerrainPolygon.get_closed_points(TerrainPolygon.ensure_counter_clockwise(hole)),
-				style
+				nodes, TerrainPolygon.get_closed_points(TerrainPolygon.ensure_counter_clockwise(hole)), style
 		)
+
+
+func _draw_shadow() -> void:
+	var style: PolygonToplineStyle = get_topline_style()
+	if style:
+		_shadow.draw(shadow_container.get_canvas_item(), style.shadow_color, style.shadow_texture)
 
 
 func _style_changed() -> void:

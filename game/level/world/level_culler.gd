@@ -5,43 +5,34 @@ extends Node
 @export var frames_between_updates: int = 4
 
 var _objects: Array[Node2D] = []
+var _owners: Array[GameObject] = []
 var _visuals: Dictionary[GameObject, bool] = {}
-var _frame: int = 0
+var _visual_order: Array[GameObject] = []
+var _visuals_dirty: bool = false
+var _object_cursor: int = 0
+var _visual_cursor: int = 0
+var _full_pass: bool = false
 
 
 func _physics_process(_delta: float) -> void:
-	_frame += 1
-	if _frame % frames_between_updates != 0:
-		return
-	
-	var view: Rect2 = _visible_world_rect()
-	var living: Array[Node2D] = []
-	for object: Node2D in _objects:
-		if not is_instance_valid(object):
-			continue
-		
-		living.append(object)
-		var awake: bool = view.has_point(object.get_global_transform_with_canvas().origin)
-		if awake != (object.process_mode != Node.PROCESS_MODE_DISABLED):
-			_set_awake(object, awake)
-	
-	if living.size() != _objects.size():
-		_objects = living
-	
-	for object: GameObject in _visuals.keys():
-		var culled: bool = not view.intersects(_canvas_bounds(object))
-		if culled != _visuals.get(object):
-			_visuals.set(object, culled)
-			_apply_culled(object, culled)
+	var zoom: float = get_viewport().get_canvas_transform().get_scale().x
+	_update_objects(get_viewport().get_visible_rect().grow(margin * zoom))
+	_update_visuals(_visible_world_rect())
+	_full_pass = false
 
 
-func track(object: Node2D) -> void:
+func refresh() -> void:
+	_full_pass = true
+
+
+func track(object: Node2D, owner_object: GameObject = null) -> void:
 	var colliders: Array[CollisionObject2D] = _colliders_of(object)
 	for collider: CollisionObject2D in colliders:
 		if collider is StaticBody2D:
 			return
 	
 	_objects.append(object)
+	_owners.append(owner_object)
 	for collider: CollisionObject2D in colliders:
 		collider.disable_mode = CollisionObject2D.DISABLE_MODE_KEEP_ACTIVE
 
@@ -51,12 +42,61 @@ func track_visuals(object: GameObject) -> void:
 		return
 	
 	_visuals.set(object, false)
+	_visuals_dirty = true
 	object.tree_exiting.connect(_release.bind(object), CONNECT_ONE_SHOT)
+
+
+func _update_objects(view: Rect2) -> void:
+	var steps: int = mini(_steps(_objects.size()), _objects.size())
+	while steps > 0:
+		steps -= 1
+		if _object_cursor >= _objects.size():
+			_object_cursor = 0
+		if not is_instance_valid(_objects.get(_object_cursor)):
+			_objects.remove_at(_object_cursor)
+			_owners.remove_at(_object_cursor)
+			continue
+		
+		var object: Node2D = _objects.get(_object_cursor)
+		var awake: bool = _is_in_view(object, _owners.get(_object_cursor), view)
+		if awake != (object.process_mode != Node.PROCESS_MODE_DISABLED):
+			_set_awake(object, awake)
+		_object_cursor += 1
+
+
+func _is_in_view(object: Node2D, owner_object: GameObject, view: Rect2) -> bool:
+	if is_instance_valid(owner_object) and owner_object.game_root == object:
+		return view.intersects(_canvas_bounds(owner_object))
+	return view.has_point(object.get_global_transform_with_canvas().origin)
+
+
+func _update_visuals(view: Rect2) -> void:
+	if _visuals_dirty:
+		_visuals_dirty = false
+		_visual_order.assign(_visuals.keys())
+	
+	var count: int = _visual_order.size()
+	for i: int in mini(_steps(count), count):
+		var object: GameObject = _visual_order.get((_visual_cursor + i) % count)
+		var culled: bool = not view.intersects(_canvas_bounds(object))
+		if culled != _visuals.get(object):
+			_visuals.set(object, culled)
+			_apply_culled(object, culled)
+	
+	if count > 0:
+		_visual_cursor = (_visual_cursor + _steps(count)) % count
+
+
+func _steps(total: int) -> int:
+	if _full_pass:
+		return total
+	return ceili(float(total) / maxi(frames_between_updates, 1))
 
 
 func _release(object: GameObject) -> void:
 	_apply_culled(object, false)
 	_visuals.erase(object)
+	_visuals_dirty = true
 
 
 func _apply_culled(object: GameObject, culled: bool) -> void:

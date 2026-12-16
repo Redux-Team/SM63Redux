@@ -2,12 +2,17 @@ class_name LDViewportHandler
 extends LDHandler
 
 const AXIS_THRESHOLD: float = 0.92
+const CELL_SIZE: float = 256.0
+const MAX_CELLS: int = 64
+const BOUNDS_MARGIN: float = 1.0
 
 @export var input_surface: Control
 @export var camera_control: LDCameraControl
 @export var overlay: LDOverlay
 @export var touch_input: LDTouchInput
 @export var snap_size: float = 4.0
+
+var _indices: Dictionary[LevelLayer, PickIndex] = {}
 
 
 static func resize_cursor(screen_direction: Vector2) -> Control.CursorShape:
@@ -22,6 +27,10 @@ static func resize_cursor(screen_direction: Vector2) -> Control.CursorShape:
 func _setup() -> void:
 	input_surface.gui_input.connect(_on_gui_input)
 	editor.tool_handler.tool_changed.connect(_on_tool_changed.unbind(1))
+	editor.level_handler.level_opened.connect(_forget_indices)
+	editor.level_handler.area_changed.connect(_forget_indices.unbind(1))
+	editor.level_handler.structure_changed.connect(_prune_indices)
+	editor.history_handler.changed.connect(_forget_indices)
 
 
 func get_world_mouse() -> Vector2:
@@ -48,20 +57,50 @@ func snap(local_position: Vector2) -> Vector2:
 
 
 func pick(world_position: Vector2) -> GameObject:
-	var objects: Array[GameObject] = editor.level_handler.get_selectable_objects()
-	objects.reverse()
-	for object: GameObject in objects:
-		if object.has_flag(GameObject.Flag.SELECTABLE) and object.contains_point(world_position):
-			return object
+	var level: LDLevelHandler = editor.level_handler
+	var layers: Array[LevelLayer] = level.get_selectable_layers()
+	var live: Dictionary[Node, Array] = {}
+	for object: GameObject in editor.object_handler.selection.get_objects():
+		(live.get_or_add(object.get_parent(), []) as Array).append(object)
+	
+	if layers.has(level.active_layer):
+		var own: GameObject = _pick_in(level.active_layer, world_position, live)
+		if own:
+			return own
+	
+	for i: int in range(layers.size() - 1, -1, -1):
+		var layer: LevelLayer = layers.get(i)
+		if layer == level.active_layer:
+			continue
+		
+		var hit: GameObject = _pick_in(layer, world_position, live)
+		if hit:
+			return hit
 	
 	return null
 
 
 func objects_in_rect(world_rect: Rect2) -> Array[GameObject]:
 	var found: Array[GameObject] = []
-	for object: GameObject in editor.level_handler.get_selectable_objects():
-		if object.has_flag(GameObject.Flag.SELECTABLE) and _overlaps(object, world_rect):
-			found.append(object)
+	var live: Dictionary[GameObject, bool] = {}
+	for object: GameObject in editor.object_handler.selection.get_objects():
+		live.set(object, true)
+	
+	for layer: LevelLayer in editor.level_handler.get_selectable_layers():
+		var index: PickIndex = _index_of(layer)
+		var local_rect: Rect2 = layer.get_objects_root().get_global_transform().affine_inverse() * world_rect
+		for i: int in index.objects.size():
+			var object: GameObject = index.objects.get(i)
+			var rect: Rect2 = index.rects.get(i)
+			var moving: bool = live.has(object)
+			if not moving and not local_rect.intersects(rect):
+				continue
+			
+			if (
+					_is_pickable(object, layer)
+					and ((not moving and local_rect.encloses(rect)) or _overlaps(object, world_rect))
+			):
+				found.append(object)
 	
 	return found
 
@@ -82,10 +121,67 @@ func reset_cursor() -> void:
 	set_cursor(editor.tool_handler.active_tool.cursor)
 
 
+func _pick_in(layer: LevelLayer, world_position: Vector2, live: Dictionary[Node, Array]) -> GameObject:
+	var index: PickIndex = _index_of(layer)
+	var point: Vector2 = to_layer(layer, world_position)
+	var hits: PackedInt32Array = index.query(point)
+	for object: GameObject in live.get(layer.get_objects_root(), []):
+		var at: int = index.find(object, layer)
+		if at >= 0 and (object.shape or PickIndex.bounds_of(object).has_point(point)):
+			hits.append(at)
+	
+	hits.sort()
+	var previous: int = -1
+	for i: int in range(hits.size() - 1, -1, -1):
+		var at: int = hits.get(i)
+		if at == previous:
+			continue
+		
+		previous = at
+		var object: GameObject = index.objects.get(at)
+		if _is_pickable(object, layer) and object.contains_point(world_position):
+			return object
+	
+	return null
+
+
+func _index_of(layer: LevelLayer) -> PickIndex:
+	var index: PickIndex = _indices.get(layer)
+	if index == null:
+		index = PickIndex.new()
+		_indices.set(layer, index)
+	
+	var revision: int = editor.object_handler.revision
+	if index.revision != revision or index.count != layer.get_objects_root().get_child_count():
+		index.build(layer, revision)
+	
+	return index
+
+
+func _forget_indices() -> void:
+	_indices.clear()
+
+
+func _prune_indices() -> void:
+	for layer: LevelLayer in _indices.keys():
+		if layer.get_parent() != editor.level_handler.active_area:
+			_indices.erase(layer)
+
+
+func _is_pickable(object: GameObject, layer: LevelLayer) -> bool:
+	return (
+			is_instance_valid(object)
+			and object.get_parent() == layer.get_objects_root()
+			and object.visible
+			and object.has_flag(GameObject.Flag.SELECTABLE)
+	)
+
+
 func _overlaps(object: GameObject, world_rect: Rect2) -> bool:
-	if not world_rect.intersects(object.get_global_bounds()):
+	var bounds: Rect2 = object.get_global_bounds()
+	if not world_rect.intersects(bounds):
 		return false
-	if object.shape == null:
+	if object.shape == null or world_rect.encloses(bounds):
 		return true
 	
 	var box: PackedVector2Array = PackedVector2Array(
@@ -98,11 +194,7 @@ func _overlaps(object: GameObject, world_rect: Rect2) -> bool:
 	)
 	var to_world: Transform2D = object.get_global_transform()
 	var polygon: PolygonShape = object.shape as PolygonShape
-	var outlines: Array[PackedVector2Array] = (
-			TerrainPolygon.split_into_pieces(polygon.outer, polygon.holes)
-			if polygon
-			else object.get_outlines()
-	)
+	var outlines: Array[PackedVector2Array] = polygon.get_pieces() if polygon else object.get_outlines()
 	for outline: PackedVector2Array in outlines:
 		if not Geometry2D.intersect_polygons(box, to_world * outline).is_empty():
 			return true
@@ -121,3 +213,56 @@ func _on_gui_input(event: InputEvent) -> void:
 
 func _on_tool_changed() -> void:
 	reset_cursor()
+
+
+class PickIndex:
+	var revision: int = -1
+	var count: int = -1
+	var objects: Array[GameObject] = []
+	var rects: Array[Rect2] = []
+	var cells: Dictionary[Vector2i, Array] = {}
+	var large: Array = []
+	
+	
+	static func bounds_of(object: GameObject) -> Rect2:
+		return (object.transform * object.get_local_bounds()).grow(BOUNDS_MARGIN)
+	
+	
+	func build(layer: LevelLayer, at_revision: int) -> void:
+		revision = at_revision
+		count = layer.get_objects_root().get_child_count()
+		objects = layer.get_objects()
+		rects.clear()
+		cells.clear()
+		large.clear()
+		for i: int in objects.size():
+			var object: GameObject = objects.get(i)
+			var rect: Rect2 = bounds_of(object)
+			rects.append(rect)
+			var first: Vector2i = Vector2i((rect.position / CELL_SIZE).floor())
+			var last: Vector2i = Vector2i((rect.end / CELL_SIZE).floor())
+			if (last.x - first.x + 1) * (last.y - first.y + 1) > MAX_CELLS:
+				large.append(i)
+				continue
+			
+			for x: int in range(first.x, last.x + 1):
+				for y: int in range(first.y, last.y + 1):
+					(cells.get_or_add(Vector2i(x, y), []) as Array).append(i)
+	
+	
+	func find(object: GameObject, layer: LevelLayer) -> int:
+		if object.get_parent() != layer.get_objects_root():
+			return -1
+		
+		var at: int = object.get_index()
+		return at if at < objects.size() and objects.get(at) == object else objects.find(object)
+	
+	
+	func query(point: Vector2) -> PackedInt32Array:
+		var hits: PackedInt32Array = []
+		var members: Array = cells.get(Vector2i((point / CELL_SIZE).floor()), [])
+		for at: int in members + large:
+			if rects.get(at).has_point(point):
+				hits.append(at)
+		
+		return hits

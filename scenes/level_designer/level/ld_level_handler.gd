@@ -6,11 +6,8 @@ signal area_changed(area: LevelArea)
 signal layer_changed(layer: LevelLayer)
 signal structure_changed
 signal background_changed(area: LevelArea)
-signal spawn_changed
 
 const PLAYER_ID: StringName = &"player_mario"
-const SPAWN_ID: StringName = &"debug_spawn"
-const SPAWNS_KEY: String = "debug_spawns"
 const LAYER_PROPERTIES: Array[StringName] = [
 	&"layer_name",
 	&"distance",
@@ -38,6 +35,9 @@ const TAG_COLORS: Array[Color] = [
 @export var depth_duration: float = 0.2
 
 var areas: Array[LevelArea] = []
+var spawns: LDSpawns = LDSpawns.new(self)
+var groups: LDLayerGroups = LDLayerGroups.new(self)
+var depths: LDLayerDepths = LDLayerDepths.new(self)
 var active_area: LevelArea
 var active_layer: LevelLayer
 var level_name: String = ""
@@ -52,10 +52,10 @@ var modulation_enabled: bool = true:
 		modulation_enabled = value
 		refresh_layer_visuals()
 
-var solo_layer: LevelLayer = null
 
 var _visual_tween: Tween
 var _focus_distance: float = 0.0
+var _players: Dictionary[LevelArea, WeakRef] = {}
 
 
 static func build_areas(data: LevelData) -> Array[LevelArea]:
@@ -76,14 +76,7 @@ func _notification(what: int) -> void:
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if editor.is_shortcut(event, &"ld_layer_up"):
-		step_layer(1)
-	elif editor.is_shortcut(event, &"ld_layer_down"):
-		step_layer(-1)
-	else:
-		return
-	
-	get_viewport().set_input_as_handled()
+	editor.run_shortcuts(event, { &"ld_layer_up": step_layer.bind(1), &"ld_layer_down": step_layer.bind(-1) })
 
 
 func _setup() -> void:
@@ -99,6 +92,7 @@ func open(data: LevelData, built: Array[LevelArea] = []) -> void:
 	if active_area:
 		editor.world.remove_child(active_area)
 	_free_detached_areas()
+	_players.clear()
 	areas.clear()
 	active_area = null
 	active_layer = null
@@ -131,7 +125,6 @@ func set_active_area(area: LevelArea) -> void:
 		return
 	
 	if active_area:
-		_apply_solo(null)
 		editor.viewport_handler.store_view(active_area)
 		editor.world.remove_child(active_area)
 	
@@ -142,7 +135,7 @@ func set_active_area(area: LevelArea) -> void:
 	area_changed.emit(area)
 	var layer: LevelLayer = area.get_layer(area.active_layer)
 	set_active_layer(layer if layer else area.get_layers().front())
-	spawn_changed.emit()
+	spawns.changed.emit()
 
 
 func set_active_layer(layer: LevelLayer) -> void:
@@ -166,7 +159,7 @@ func refresh_layer_visuals(animate: bool = false) -> void:
 	if _visual_tween and _visual_tween.is_valid():
 		_visual_tween.kill()
 	
-	var duration: float = fade_duration if animate and Settings.ui.animations.current_value else 0.0
+	var duration: float = fade_duration if animate and LDUi.animates() else 0.0
 	if duration > 0.0:
 		_visual_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	
@@ -191,10 +184,6 @@ func refresh_layer_visuals(animate: bool = false) -> void:
 			continue
 		
 		_visual_tween.tween_property(layer, ^"tint", target, duration)
-
-
-func add_layer(behind: LevelLayer) -> void:
-	_add_layer_at(behind.index)
 
 
 func add_layer_in_front(layer: LevelLayer) -> void:
@@ -263,68 +252,30 @@ func duplicate_layer(layer: LevelLayer) -> void:
 	)
 
 
-func toggle_solo(layer: LevelLayer) -> void:
-	_apply_solo(null if solo_layer == layer else layer)
-	if solo_layer:
-		set_active_layer(layer)
+func get_selectable_layers() -> Array[LevelLayer]:
+	var layers: Array[LevelLayer] = [active_layer]
+	if not focus_enabled:
+		layers = active_area.get_layers()
+	return layers.filter(func(layer: LevelLayer) -> bool: return layer.is_effective_visible() and not layer.locked)
 
 
 func get_selectable_objects() -> Array[GameObject]:
-	if focus_enabled:
-		var own: Array[GameObject] = []
-		if active_layer.is_effective_visible() and not active_layer.locked:
-			own = active_layer.get_objects()
-		return own
+	var objects: Array[GameObject] = []
+	for layer: LevelLayer in get_selectable_layers():
+		objects.append_array(layer.get_objects())
 	
-	return active_area.get_all_objects().filter(
-			func(object: GameObject) -> bool:
-				var layer: LevelLayer = active_area.get_layer_of(object)
-				return layer.is_effective_visible() and not layer.locked
-	)
-
-
-func get_spawns(area: LevelArea = active_area) -> Array[GameObject]:
-	return area.get_all_objects().filter(func(object: GameObject) -> bool: return object.id == SPAWN_ID)
-
-
-func get_active_spawn(area: LevelArea = active_area) -> GameObject:
-	var spawns: Dictionary = editor_state.get(SPAWNS_KEY, {})
-	var spawn_uuid: String = spawns.get(String(area.uuid), "")
-	var object: GameObject = area.find_object(spawn_uuid) if not spawn_uuid.is_empty() else null
-	return object if object and object.id == SPAWN_ID else null
-
-
-func set_active_spawn(spawn: GameObject) -> void:
-	var spawns: Dictionary = editor_state.get_or_add(SPAWNS_KEY, {})
-	if spawn:
-		spawns[String(active_area.uuid)] = String(spawn.uuid)
-	else:
-		spawns.erase(String(active_area.uuid))
-	spawn_changed.emit()
-
-
-func step_spawn(direction: int) -> void:
-	var spawns: Array[GameObject] = get_spawns()
-	var at: int = clampi(spawns.find(get_active_spawn()) + 1 + direction, 0, spawns.size())
-	set_active_spawn(spawns[at - 1] if at > 0 else null)
-
-
-func get_spawn_label(spawn: GameObject) -> String:
-	if spawn == null:
-		return "Player Start"
-	
-	var spawn_name: String = spawn.get_value(&"spawn_name")
-	if not spawn_name.is_empty():
-		return spawn_name
-	return "Spawn %d" % (get_spawns().find(spawn) + 1)
+	return objects
 
 
 func get_anchor_layer(area: LevelArea = active_area) -> LevelLayer:
-	for object: GameObject in area.get_all_objects():
-		if object.unique and object.id == PLAYER_ID:
-			return area.get_layer_of(object)
+	var known: WeakRef = _players.get(area)
+	var player: GameObject = known.get_ref() as GameObject if known else null
+	if player == null or not area.is_ancestor_of(player):
+		player = _find_player(area)
+		_players.set(area, weakref(player))
 	
-	return area.get_layer(0)
+	var layer: LevelLayer = area.get_layer_of(player) if player else null
+	return layer if layer else area.get_layer(0)
 
 
 func get_layer_label(layer: LevelLayer, use_name: bool = true) -> String:
@@ -357,100 +308,55 @@ func remove_layer(layer: LevelLayer) -> void:
 
 
 func move_layer(layer: LevelLayer, direction: int) -> void:
-	var layers: Array[LevelLayer] = active_area.get_layers()
-	var at: int = layers.find(layer) + direction
-	if at < 0 or at >= layers.size():
-		return
-	
-	var other: LevelLayer = layers[at]
-	(
-			editor.history_handler.create("Move Layer")
-			.do(_swap_layers.bind(active_area, layer, other))
-			.undo(_swap_layers.bind(active_area, layer, other))
-			.commit()
-	)
+	var other: LevelLayer = get_neighbour(layer, direction)
+	if other:
+		move_layers([layer], other, direction > 0, layer.group)
 
 
-func get_layer_group(group: StringName, area: LevelArea = active_area) -> Dictionary:
-	for entry: Dictionary in area.layer_groups:
-		if entry.get("uuid") == group:
-			return entry
-	
-	return {}
-
-
-func get_group_members(group: StringName, area: LevelArea = active_area) -> Array[LevelLayer]:
-	return area.get_layers().filter(func(layer: LevelLayer) -> bool: return layer.group == group)
-
-
-func group_layer(layer: LevelLayer) -> StringName:
-	var group: StringName = StringName(Packer.generate_uuid())
-	var layout: Dictionary = _capture_layout(active_area)
-	(layout["groups"] as Array).append({ "uuid": group, "name": "Group %d" % (active_area.layer_groups.size() + 1) })
-	(layout["membership"] as Dictionary)[layer] = group
-	_commit_layout("Group Layer", layout)
-	return group
-
-
-func ungroup_layers(group: StringName) -> void:
-	var layout: Dictionary = _capture_layout(active_area)
-	layout["groups"] = (layout["groups"] as Array).filter(
-			func(entry: Dictionary) -> bool: return entry.get("uuid") != group
-	)
-	var membership: Dictionary = layout["membership"]
-	for layer: LevelLayer in membership:
-		if membership[layer] == group:
-			membership[layer] = &""
-	_commit_layout("Ungroup Layers", layout)
-
-
-func set_layer_group_property(group: StringName, property: StringName, value: Variant) -> void:
-	if (
-			get_layer_group(group).get(property) == value
-			or (property == &"enabled" and not value and group_contains_anchor(group))
-	):
-		return
-	
-	var layout: Dictionary = _capture_layout(active_area)
-	for entry: Dictionary in layout["groups"]:
-		if entry.get("uuid") == group:
-			entry[property] = value
-	_commit_layout("Edit Layer Group %s" % String(property).capitalize(), layout, UndoRedo.MERGE_ENDS)
-
-
-func group_contains_anchor(group: StringName) -> bool:
-	return get_group_members(group).has(get_anchor_layer())
+func can_move_layer(layer: LevelLayer, direction: int) -> bool:
+	var other: LevelLayer = get_neighbour(layer, direction)
+	return other != null and can_move_layers([layer], other, direction > 0, layer.group)
 
 
 func move_layers(moved: Array[LevelLayer], target: LevelLayer, in_front: bool, group: StringName) -> void:
-	if moved.has(target) or (moved.has(get_anchor_layer()) and get_layer_group(group).get("is_decoration", false)):
-		return
-	
-	var layout: Dictionary = _capture_layout(active_area)
-	var order: Array[LevelLayer] = layout["order"]
-	for layer: LevelLayer in moved:
-		order.erase(layer)
-	var at: int = order.find(target) + (1 if in_front else 0)
-	for i: int in moved.size():
-		order.insert(at + i, moved[i])
-		(layout["membership"] as Dictionary)[moved[i]] = group
-	_commit_layout("Move Layers", layout)
+	var layout: Dictionary = _moved_layout(moved, target, in_front, group)
+	if not layout.is_empty():
+		commit_layout("Move Layers", layout, UndoRedo.MERGE_DISABLE, moved)
+
+
+func can_move_layers(moved: Array[LevelLayer], target: LevelLayer, in_front: bool, group: StringName) -> bool:
+	var layout: Dictionary = _moved_layout(moved, target, in_front, group)
+	return not layout.is_empty() and depths.solve(layout, moved).get("valid")
 
 
 func set_layer_property(layer: LevelLayer, property: StringName, value: Variant) -> void:
+	if property == &"distance":
+		var span: Vector2 = depths.distance_range(layer)
+		value = clampf(value, span.x, span.y)
+	var current: Variant = layer.get(property)
 	if (
 			not LAYER_PROPERTIES.has(property)
-			or layer.get(property) == value
+			or current == value
+			or (current is float and value is float and is_equal_approx(current, value))
 			or (property == &"enabled" and not value and layer == get_anchor_layer())
 	):
 		return
 	
-	(
+	if property == &"is_decoration" and not value and not depths.can_be_ground(layer):
+		SFX.play(SFX.LD_DENY)
+		return
+	
+	var action: LDHistoryHandler.Action = (
 			editor.history_handler.create("Edit Layer %s" % String(property).capitalize(), UndoRedo.MERGE_ENDS)
 			.do(_set_layer_property.bind(layer, property, value))
 			.undo(_set_layer_property.bind(layer, property, layer.get(property)))
-			.commit()
 	)
+	if property == &"is_decoration" and value:
+		var span: Vector2 = depths.distance_range(layer)
+		var fitted: float = clampf(layer.distance, span.x, span.y)
+		action.do(_set_layer_property.bind(layer, &"distance", fitted))
+		action.undo(_set_layer_property.bind(layer, &"distance", layer.distance))
+	action.commit()
 
 
 func set_background(area: LevelArea, data: Dictionary, action_name: String = "Edit Background", merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE) -> void:
@@ -525,8 +431,13 @@ func dismantle() -> void:
 
 
 func _add_layer_at(index: int) -> void:
+	var data: LayerData = LayerData.create(index)
+	var bounds: Vector2 = depths.bounds_at(index)
+	if bounds.x > LDLayerDepths.SLACK or bounds.y < -LDLayerDepths.SLACK:
+		data.is_decoration = true
+		data.distance = clampf(0.0, bounds.x, bounds.y)
 	var layer: LevelLayer = LevelLayer.new()
-	layer.apply_data(LayerData.create(index))
+	layer.apply_data(data)
 	var shifted: Array[LevelLayer] = active_area.get_layers().filter(
 			func(each: LevelLayer) -> bool: return each.index >= index
 	)
@@ -550,7 +461,7 @@ func _set_focus_distance(focus: float) -> void:
 		layer.focus_distance = focus
 
 
-func _capture_layout(area: LevelArea) -> Dictionary:
+func capture_layout(area: LevelArea = active_area) -> Dictionary:
 	var membership: Dictionary = {}
 	for layer: LevelLayer in area.get_layers():
 		membership[layer] = layer.group
@@ -562,13 +473,38 @@ func _capture_layout(area: LevelArea) -> Dictionary:
 	}
 
 
-func _commit_layout(action_name: String, layout: Dictionary, merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE) -> void:
-	(
+func commit_layout(action_name: String, layout: Dictionary, merge: UndoRedo.MergeMode = UndoRedo.MERGE_DISABLE, moved: Array[LevelLayer] = []) -> void:
+	var solved: Dictionary = depths.solve(layout, moved)
+	if not solved.get("valid"):
+		SFX.play(SFX.LD_DENY)
+		return
+	
+	var action: LDHistoryHandler.Action = (
 			editor.history_handler.create(action_name, merge)
 			.do(_apply_layout.bind(active_area, layout))
-			.undo(_apply_layout.bind(active_area, _capture_layout(active_area)))
-			.commit()
+			.undo(_apply_layout.bind(active_area, capture_layout(active_area)))
 	)
+	var distances: Dictionary = solved.get("distances")
+	for layer: LevelLayer in distances:
+		action.do(_set_layer_property.bind(layer, &"distance", distances.get(layer)))
+		action.undo(_set_layer_property.bind(layer, &"distance", layer.distance))
+	action.commit()
+
+
+func _moved_layout(moved: Array[LevelLayer], target: LevelLayer, in_front: bool, group: StringName) -> Dictionary:
+	if moved.has(target) or (moved.has(get_anchor_layer()) and groups.get_data(group).get("is_decoration", false)):
+		return {}
+	
+	var layout: Dictionary = capture_layout(active_area)
+	var order: Array[LevelLayer] = layout.get("order")
+	var membership: Dictionary = layout.get("membership")
+	for layer: LevelLayer in moved:
+		order.erase(layer)
+	var at: int = order.find(target) + (1 if in_front else 0)
+	for i: int in moved.size():
+		order.insert(at + i, moved.get(i))
+		membership.set(moved.get(i), group)
+	return layout
 
 
 func _apply_layout(area: LevelArea, layout: Dictionary) -> void:
@@ -590,16 +526,6 @@ func _apply_layout(area: LevelArea, layout: Dictionary) -> void:
 	structure_changed.emit()
 
 
-func _apply_solo(layer: LevelLayer) -> void:
-	solo_layer = layer
-	if active_area:
-		for each: LevelLayer in active_area.get_layers():
-			each.soloed_out = layer != null and each != layer
-	
-	refresh_layer_visuals()
-	structure_changed.emit()
-
-
 func _follow_selection() -> void:
 	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
 	if focus_enabled or objects.is_empty():
@@ -615,6 +541,15 @@ func _apply_background(area: LevelArea, data: Dictionary) -> void:
 	if area == active_area:
 		background.apply_data(data)
 	background_changed.emit(area)
+
+
+func _find_player(area: LevelArea) -> GameObject:
+	for layer: LevelLayer in area.get_layers():
+		for object: GameObject in layer.get_objects():
+			if object.unique and object.id == PLAYER_ID:
+				return object
+	
+	return null
 
 
 func _ensure_player(area: LevelArea) -> void:
@@ -655,14 +590,6 @@ func _shift_layers(area: LevelArea, layers: Array[LevelLayer], amount: int) -> v
 func _place_area(area: LevelArea, at: int) -> void:
 	areas.erase(area)
 	areas.insert(at, area)
-	structure_changed.emit()
-
-
-func _swap_layers(area: LevelArea, first: LevelLayer, second: LevelLayer) -> void:
-	var index: int = first.index
-	first.index = second.index
-	second.index = index
-	area.sort_layers()
 	structure_changed.emit()
 
 

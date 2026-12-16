@@ -1,7 +1,6 @@
 class_name LDLayerRail
 extends LDComponent
 
-const ROW_CLASS: String = "ListRow"
 const ADD_ICON_SIZE: int = 10
 const ANCHOR_ICON_SIZE: int = 18
 const GROUP_CLASS: String = "GroupRow"
@@ -14,9 +13,6 @@ const START_ROTATION: float = -0.06
 const DOCK_WIDTH: float = 440.0
 const DOCK_MIN_LEFT: float = 60.0
 const DOCK_SHADOW: float = 3.0
-const MARKER_COLOR: Color = Color("#6496ed")
-const MARKER_HEIGHT: float = 2.0
-const PREVIEW_ALPHA: float = 0.85
 
 @export var rail: Control
 @export var scroll: ScrollContainer
@@ -29,32 +25,27 @@ const PREVIEW_ALPHA: float = 0.85
 var _group: ButtonGroup = ButtonGroup.new()
 var _tween: Tween
 var _shown: bool = false
-var _marker: ColorRect
-
-
-func _process(_delta: float) -> void:
-	if not rail.get_viewport().gui_is_dragging():
-		_marker.visible = false
-		set_process(false)
+var _queued: bool = false
+var _stale: bool = false
+var _chips: Dictionary[LevelLayer, Button] = {}
+var _group_chips: Dictionary[StringName, Button] = {}
+var _anchor: LevelLayer
+var _marker: LDDropMarker
 
 
 func _setup() -> void:
 	var level: LDLevelHandler = editor.level_handler
 	var interface: LDInterfaceHandler = editor.interface_handler
-	level.layer_changed.connect(_rebuild.unbind(1))
-	level.structure_changed.connect(_rebuild)
-	panel.selection_changed.connect(_rebuild)
+	level.layer_changed.connect(_queue_refresh.unbind(1))
+	level.structure_changed.connect(_queue_refresh.bind(true))
+	panel.selection_changed.connect(_queue_refresh)
+	editor.object_handler.objects_changed.connect(_queue_refresh)
 	interface.panel_changed.connect(_refresh_visibility.unbind(1))
 	interface.window.closing.connect(_refresh_visibility)
 	panel_rail.item_rect_changed.connect(_place)
 	rail.visible = false
-	_marker = ColorRect.new()
-	_marker.top_level = true
-	_marker.color = MARKER_COLOR
-	_marker.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	_marker.visible = false
+	_marker = LDDropMarker.new()
 	rail.add_child(_marker)
-	set_process(false)
 	_sync_dock.call_deferred()
 
 
@@ -73,14 +64,42 @@ func _refresh_visibility() -> void:
 	_animate(shown)
 
 
+func _queue_refresh(rebuild: bool = false) -> void:
+	if not _shown:
+		return
+	
+	_stale = _stale or rebuild
+	if not _queued:
+		_queued = true
+		_flush.call_deferred()
+
+
+func _flush() -> void:
+	var level: LDLevelHandler = editor.level_handler
+	_queued = false
+	if _stale or not _chips.has(level.active_layer) or level.get_anchor_layer() != _anchor:
+		_rebuild()
+		return
+	
+	var editing: StringName = panel.get_selected_group()
+	for layer: LevelLayer in _chips:
+		(_chips.get(layer) as Button).button_pressed = editing.is_empty() and layer == level.active_layer
+	for group: StringName in _group_chips:
+		(_group_chips.get(group) as Button).button_pressed = editing == group
+
+
 func _rebuild() -> void:
 	var level: LDLevelHandler = editor.level_handler
+	_stale = false
 	if not _shown or level.active_area == null:
 		return
 	
-	LD.clear(chips)
+	LDUi.clear(chips)
+	_chips.clear()
+	_group_chips.clear()
 	var layers: Array[LevelLayer] = level.active_area.get_layers()
 	layers.reverse()
+	_anchor = level.get_anchor_layer()
 	var editing: StringName = panel.get_selected_group()
 	var listed: Array[StringName] = []
 	for layer: LevelLayer in layers:
@@ -105,7 +124,7 @@ func _rebuild() -> void:
 	add.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	add.add_theme_constant_override(&"icon_max_width", ADD_ICON_SIZE)
 	add.pressed.connect(func() -> void: level.add_layer_in_front(level.active_layer))
-	GDSS.add_class(add, ROW_CLASS)
+	GDSS.add_class(add, LDStyle.LIST_ROW)
 	Tooltip.set_text(add, "New Layer", Tooltip.Placement.LEFT)
 	chips.add_child(add)
 	scroll.custom_minimum_size.y = minf(chips.get_combined_minimum_size().y, dock_area.size.y - _chrome().y)
@@ -116,7 +135,7 @@ func _rebuild() -> void:
 func _group_chip(group: StringName, active: bool) -> Button:
 	var level: LDLevelHandler = editor.level_handler
 	var chip: Button = Button.new()
-	chip.text = String(level.get_layer_group(group).get("name", "Group"))
+	chip.text = String(level.groups.get_data(group).get("name", "Group"))
 	chip.icon = (panel.group_button as Button).icon
 	chip.toggle_mode = true
 	chip.button_group = _group
@@ -128,6 +147,7 @@ func _group_chip(group: StringName, active: bool) -> Button:
 	chip.focus_mode = Control.FOCUS_NONE
 	chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	chip.pressed.connect(panel.edit_group.bind(group))
+	_group_chips.set(group, chip)
 	GDSS.set_classes(chip, PackedStringArray(["EditorButton", GROUP_CLASS]))
 	Tooltip.set_text(chip, "Edit group", Tooltip.Placement.LEFT)
 	return chip
@@ -143,23 +163,17 @@ func _indent(chip: Button) -> Control:
 
 func _chip(layer: LevelLayer, active: bool) -> Button:
 	var level: LDLevelHandler = editor.level_handler
-	var chip: Button = Button.new()
+	var chip: Button = LDUi.list_row(active, panel.edit_layer.bind(layer), _group)
 	chip.text = level.get_layer_label(layer)
-	chip.toggle_mode = true
-	chip.button_group = _group
-	chip.set_pressed_no_signal(active)
 	chip.clip_text = true
 	chip.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	chip.custom_minimum_size.x = CHIP_WIDTH
-	chip.focus_mode = Control.FOCUS_NONE
-	chip.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	chip.modulate.a = 1.0 if layer.is_effective_visible() else 0.45
-	chip.pressed.connect(panel.edit_layer.bind(layer))
+	_chips.set(layer, chip)
 	chip.set_drag_forwarding(
 			_get_drag_data.bind(chip, layer), _can_drop_data.bind(chip, layer), _drop_data.bind(chip, layer)
 	)
-	GDSS.add_class(chip, ROW_CLASS)
-	if layer == level.get_anchor_layer():
+	if layer == _anchor:
 		Tooltip.set_text(chip, "Mario is on this layer", Tooltip.Placement.LEFT)
 		chip.icon = ObjectRegistry.get_entry(LDLevelHandler.PLAYER_ID).icon
 		chip.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
@@ -189,7 +203,7 @@ func _animate(shown: bool) -> void:
 		rail.rotation = START_ROTATION
 		rail.modulate = Color.TRANSPARENT
 	
-	var duration: float = DURATION if Settings.ui.animations.current_value else 0.0
+	var duration: float = LDUi.duration(DURATION)
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_tween.tween_property(rail, ^"scale", Vector2.ONE * (1.0 if shown else START_RATIO), duration)
 	_tween.tween_property(rail, ^"rotation", 0.0 if shown else -START_ROTATION, duration)
@@ -227,32 +241,18 @@ func _chrome() -> Vector2:
 
 
 func _get_drag_data(_at: Vector2, chip: Button, layer: LevelLayer) -> Variant:
-	var preview: Button = Button.new()
-	preview.text = chip.text
-	preview.custom_minimum_size = chip.size
-	preview.position = -chip.size / 2.0
-	preview.button_pressed = true
-	preview.toggle_mode = true
-	preview.modulate.a = PREVIEW_ALPHA
-	GDSS.add_class(preview, ROW_CLASS)
-	var holder: Control = Control.new()
-	holder.add_child(preview)
-	chip.set_drag_preview(holder)
+	chip.set_drag_preview(LDUi.drag_preview(chip))
 	return { "rail_layer": layer }
 
 
 func _can_drop_data(at: Vector2, data: Variant, chip: Button, layer: LevelLayer) -> bool:
 	var dragged: LevelLayer = _dragged(data)
-	if dragged == null or dragged == layer:
+	var in_front: bool = at.y < chip.size.y / 2.0
+	if dragged == null or not editor.level_handler.can_move_layers([dragged], layer, in_front, layer.group):
 		_marker.visible = false
 		return false
 	
-	var rect: Rect2 = chip.get_global_rect()
-	var above: bool = at.y < chip.size.y / 2.0
-	_marker.global_position = Vector2(rect.position.x, (rect.position.y if above else rect.end.y) - MARKER_HEIGHT / 2.0)
-	_marker.size = Vector2(rect.size.x, MARKER_HEIGHT)
-	_marker.visible = true
-	set_process(true)
+	_marker.show_line(chip.get_global_rect(), not in_front)
 	return true
 
 

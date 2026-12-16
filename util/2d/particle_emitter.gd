@@ -11,6 +11,7 @@ extends CPUParticles2D
 @export_custom(PROPERTY_HINT_GROUP_ENABLE, "Animated") var animated: bool:
 	set(a):
 		animated = a
+		set_process(a)
 		notify_property_list_changed()
 @export var sprite_frames: SpriteFrames
 @export var animation: StringName = &"default"
@@ -22,6 +23,7 @@ var _authored_amount: int = 0
 
 
 func _ready() -> void:
+	set_process(animated)
 	if one_shot and free_on_finish:
 		finished.connect(func() -> void:
 				queue_free()

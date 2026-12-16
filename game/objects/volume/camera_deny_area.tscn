@@ -43,7 +43,6 @@ outline_container = NodePath("Outlines")
 topline_container = NodePath("Toplines")
 
 [node name="Fill" type="Polygon2D" parent="Editor/Surface" unique_id=1842927560]
-clip_children = 2
 texture_repeat = 2
 color = Color(0.88, 0.2376, 0.2376, 0.33)
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)

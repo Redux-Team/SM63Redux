@@ -8,6 +8,7 @@ const GRAVITY_BASELINE: float = 15.0
 const RIDER_TORQUE_SCALE: float = 1.15
 const SETTLED_ANGLE: float = 1.0
 const DRAG_SPEED_SCALE: float = 0.076 * 32.0
+const REST_EPSILON: float = 0.0001
 
 @export var ride_area: RideArea
 @export var static_body: StaticBody2D
@@ -21,6 +22,10 @@ static func get_gravity_of(entity: Entity) -> float:
 	
 	var gravity: GravityComponent = entity.get_component(GravityComponent) as GravityComponent
 	return gravity.get_effective_strength() if gravity else 0.0
+
+
+func _on_init() -> void:
+	ride_area.area_entered.connect(_wake)
 
 
 func _physics_process(_delta: float) -> void:
@@ -50,3 +55,12 @@ func _physics_process(_delta: float) -> void:
 		_angular_velocity = lerpf(_angular_velocity, 0.0, LERP_FACTOR)
 	
 	static_body.constant_linear_velocity.x = pivot.rotation_degrees * DRAG_SPEED_SCALE
+	if ride_area.bodies.is_empty() and absf(pivot.rotation) < REST_EPSILON and absf(_angular_velocity) < REST_EPSILON:
+		pivot.rotation = 0.0
+		_angular_velocity = 0.0
+		static_body.constant_linear_velocity.x = 0.0
+		set_physics_process(false)
+
+
+func _wake(_area: Area2D) -> void:
+	set_physics_process(true)

@@ -230,12 +230,17 @@ func _apply_distance() -> void:
 			/ scale_from_distance(focus_distance)
 	)
 	var half_view: Vector2 = get_viewport_rect().size / 2.0 if is_inside_tree() else Vector2.ZERO
+	var was_fixed: bool = _parallax.ignore_camera_scroll
 	_parallax.scroll_scale = factor
 	_parallax.scroll_offset = (Vector2.ONE - factor) * half_view
 	_objects_root.scale = factor
 	var screen_offset: Vector2 = _parallax.screen_offset
 	_parallax.screen_offset = screen_offset + Vector2.ONE
 	_parallax.screen_offset = screen_offset
+	_parallax.ignore_camera_scroll = factor == Vector2.ONE
+	var camera: Camera2D = get_viewport().get_camera_2d() if is_inside_tree() else null
+	if was_fixed and not _parallax.ignore_camera_scroll and camera:
+		camera.force_update_scroll()
 
 
 func _apply_visibility() -> void:

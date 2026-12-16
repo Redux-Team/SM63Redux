@@ -124,7 +124,6 @@ outline_container = NodePath("Outlines")
 topline_container = NodePath("Toplines")
 
 [node name="Fill" type="Polygon2D" parent="Shape/Surface" unique_id=243487414]
-clip_children = 2
 texture_repeat = 2
 texture = ExtResource("9_bgwje")
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)

@@ -12,6 +12,7 @@ const SHADER: Shader = preload("uid://wxepa6euigw5")
 	set(t):
 		tint = t
 		_refresh()
+@export var back_buffer: BackBufferCopy
 
 var _blur_material: ShaderMaterial
 
@@ -46,5 +47,7 @@ func _refresh() -> void:
 	if Engine.is_editor_hint() or not is_inside_tree():
 		return
 	var blurred: bool = strength > 0.01
+	if back_buffer != null:
+		back_buffer.copy_mode = BackBufferCopy.COPY_MODE_VIEWPORT if blurred else BackBufferCopy.COPY_MODE_DISABLED
 	material = _blur_material if blurred else null
 	color = tint

@@ -1,29 +1,45 @@
 class_name LDSpawnNavigation
-extends LDComponent
+extends LDNavigator
 
-@export var previous_button: BaseButton
-@export var next_button: BaseButton
-@export var spawn_label: Label
+var _spawns: Array[GameObject] = []
+var _active: GameObject
 
 
 func _setup() -> void:
-	var level: LDLevelHandler = editor.level_handler
-	LD.bind_button(previous_button, level.step_spawn.bind(-1))
-	LD.bind_button(next_button, level.step_spawn.bind(1))
-	level.spawn_changed.connect(_refresh)
+	super()
+	editor.level_handler.spawns.changed.connect(_refresh)
 	editor.object_handler.objects_changed.connect(_refresh)
 
 
 func _refresh() -> void:
-	var level: LDLevelHandler = editor.level_handler
-	if level.active_area == null:
+	if not _is_ready():
 		return
 	
-	var spawns: Array[GameObject] = level.get_spawns()
-	var active: GameObject = level.get_active_spawn()
-	for spawn: GameObject in spawns:
-		spawn.get_node(^"Editor/Marker").visible = spawn != active
-		spawn.get_node(^"Editor/Mario").visible = spawn == active
-	spawn_label.text = level.get_spawn_label(active)
-	LD.set_disabled(previous_button, active == null)
-	LD.set_disabled(next_button, spawns.is_empty() or active == spawns.back())
+	var spawns: LDSpawns = editor.level_handler.spawns
+	_spawns = spawns.get_all()
+	_active = spawns.find_active(_spawns)
+	super()
+	for spawn: GameObject in _spawns:
+		var debug_spawn: DebugSpawn = spawn as DebugSpawn
+		if debug_spawn:
+			debug_spawn.set_active(spawn == _active)
+
+
+func _step(direction: int) -> void:
+	editor.level_handler.spawns.step(direction)
+
+
+func _is_ready() -> bool:
+	return editor.level_handler.active_area != null
+
+
+func _get_label() -> String:
+	return editor.level_handler.spawns.get_label(_active, _spawns)
+
+
+func _at_start() -> bool:
+	return _active == null
+
+
+func _at_end() -> bool:
+	return _spawns.is_empty() or _active == _spawns.back()

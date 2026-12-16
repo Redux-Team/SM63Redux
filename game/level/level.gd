@@ -13,7 +13,7 @@ enum Context {
 	PLAYTEST,
 }
 
-const ATTACH_BATCH: int = 64
+const ATTACH_BUDGET_USEC: int = 6000
 const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
 
 @export var world: Node2D
@@ -132,7 +132,7 @@ func is_time_stopped() -> bool:
 
 
 func load_data(data: LevelData, area_uuid: StringName = &"") -> void:
-	if not Singleton.defer_threaded(prepare.bind(data, area_uuid), attach):
+	if not Threaded.defer(prepare.bind(data, area_uuid), attach, get_tree()):
 		prepare(data, area_uuid)
 		attach(0)
 
@@ -159,14 +159,17 @@ func prepare(data: LevelData, area_uuid: StringName = &"") -> void:
 			_pending_layers.append(layer)
 
 
-func attach(batch: int = ATTACH_BATCH) -> void:
+func attach(budget_usec: int = ATTACH_BUDGET_USEC) -> void:
 	world.process_mode = Node.PROCESS_MODE_DISABLED
 	world.add_child(_area)
 	background.apply_data(_area_data.background)
+	var start: int = Time.get_ticks_usec()
 	for i: int in _pending.size():
-		_pending_layers[i].get_objects_root().add_child(_pending[i])
-		if batch > 0 and i % batch == batch - 1:
+		var layer: LevelLayer = _pending_layers.get(i)
+		layer.get_objects_root().add_child(_pending.get(i))
+		if budget_usec > 0 and Time.get_ticks_usec() - start > budget_usec:
 			await get_tree().process_frame
+			start = Time.get_ticks_usec()
 	
 	_pending.clear()
 	_pending_layers.clear()
@@ -176,6 +179,7 @@ func attach(batch: int = ATTACH_BATCH) -> void:
 			_player = object.game_root
 		else:
 			_track(object)
+	culler.refresh()
 	
 	if _player:
 		_apply_spawn_override()
@@ -204,7 +208,22 @@ func respawn(old: GameObject, data: ObjectData, drops_rewards: bool = false) -> 
 
 func dismantle() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
-	await Teardown.free_nodes(_area.get_all_objects() if _area else [], get_tree())
+	var objects: Array[GameObject] = []
+	if _area:
+		objects = _area.get_all_objects()
+	objects.reverse()
+	await Teardown.free_nodes(objects, get_tree())
+
+
+func track_spawned(entity: Entity) -> void:
+	if not entity.cull_when_offscreen or _area == null:
+		return
+	
+	var layer: LevelLayer = _area.get_layer_of(entity)
+	if layer and layer.is_effective_decoration():
+		return
+	
+	culler.track(entity)
 
 
 func get_level_name() -> String:
@@ -269,7 +288,7 @@ func _track(object: GameObject) -> void:
 		return
 	
 	if object.game_root is Node2D:
-		culler.track(object.game_root)
+		culler.track(object.game_root, object)
 
 
 func _apply_spawn_override() -> void:
@@ -306,8 +325,11 @@ func _attach_silhouettes() -> void:
 
 
 func _is_in_front(object: GameObject) -> bool:
-	var objects: Array[GameObject] = _area.get_all_objects()
-	return objects.find(object) > objects.find(_player.object)
+	var layer: LevelLayer = _area.get_layer_of(object)
+	var player_layer: LevelLayer = _area.get_layer_of(_player.object)
+	if layer != player_layer:
+		return layer.get_index() > player_layer.get_index()
+	return object.get_index() > _player.object.get_index()
 
 
 func _renders_silhouette(layer: LevelLayer) -> bool:

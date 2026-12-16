@@ -5,12 +5,13 @@ signal panel_changed(panel: LDPanel)
 
 const DESKTOP_SCALE: float = 0.8
 const TOUCH_SCALE: float = 1.0
-const SIZE_SCALES: PackedFloat32Array = [0.0, 0.8, 1.0, 1.25]
 
 @export var hud: Control
 @export var window: LDWindow
+@export var exit_button: BaseButton
 
 var current_panel: LDPanel
+var settings_open: bool = false
 
 
 func _enter_tree() -> void:
@@ -31,15 +32,12 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _setup() -> void:
 	window.closed.connect(_on_window_closed)
-	Settings.level_designer.layout_changed.connect(_rescale)
+	LDUi.bind_button(exit_button, editor.quit_to_title)
+	Singleton.input_emulation_changed.connect(_rescale)
 	_rescale()
 
 
 func get_ui_scale() -> float:
-	var picked: float = SIZE_SCALES.get(Settings.level_designer.ui_size.current_value)
-	if picked > 0.0:
-		return picked
-	
 	return TOUCH_SCALE if Device.is_mobile() else DESKTOP_SCALE
 
 
@@ -49,7 +47,9 @@ func show_panel(panel: LDPanel) -> void:
 	
 	current_panel = panel
 	panel.fit_view()
-	window.show_view(panel.view, panel.get_title(), panel.window_scale, panel.dim_backdrop, panel.presentation)
+	window.show_view(
+			panel.view, panel.get_title(), panel.window_scale, panel.dim_backdrop, panel.presentation, panel.rail_focus
+	)
 	panel._on_open()
 	panel_changed.emit(panel)
 
@@ -66,7 +66,7 @@ func toggle_panel(panel: LDPanel) -> void:
 
 
 func is_panel_open() -> bool:
-	return window.is_open()
+	return window.is_open() or settings_open
 
 
 func _on_window_closed() -> void:

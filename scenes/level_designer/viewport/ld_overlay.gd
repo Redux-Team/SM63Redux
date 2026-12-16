@@ -8,7 +8,7 @@ const SEMISOLID_HINT: Color = Color(1.0, 0.82, 0.25, 0.9)
 const SEMISOLID_HINT_WIDTH: float = 3.0
 
 @export var canvas: Control
-@export var selection_color: Color = Color("6496ed")
+@export var selection_color: Color = LDStyle.ACCENT
 @export var highlight: LDHighlight
 @export var polygon_selected_outline: Color = Color.WHITE
 @export var polygon_selected_fill: Color = Color(1.0, 1.0, 1.0, 0.15)
@@ -16,6 +16,9 @@ const SEMISOLID_HINT_WIDTH: float = 3.0
 @export var hover_tint_min: float = 0.06
 @export var hover_tint_max: float = 0.22
 @export var hover_pulse_speed: float = 0.6
+
+var _pieces: Dictionary = {}
+var _drawn_pieces: Dictionary = {}
 
 
 func _process(_delta: float) -> void:
@@ -63,24 +66,27 @@ func _on_draw() -> void:
 		return
 	
 	var hovered: GameObject = highlight.hovered
-	if is_instance_valid(hovered) and not editor.object_handler.selection.has(hovered):
-		_draw_highlight(hovered, false)
+	if (
+			is_instance_valid(hovered)
+			and not editor.object_handler.selection.has(hovered)
+			and highlight.needs_outline(hovered)
+	):
+		_draw_hover_tint(hovered)
 	
-	for object: GameObject in editor.object_handler.selection.get_objects():
-		_draw_highlight(object, true)
+	for object: GameObject in highlight.get_outlined():
+		if not is_instance_valid(object):
+			continue
+		if object.shape is PolygonShape:
+			_draw_polygon_highlight(object)
+		else:
+			var tag: Color = editor.level_handler.get_object_tag_color(object)
+			draw_object_outline(object, tag if tag.a > 0.0 else selection_color)
 	
+	var drawn: Dictionary = _pieces
+	_pieces = _drawn_pieces
+	_drawn_pieces = drawn
+	_drawn_pieces.clear()
 	editor.tool_handler.active_tool._draw_overlay(self)
-
-
-func _draw_highlight(object: GameObject, selected: bool) -> void:
-	if not selected:
-		if object.shape is PolygonShape or not LDHighlight.has_texture_visuals(object):
-			_draw_hover_tint(object)
-	elif object.shape is PolygonShape:
-		_draw_polygon_highlight(object)
-	elif not LDHighlight.has_texture_visuals(object):
-		var tag: Color = editor.level_handler.get_object_tag_color(object)
-		draw_object_outline(object, tag if tag.a > 0.0 else selection_color)
 
 
 func _draw_hover_tint(object: GameObject) -> void:
@@ -107,8 +113,9 @@ func _draw_polygon_highlight(object: GameObject) -> void:
 	var outline: Color = Color(base, base.a * pulse)
 	var fill: Color = Color(polygon_selected_fill, polygon_selected_fill.a * pulse)
 	_fill_polygon(shape, to_screen, fill)
-	for ring: PackedVector2Array in shape.get_rings():
-		canvas.draw_polyline(to_screen * TerrainPolygon.get_closed_points(ring), outline, POLYGON_OUTLINE_WIDTH, true)
+	for ring: int in shape.holes.size() + 1:
+		var points: PackedVector2Array = TerrainPolygon.get_closed_points(shape.get_ring_points(ring))
+		canvas.draw_polyline(to_screen * points, outline, POLYGON_OUTLINE_WIDTH, true)
 	
 	if object.get_value(&"collision_mode") != PolygonCollision.CollisionMode.SEMISOLID:
 		return
@@ -119,7 +126,27 @@ func _draw_polygon_highlight(object: GameObject) -> void:
 
 
 func _fill_polygon(shape: PolygonShape, to_screen: Transform2D, color: Color) -> void:
-	for piece: PackedVector2Array in TerrainPolygon.split_into_pieces(shape.outer, shape.holes):
-		var points: PackedVector2Array = to_screen * piece
-		if not Geometry2D.triangulate_polygon(points).is_empty():
-			canvas.draw_colored_polygon(points, color)
+	var triangulated: Array = _triangulate(shape)
+	var pieces: Array[PackedVector2Array] = triangulated.get(1)
+	var triangles: Array[PackedInt32Array] = triangulated.back()
+	var colors: PackedColorArray = PackedColorArray([color])
+	for i: int in pieces.size():
+		RenderingServer.canvas_item_add_triangle_array(
+				canvas.get_canvas_item(), triangles.get(i), to_screen * pieces.get(i), colors
+		)
+
+
+func _triangulate(shape: PolygonShape) -> Array:
+	var pieces: Array[PackedVector2Array] = shape.get_pieces()
+	var cached: Array = _drawn_pieces.get(shape, _pieces.get(shape, []))
+	if cached.is_empty() or not is_same(cached.front(), pieces):
+		var valid: Array[PackedVector2Array] = []
+		var triangles: Array[PackedInt32Array] = []
+		for piece: PackedVector2Array in pieces:
+			var indices: PackedInt32Array = Geometry2D.triangulate_polygon(piece)
+			if not indices.is_empty():
+				valid.append(piece)
+				triangles.append(indices)
+		cached = [pieces, valid, triangles]
+	_drawn_pieces.set(shape, cached)
+	return cached

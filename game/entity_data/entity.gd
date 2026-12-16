@@ -35,10 +35,15 @@ var local_velocity: Vector2:
 	set(lv):
 		if not sprite:
 			velocity = lv
+			return
 		
 		velocity = Vector2(lv.x * (-1 if sprite.flip_h else 1), lv.y)
 var _velocity_lock: bool = false
 var _dropped: bool = false
+var _gravity: GravityComponent
+var _step_hit: KinematicCollision2D = KinematicCollision2D.new()
+var _step_params: PhysicsTestMotionParameters2D = PhysicsTestMotionParameters2D.new()
+var _step_result: PhysicsTestMotionResult2D = PhysicsTestMotionResult2D.new()
 
 
 func _ready() -> void:
@@ -49,6 +54,7 @@ func _ready() -> void:
 			if child is EntityComponent:
 				child.entity = self
 	
+	_gravity = get_component(GravityComponent) as GravityComponent
 	object = _find_object()
 	if object:
 		object.value_changed.connect(_on_property_changed)
@@ -61,14 +67,14 @@ func _physics_process(delta: float) -> void:
 		return
 	
 	last_move_velocity = velocity
-	if has_component(GravityComponent):
-		if not _velocity_lock:
-			_try_step()
-			move_and_slide_with_gravity()
+	if _velocity_lock or (velocity == Vector2.ZERO and collision_mask == 0 and (not _gravity or not _gravity.enabled)):
+		return
+	
+	_try_step()
+	if _gravity:
+		move_and_slide_with_gravity()
 	else:
-		if not _velocity_lock:
-			_try_step()
-			move_and_slide()
+		move_and_slide()
 
 
 func get_property(key: StringName) -> Variant:
@@ -192,14 +198,12 @@ func kill() -> void:
 
 func disable() -> void:
 	_velocity_lock = true
-	for c: EntityComponent in components_root.get_children():
-		c.enabled = false
+	_set_components_enabled(false)
 
 
 func enable() -> void:
 	_velocity_lock = false
-	for c: EntityComponent in components_root.get_children():
-		c.enabled = true
+	_set_components_enabled(true)
 
 
 func is_disabled() -> bool:
@@ -211,17 +215,17 @@ func get_active_state_uptime() -> float:
 
 
 func move_and_slide_with_gravity() -> void:
-	var gravity: GravityComponent = get_component(GravityComponent)
-	if not gravity:
+	if not _gravity:
 		return
-	var angle: float = gravity.get_angle()
+	var angle: float = _gravity.get_angle()
 	velocity = velocity.rotated(angle)
 	move_and_slide()
 	_settle_in_wedge()
 	velocity = velocity.rotated(-angle)
 	if sprite:
 		up_direction = Vector2.UP.rotated(angle)
-		rotation = angle
+		if rotation != angle:
+			rotation = angle
 
 
 func drop() -> void:
@@ -245,6 +249,15 @@ func _find_object() -> GameObject:
 		current = current.get_parent()
 	
 	return null
+
+
+func _set_components_enabled(value: bool) -> void:
+	if not components_root:
+		return
+	for child: Node in components_root.get_children():
+		var component: EntityComponent = child as EntityComponent
+		if component:
+			component.enabled = value
 
 
 func _settle_in_wedge() -> void:
@@ -286,8 +299,7 @@ func _try_step() -> void:
 	var reach: Vector2 = Vector2(
 			(signf(velocity.x) * maxf(absf(velocity.x) * get_physics_process_delta_time(), 1.0)), 0.0
 	)
-	var blocked: KinematicCollision2D = KinematicCollision2D.new()
-	if not test_move(global_transform, reach, blocked) or blocked.get_angle(up_direction) <= floor_max_angle:
+	if not test_move(global_transform, reach, _step_hit) or _step_hit.get_angle(up_direction) <= floor_max_angle:
 		return
 	
 	var lift: Vector2 = up_direction * (step_height + safe_margin * 2.0)
@@ -298,17 +310,15 @@ func _try_step() -> void:
 	if test_move(lifted, reach):
 		return
 	
-	var params: PhysicsTestMotionParameters2D = PhysicsTestMotionParameters2D.new()
-	params.from = lifted.translated(reach)
-	params.motion = -lift
-	var result: PhysicsTestMotionResult2D = PhysicsTestMotionResult2D.new()
+	_step_params.from = lifted.translated(reach)
+	_step_params.motion = -lift
 	if (
-			not PhysicsServer2D.body_test_motion(get_rid(), params, result)
-			or (absf(result.get_collision_normal().angle_to(up_direction)) > floor_max_angle)
+			not PhysicsServer2D.body_test_motion(get_rid(), _step_params, _step_result)
+			or (absf(_step_result.get_collision_normal().angle_to(up_direction)) > floor_max_angle)
 	):
 		return
 	
-	var rise: float = lift.length() - result.get_travel().length() + safe_margin
+	var rise: float = lift.length() - _step_result.get_travel().length() + safe_margin
 	if rise > STEP_EPSILON:
 		global_position += up_direction * rise
 

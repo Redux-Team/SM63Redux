@@ -1285,7 +1285,7 @@ func _resolve_entry() -> Dictionary:
 	var current_classes: PackedStringArray = ref.get_meta(GDSS.CLASSES_META, PackedStringArray()) as PackedStringArray
 	var variation: String = String((ref as Control).theme_type_variation) if ref is Control else ""
 	var override_meta: Variant = ref.get_meta(GDSS.OVERRIDES_META) if ref.has_meta(GDSS.OVERRIDES_META) else null
-	var ancestry: String = _ancestry_key()
+	var ancestry: String = _ancestry_key() if Engine.is_editor_hint() else ""
 	if cached and _entry_inputs == [current_classes, variation, override_meta, ancestry]:
 		return _entry_cache
 	_styled_props_cache = null
@@ -1397,6 +1397,8 @@ func _collect_descendant_layers() -> Array[Dictionary]:
 	if not GdssStylesheet.has_descendant_rules or ref == null:
 		return layers
 	var self_class: String = ref.get_class()
+	if not Engine.is_editor_hint() and not GdssStylesheet.descendant_targets.has(self_class):
+		return layers
 	var by_depth: Array[Array] = []
 	var node: Node = ref.get_parent()
 	var depth: int = 0
@@ -1489,7 +1491,11 @@ func _notify_descendant_rules() -> void:
 
 
 static func _restyle_descendants(node: Node) -> void:
+	var prune: bool = not Engine.is_editor_hint()
 	for child: Node in node.get_children(true):
+		if prune and not GdssStylesheet.descendant_targets.has(child.get_class()):
+			_restyle_descendants(child)
+			continue
 		var styleboxes: Array[GdssStylebox] = GdssNodeBinder.get_styleboxes(child)
 		var outgoing: Array[Dictionary] = []
 		for stylebox: GdssStylebox in styleboxes:
@@ -1984,9 +1990,15 @@ func _draw(to_canvas_item: RID, rect: Rect2) -> void:
 		return
 	if GDSS.gpu_panels_enabled():
 		_drawn_in_pass = true
+		if _gpu_is_current(to_canvas_item, rect, _style_revision):
+			_gpu_set_visible(true)
+			return
+		if _gpu_fade == null and _gpu_is_empty(vals):
+			_gpu_set_visible(false)
+			return
 		_gpu_set_visible(true)
-		if not _gpu_is_current(to_canvas_item, rect, _style_revision):
-			_gpu_draw(to_canvas_item, rect, vals, ref, _fade_seconds, _style_revision, _transition != null and not _transition.values.is_empty())
+		var animating: bool = _transition != null and not _transition.values.is_empty()
+		_gpu_draw(to_canvas_item, rect, vals, ref, _fade_seconds, _style_revision, animating)
 		return
 	_free_gpu_ci()
 	GdssCpuRenderer.draw(to_canvas_item, rect, vals)

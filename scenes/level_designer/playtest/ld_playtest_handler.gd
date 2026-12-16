@@ -17,7 +17,7 @@ func _unhandled_input(event: InputEvent) -> void:
 
 
 func _setup() -> void:
-	LD.bind_button(playtest_button, start)
+	LDUi.bind_button(playtest_button, start)
 
 
 func start() -> void:
@@ -35,7 +35,7 @@ func _enter_playtest() -> void:
 	var session: EditorSession = Singleton.editor_session
 	session.level = editor.level_handler.capture()
 	session.area_uuid = editor.level_handler.active_area.uuid
-	var spawn: GameObject = editor.level_handler.get_active_spawn()
+	var spawn: GameObject = editor.level_handler.spawns.get_active()
 	session.spawn_uuid = spawn.uuid if spawn else &""
 	editor.file_handler.autosave.save_now()
 	GDSS.clear_state(playtest_button)

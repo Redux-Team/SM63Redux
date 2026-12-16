@@ -22,6 +22,11 @@ var auto_toplines: bool = true:
 
 var _pieces: Array[PackedVector2Array] = []
 var _pieces_valid: bool = false
+var _bounds: Rect2 = Rect2()
+var _bounds_valid: bool = false
+var _flags: Array[Array] = []
+var _segments: Array[PackedVector2Array] = []
+var _segments_valid: bool = false
 
 
 static func insert_override(overrides: Dictionary, index: int, count: int) -> Dictionary:
@@ -57,9 +62,9 @@ static func remove_override(overrides: Dictionary, index: int, count: int) -> Di
 func _ready() -> void:
 	if outer.is_empty():
 		set_rings([default_outer], [{}])
-	if is_instance_valid(surface) and not surface.style_changed.is_connected(_changed):
-		surface.style_changed.connect(_changed)
-	_changed()
+	if is_instance_valid(surface) and not surface.style_changed.is_connected(_style_changed):
+		surface.style_changed.connect(_style_changed)
+	_style_changed()
 
 
 func get_kind() -> Kind:
@@ -100,17 +105,22 @@ func to_data() -> Dictionary:
 
 
 func get_local_bounds() -> Rect2:
-	return TerrainPolygon.get_bounds(outer)
+	if not _bounds_valid:
+		_bounds = TerrainPolygon.get_bounds(outer)
+		_bounds_valid = true
+	
+	return _bounds
 
 
 func contains_point(local_point: Vector2) -> bool:
-	if not Geometry2D.is_point_in_polygon(local_point, outer):
+	if not get_local_bounds().has_point(local_point) or not Geometry2D.is_point_in_polygon(local_point, outer):
 		return false
 	
-	return not holes.any(
-			func(hole: PackedVector2Array) -> bool:
-				return Geometry2D.is_point_in_polygon(local_point, hole)
-	)
+	for hole: PackedVector2Array in holes:
+		if Geometry2D.is_point_in_polygon(local_point, hole):
+			return false
+	
+	return true
 
 
 func get_outlines() -> Array[PackedVector2Array]:
@@ -181,9 +191,10 @@ func get_topline_threshold() -> float:
 
 
 func get_topline_flags(ring: int) -> Array[bool]:
-	return TerrainPolygon.get_topline_flags(
-			get_ring_points(ring), ring == 0, get_topline_threshold(), toplines[ring], auto_toplines
-	)
+	_update_segments()
+	var flags: Array[bool] = []
+	flags.assign(_flags.get(ring))
+	return flags
 
 
 func is_on_topline(global_point: Vector2, tolerance: float) -> bool:
@@ -199,20 +210,35 @@ func is_on_topline(global_point: Vector2, tolerance: float) -> bool:
 
 
 func get_topline_segments() -> Array[PackedVector2Array]:
-	var segments: Array[PackedVector2Array] = []
-	if outer.size() < MIN_POINTS:
-		return segments
+	_update_segments()
+	return _segments
+
+
+func _update_segments() -> void:
+	if _segments_valid:
+		return
 	
+	_segments_valid = true
+	_flags.clear()
+	_segments = []
 	for ring: int in holes.size() + 1:
-		segments.append_array(
-				TerrainPolygon.get_topline_segments(get_ring_points(ring), get_topline_flags(ring), ring == 0)
+		var points: PackedVector2Array = get_ring_points(ring)
+		var flags: Array[bool] = TerrainPolygon.get_topline_flags(
+				points, ring == 0, get_topline_threshold(), toplines.get(ring), auto_toplines
 		)
-	
-	return segments
+		_flags.append(flags)
+		if outer.size() >= MIN_POINTS:
+			_segments.append_array(TerrainPolygon.get_topline_segments(points, flags, ring == 0))
 
 
 func _changed() -> void:
 	_pieces_valid = false
+	_bounds_valid = false
+	_style_changed()
+
+
+func _style_changed() -> void:
+	_segments_valid = false
 	if is_instance_valid(surface):
 		surface.draw_shape(self)
 	var object: GameObject = get_parent() as GameObject

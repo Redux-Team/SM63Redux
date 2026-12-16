@@ -24,17 +24,5 @@ func get_components() -> Array[LDComponent]:
 	return components
 
 
-func get_component(type: Script) -> LDComponent:
-	for component: LDComponent in get_components():
-		if is_instance_of(component, type):
-			return component
-	
-	return null
-
-
-func has_component(type: Script) -> bool:
-	return get_component(type) != null
-
-
 func _setup() -> void:
 	pass

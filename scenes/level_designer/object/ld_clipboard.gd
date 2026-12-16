@@ -14,26 +14,20 @@ var _anchor: Vector2 = Vector2.ZERO
 
 func _unhandled_input(event: InputEvent) -> void:
 	var selected: Array[GameObject] = editor.object_handler.selection.get_objects()
-	if editor.is_shortcut(event, &"ld_copy"):
-		copy(selected)
-	elif editor.is_shortcut(event, &"ld_cut"):
-		cut(selected)
-	elif editor.is_shortcut(event, &"ld_paste"):
-		paste(_get_paste_position())
-	elif editor.is_shortcut(event, &"ld_duplicate"):
-		duplicate_objects(selected)
-	else:
-		return
-	
-	get_viewport().set_input_as_handled()
+	editor.run_shortcuts(event, {
+		&"ld_copy": copy.bind(selected),
+		&"ld_cut": cut.bind(selected),
+		&"ld_paste": func() -> void: paste(_get_paste_position()),
+		&"ld_duplicate": duplicate_objects.bind(selected),
+	})
 
 
 func _setup() -> void:
 	editor.object_handler.selection.changed.connect(_refresh_buttons)
-	LD.bind_button(cut_button, func() -> void: cut(editor.object_handler.selection.get_objects()))
-	LD.bind_button(copy_button, func() -> void: copy(editor.object_handler.selection.get_objects()))
-	LD.bind_button(paste_button, func() -> void: paste(_get_paste_position()))
-	LD.bind_button(
+	LDUi.bind_button(cut_button, func() -> void: cut(editor.object_handler.selection.get_objects()))
+	LDUi.bind_button(copy_button, func() -> void: copy(editor.object_handler.selection.get_objects()))
+	LDUi.bind_button(paste_button, func() -> void: paste(_get_paste_position()))
+	LDUi.bind_button(
 			duplicate_button,
 			func() -> void:
 				duplicate_objects(editor.object_handler.selection.get_objects())
@@ -98,7 +92,7 @@ func _get_paste_position() -> Vector2:
 
 func _refresh_buttons() -> void:
 	var empty: bool = editor.object_handler.selection.is_empty()
-	LD.set_disabled(cut_button, empty)
-	LD.set_disabled(copy_button, empty)
-	LD.set_disabled(duplicate_button, empty)
-	LD.set_disabled(paste_button, _entries.is_empty())
+	LDUi.set_disabled(cut_button, empty)
+	LDUi.set_disabled(copy_button, empty)
+	LDUi.set_disabled(duplicate_button, empty)
+	LDUi.set_disabled(paste_button, _entries.is_empty())

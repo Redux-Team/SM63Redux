@@ -36,6 +36,7 @@ enum AxisRestriction {
 @export var fixed_vector: Vector2 = Vector2.ZERO
 
 var _overlapping_boxes: Array[ForceBox] = []
+var _max_radius: float = 100.0
 
 
 func _init() -> void:
@@ -44,14 +45,13 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_max_radius = _get_max_radius()
+	set_physics_process(false)
 	area_entered.connect(_on_area_entered)
 	area_exited.connect(_on_area_exited)
 
 
 func _physics_process(delta: float) -> void:
-	if _overlapping_boxes.is_empty():
-		return
-	
 	for other: ForceBox in _overlapping_boxes:
 		if not is_instance_valid(other):
 			continue
@@ -69,6 +69,7 @@ func enable() -> void:
 
 func disable() -> void:
 	_overlapping_boxes.clear()
+	set_physics_process(false)
 	for c: Node in get_children():
 		if c is CollisionShape2D or c is CollisionPolygon2D:
 			c.set_deferred(&"disabled", true)
@@ -82,26 +83,29 @@ func _on_area_entered(area: Area2D) -> void:
 	
 	var other_box: ForceBox = area as ForceBox
 	
-	if other_box.force_ids.any(func(id: String) -> bool: return id in ignored_force_ids):
-		return
+	for id: String in other_box.force_ids:
+		if ignored_force_ids.has(id):
+			return
 	
 	if not other_box in _overlapping_boxes:
 		_overlapping_boxes.append(other_box)
+		set_physics_process(true)
 
 
 func _on_area_exited(area: Area2D) -> void:
 	if area is ForceBox:
 		_overlapping_boxes.erase(area as ForceBox)
+		set_physics_process(not _overlapping_boxes.is_empty())
 
 
 func _apply_continuous_force(target_box: ForceBox, delta: float) -> void:
-	var target_owner: Node = target_box.owner
-	if not target_owner or not ("velocity" in target_owner):
+	var target_owner: CharacterBody2D = target_box.owner as CharacterBody2D
+	if not target_owner:
 		return
 	
 	var direction: Vector2 = Vector2.ZERO
 	var current_distance: float = global_position.distance_to(target_box.global_position)
-	var max_radius: float = _get_max_radius()
+	var max_radius: float = _max_radius
 	
 	if use_fixed_vector:
 		direction = fixed_vector.normalized()
@@ -135,8 +139,8 @@ func _apply_continuous_force(target_box: ForceBox, delta: float) -> void:
 
 func _get_max_radius() -> float:
 	for child: Node in get_children():
-		if child is CollisionShape2D and is_instance_valid(child) and not child.disabled:
-			var shape: Shape2D = child.shape
+		if child is CollisionShape2D:
+			var shape: Shape2D = (child as CollisionShape2D).shape
 			if shape is CircleShape2D:
 				return shape.radius
 			elif shape is RectangleShape2D:

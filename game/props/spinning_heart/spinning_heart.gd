@@ -14,6 +14,9 @@ var _spin_speed: float = 1.0
 
 func _physics_process(_delta: float) -> void:
 	_spin_speed = lerpf(_spin_speed, 1.0, SPIN_DECAY)
+	if is_equal_approx(_spin_speed, 1.0):
+		_spin_speed = 1.0
+		set_physics_process(false)
 	sprite.speed_scale = _spin_speed
 
 
@@ -34,3 +37,4 @@ func _on_entity_check_area_player_entered(player: Player) -> void:
 	
 	health_component.heal_percentage(heal_percentage, HEAL_DURATION)
 	_spin_speed = heal_percentage * SPIN_BURST_SCALE
+	set_physics_process(true)

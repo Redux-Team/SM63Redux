@@ -4,7 +4,6 @@ extends Node
 signal resumed
 
 const TITLE_SCREEN: String = "uid://dp3ocrpop234v"
-const ACTIVE_CLASS: String = "Active"
 
 @export var world: Node2D
 @export var camera: Camera2D
@@ -18,37 +17,8 @@ const ACTIVE_CLASS: String = "Active"
 @export var file_handler: LDFileHandler
 @export var playtest_handler: LDPlaytestHandler
 @export var interface_handler: LDInterfaceHandler
-@export var music_handler: LDMusicHandler
 
 var _shown: Dictionary[Node, bool] = {}
-
-
-static func bind_button(button: BaseButton, callable: Callable) -> void:
-	if button:
-		button.pressed.connect(callable)
-
-
-static func set_active(button: Control, active: bool) -> void:
-	if button == null or GDSS.get_classes(button).has(ACTIVE_CLASS) == active:
-		return
-	
-	if active:
-		GDSS.add_class(button, ACTIVE_CLASS)
-	else:
-		GDSS.remove_class(button, ACTIVE_CLASS)
-
-
-static func clear(container: Node) -> void:
-	for child: Node in container.get_children():
-		container.remove_child(child)
-		child.queue_free()
-
-
-static func set_disabled(button: BaseButton, disabled: bool) -> void:
-	if button == null or button.disabled == disabled:
-		return
-	
-	button.disabled = disabled
 
 
 func _ready() -> void:
@@ -82,15 +52,26 @@ func set_suspended(suspended: bool) -> void:
 
 func accepts_shortcuts() -> bool:
 	var focus: Control = get_viewport().gui_get_focus_owner()
-	return not (focus is LineEdit or focus is TextEdit) and interface_handler.current_panel is not LDSettingsPanel
+	return not (focus is LineEdit or focus is TextEdit) and not interface_handler.settings_open
 
 
 func is_shortcut(event: InputEvent, action: StringName) -> bool:
 	return accepts_shortcuts() and event.is_action_pressed(action, false, true)
 
 
+func run_shortcuts(event: InputEvent, shortcuts: Dictionary) -> void:
+	for action: StringName in shortcuts:
+		if is_shortcut(event, action):
+			(shortcuts.get(action) as Callable).call()
+			get_viewport().set_input_as_handled()
+			return
+
+
 func quit_to_title() -> void:
-	file_handler.confirm_discard(_leave)
+	var message: String = "Leave the level designer?"
+	if file_handler.has_unsaved_changes():
+		message += " Unsaved changes will be lost."
+	file_handler.confirm("Exit to Title Screen", message, "Leave", _leave)
 
 
 func _leave() -> void:

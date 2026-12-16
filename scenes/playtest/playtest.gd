@@ -8,10 +8,13 @@ const LAUNCHED_STATE: String = "launched"
 @export var level: Level
 @export var return_button: BaseButton
 
+static var _cached_scene: PackedScene
+
 var _returning: bool = false
 
 
 func _ready() -> void:
+	_cached_scene = load(scene_file_path)
 	level.context = Level.Context.PLAYTEST
 	level.kickout_requested.connect(_on_kickout)
 	level.retry_requested.connect(retry)

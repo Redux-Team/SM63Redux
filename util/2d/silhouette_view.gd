@@ -5,6 +5,7 @@ extends Node2D
 
 var _occluder: CanvasItem
 var _object: GameObject
+var _base_clip: CanvasItem.ClipChildrenMode = CanvasItem.CLIP_CHILDREN_DISABLED
 
 
 func _init() -> void:
@@ -54,5 +55,7 @@ func _set_active(active: bool) -> void:
 		return
 	
 	visible = active
-	_occluder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW if active else CanvasItem.CLIP_CHILDREN_DISABLED
+	if active:
+		_base_clip = _occluder.clip_children
+	_occluder.clip_children = CanvasItem.CLIP_CHILDREN_AND_DRAW if active else _base_clip
 	_occluder.queue_redraw()

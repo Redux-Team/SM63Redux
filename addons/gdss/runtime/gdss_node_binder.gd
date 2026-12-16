@@ -123,18 +123,38 @@ static func is_bound(canvas_item: Node) -> bool:
 	return _registry.has(canvas_item.get_instance_id())
 
 
+static func wants_binding(node: Node, node_type: GdssNodeType) -> bool:
+	if Engine.is_editor_hint() or _registry.has(node.get_instance_id()):
+		return true
+	if node_type.enabled_components.get("Stylebox", false) or GdssStylesheet.styled_classes.has(node.get_class()):
+		return true
+	if node.has_meta(GDSS.CLASSES_META) or node.has_meta(GDSS.OVERRIDES_META) or node.has_meta(GDSS.STATE_META):
+		return true
+	return node is Control and not (node as Control).theme_type_variation.is_empty()
+
+
 static func refresh(canvas_item: Node) -> void:
 	if canvas_item == null:
 		return
+	var primary: GdssStylebox = get_primary_stylebox(canvas_item)
+	var fed: bool = _feeds_descendants(primary, true)
 	for stylebox: GdssStylebox in get_styleboxes(canvas_item):
 		stylebox.reapply()
 	sync_event_signals(canvas_item)
 	if canvas_item is CanvasItem:
 		(canvas_item as CanvasItem).queue_redraw()
-	if GdssStylesheet.has_descendant_rules and not _refreshing_descendants:
+	fed = fed or _feeds_descendants(primary, false)
+	if GdssStylesheet.has_descendant_rules and not _refreshing_descendants and fed:
 		_refreshing_descendants = true
 		_refresh_descendants(canvas_item)
 		_refreshing_descendants = false
+
+
+static func _feeds_descendants(primary: GdssStylebox, before: bool) -> bool:
+	if primary == null or Engine.is_editor_hint() or (before and is_same(primary._entry_cache, GdssStylebox._NONE)):
+		return true
+	var container: Variant = primary._resolve_entry().get(GdssValue.DESCENDANTS_KEY)
+	return container is Dictionary and not (container as Dictionary).is_empty()
 
 
 static var _refreshing_descendants: bool = false
@@ -152,7 +172,11 @@ static func reposition(node: Node) -> void:
 
 
 static func _refresh_descendants(node: Node) -> void:
+	var prune: bool = not Engine.is_editor_hint()
 	for child: Node in node.get_children(true):
+		if prune and not GdssStylesheet.descendant_targets.has(child.get_class()):
+			_refresh_descendants(child)
+			continue
 		var styleboxes: Array[GdssStylebox] = get_styleboxes(child)
 		for stylebox: GdssStylebox in styleboxes:
 			stylebox._kill_tween()
@@ -210,7 +234,8 @@ static func apply_mode(canvas_item: Node) -> void:
 	if not GDSS._get_node_types().has(canvas_item.get_class()):
 		return
 	if GDSS.resolve_mode(canvas_item):
-		bind(canvas_item)
+		if wants_binding(canvas_item, GDSS._get_node_types().get(canvas_item.get_class())):
+			bind(canvas_item)
 	elif _registry.has(canvas_item.get_instance_id()):
 		unbind(canvas_item)
 

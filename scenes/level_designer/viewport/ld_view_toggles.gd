@@ -10,7 +10,7 @@ extends LDComponent
 
 func _setup() -> void:
 	var level: LDLevelHandler = editor.level_handler
-	LD.bind_button(reset_camera_button, editor.viewport_handler.camera_control.reset)
+	LDUi.bind_button(reset_camera_button, editor.viewport_handler.camera_control.reset)
 	focus_button.set_pressed_no_signal(level.focus_enabled)
 	modulation_button.set_pressed_no_signal(level.modulation_enabled)
 	focus_button.toggled.connect(func(on: bool) -> void: level.focus_enabled = on)

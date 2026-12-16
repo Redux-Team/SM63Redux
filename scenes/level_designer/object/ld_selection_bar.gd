@@ -12,56 +12,55 @@ const KIND_TILE: Vector2 = Vector2(84.0, 84.0)
 @export var move_button: BaseButton
 @export var picker: LDLayerPicker
 @export_group("Tools")
-@export var properties_button: Control
-@export var rotate_button: Control
-@export var scale_button: Control
-@export var topline_button: Control
-@export var dialog_button: Control
+@export var properties_button: BaseButton
+@export var rotate_button: BaseButton
+@export var scale_button: BaseButton
+@export var topline_button: BaseButton
+@export var dialog_button: BaseButton
 @export var style_button: BaseButton
 @export var tool_separator: Control
+@export var arrange_separator: Control
 
 var _shown: bool = false
 var _tween: Tween
 
 
 func _process(_delta: float) -> void:
-	if _shown:
+	if not _shown:
+		return
+	
+	if bar.size != bar.get_combined_minimum_size():
 		bar.reset_size()
-		_place()
+	_place()
 
 
 func _setup() -> void:
 	bar.visible = false
 	bar.modulate = Color.TRANSPARENT
 	editor.object_handler.selection.changed.connect(_refresh)
-	LD.bind_button(move_button, _pick_layer)
-	LD.bind_button(style_button, _pick_kind)
+	LDUi.bind_button(move_button, _pick_layer)
+	LDUi.bind_button(style_button, _pick_kind)
 	_refresh()
 
 
 func _refresh() -> void:
 	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
-	LD.set_disabled(move_button, objects.is_empty())
+	LDUi.set_disabled(move_button, objects.is_empty())
 	_show_tools(objects)
-	_set_shown(_has_tools())
+	_set_shown(not objects.is_empty())
 
 
 func _show_tools(objects: Array[GameObject]) -> void:
-	properties_button.visible = not LDInspector.get_shared_properties(objects).is_empty()
-	rotate_button.visible = objects.any(
-			func(object: GameObject) -> bool:
-				return not LDRotateTool.get_ring_keys(object).is_empty()
-	)
-	scale_button.visible = objects.any(
-			func(object: GameObject) -> bool:
-				return object.has_flag(GameObject.Flag.SCALABLE)
-	)
+	properties_button.visible = not LDInspectorPanel.get_shared_properties(objects).is_empty()
+	rotate_button.visible = objects.any(_can_rotate)
+	scale_button.visible = objects.any(_can_scale)
 	topline_button.visible = LDToplineTool.is_available(objects)
-	dialog_button.visible = objects.size() == 1 and LDDialogEditor.is_talkable(objects.front())
+	dialog_button.visible = objects.size() == 1 and LDDialogPanel.is_talkable(objects.front())
 	style_button.visible = not objects.is_empty() and objects.all(_is_terrain)
 	var editors: bool = properties_button.visible or dialog_button.visible or style_button.visible
 	var tools: bool = rotate_button.visible or scale_button.visible or topline_button.visible
 	tool_separator.visible = editors and tools
+	arrange_separator.visible = editors or tools
 	var tool: LDTool = editor.tool_handler.active_tool
 	if tool and tool.button and bar.is_ancestor_of(tool.button) and not tool.button.visible:
 		editor.tool_handler.set_tool(editor.tool_handler.default_tool)
@@ -80,7 +79,7 @@ func _set_shown(shown: bool) -> void:
 		bar.reset_size()
 		_place()
 	
-	var duration: float = FADE_DURATION if Settings.ui.animations.current_value else 0.0
+	var duration: float = LDUi.duration(FADE_DURATION)
 	_tween = create_tween()
 	_tween.tween_property(bar, ^"modulate", Color.WHITE if shown else Color.TRANSPARENT, duration)
 	if not shown:
@@ -135,21 +134,6 @@ func _place() -> void:
 	bar.position = spot.round()
 
 
-func _has_tools() -> bool:
-	for button: Control in [
-			properties_button,
-			style_button,
-			dialog_button,
-			rotate_button,
-			scale_button,
-			topline_button,
-	]:
-		if button.visible:
-			return true
-	
-	return false
-
-
 func _pick_kind() -> void:
 	var objects: Array[GameObject] = editor.object_handler.selection.get_objects()
 	var options: Array[PickerOption] = []
@@ -172,6 +156,14 @@ func _terrain_entries() -> Array[ObjectRegistry.Entry]:
 			entries.append(entry)
 	entries.sort_custom(func(a: ObjectRegistry.Entry, b: ObjectRegistry.Entry) -> bool: return a.order < b.order)
 	return entries
+
+
+func _can_rotate(object: GameObject) -> bool:
+	return not LDRotateTool.get_ring_keys(object).is_empty()
+
+
+func _can_scale(object: GameObject) -> bool:
+	return object.has_flag(GameObject.Flag.SCALABLE)
 
 
 func _is_terrain(object: GameObject) -> bool:

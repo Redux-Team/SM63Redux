@@ -41,21 +41,23 @@ var override_damage_state: bool = false
 @export var damage_state_map: Dictionary[HitBox.DamageType, StringName]
 @export var damage_state_name: StringName
 
+var _expression: Expression
+var _expression_source: String = ""
+var _expression_parsed: bool = false
+
 
 func matches(hitbox: HitBox, hurtbox: HurtBox = null, entity: Entity = null) -> bool:
-	if accepted_hitbox_ids and not hitbox.hitbox_ids.any(func(id: String) -> bool: return id in accepted_hitbox_ids):
+	if accepted_hitbox_ids and not HitBox.shares_id(hitbox.hitbox_ids, accepted_hitbox_ids):
 		return false
-	if hitbox.hitbox_ids.any(func(id: String) -> bool: return id in ignored_hitbox_ids):
+	if HitBox.shares_id(hitbox.hitbox_ids, ignored_hitbox_ids):
 		return false
 	if accepted_damage_types and hitbox.damage_type not in accepted_damage_types:
 		return false
 	if hitbox.damage_type in ignored_damage_types:
 		return false
 	if not expression.is_empty():
-		var expr: Expression = Expression.new()
-		var err: Error = expr.parse(expression, [&"hitbox", &"hurtbox", &"entity"])
-		if err != OK:
-			push_error("HurtBoxComponent: failed to parse expression: %s" % expr.get_error_text())
+		var expr: Expression = _get_expression()
+		if not expr:
 			return false
 		var result: Variant = expr.execute([hitbox, hurtbox, entity])
 		if expr.has_execute_failed():
@@ -66,9 +68,8 @@ func matches(hitbox: HitBox, hurtbox: HurtBox = null, entity: Entity = null) -> 
 
 
 func process(hitbox: HitBox, hurtbox: HurtBox, entity: Entity) -> void:
-	if entity.has_component(HealthComponent):
-		var health_component: HealthComponent = entity.get_component(HealthComponent)
-		
+	var health_component: HealthComponent = entity.get_component(HealthComponent) as HealthComponent
+	if health_component:
 		var amount: float = hitbox.damage_amount
 		if hitbox.damage_curve:
 			amount = hitbox.damage_curve.sample(hitbox.global_position.distance_to(hurtbox.global_position))
@@ -111,6 +112,18 @@ func process(hitbox: HitBox, hurtbox: HurtBox, entity: Entity) -> void:
 				if duration > 0.0:
 					hurtbox.enable(duration)
 					hitbox.enable(duration)
+
+
+func _get_expression() -> Expression:
+	if _expression_parsed and _expression_source == expression:
+		return _expression
+	_expression_parsed = true
+	_expression_source = expression
+	_expression = Expression.new()
+	if _expression.parse(expression, [&"hitbox", &"hurtbox", &"entity"]) != OK:
+		push_error("HurtBoxComponent: failed to parse expression: %s" % _expression.get_error_text())
+		_expression = null
+	return _expression
 
 
 func _resolve_knockback(hitbox: HitBox, hurtbox: HurtBox, current_velocity: Vector2) -> Vector2:

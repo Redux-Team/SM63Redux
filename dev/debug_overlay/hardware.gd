@@ -7,5 +7,5 @@ gpu: %s
 """
 
 
-func _process(_delta: float) -> void:
+func _ready() -> void:
 	text = TEXT % [OS.get_processor_name(), RenderingServer.get_video_adapter_name()]

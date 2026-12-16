@@ -28,7 +28,14 @@ var throw_velocity: Vector2 = Vector2(250.0, -100.0)
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s")
 var drop_velocity: Vector2 = Vector2(60.0, -60.0)
 
-var highlighted: bool = false
+var highlighted: bool = false:
+	set(value):
+		highlighted = value
+		set_process(value and not _outlines.is_empty())
+		if not value:
+			for outline: Variant in _outlines.values():
+				if is_instance_valid(outline):
+					(outline as Sprite2D).visible = false
 
 var _anchor: Node2D
 var _carrier: Node
@@ -60,6 +67,7 @@ func _ready() -> void:
 			outline.visible = false
 			node.add_child(outline)
 			_outlines[node as Sprite2D] = outline
+	set_process(highlighted and not _outlines.is_empty())
 
 
 func _process(_delta: float) -> void:

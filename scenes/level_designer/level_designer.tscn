@@ -4,38 +4,38 @@
 [ext_resource type="Script" uid="uid://bldpu3woa80c6" path="res://scenes/level_designer/ld.gd" id="2_r"]
 [ext_resource type="PackedScene" uid="uid://c4pxgbqsdvg2u" path="res://scenes/level_designer/interface/ld_hud.tscn" id="3_r"]
 [ext_resource type="PackedScene" uid="uid://41xe70yxbo1t" path="res://scenes/level_designer/interface/ld_window.tscn" id="4_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_object_browser_view.tscn" id="5_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_inspector_view.tscn" id="6_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_layers_view.tscn" id="7_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_areas_view.tscn" id="8_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_settings_view.tscn" id="9_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/object_browser/ld_object_browser_view.tscn" id="5_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/inspector/ld_inspector_view.tscn" id="6_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/layers/ld_layers_view.tscn" id="7_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/areas/ld_areas_view.tscn" id="8_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/settings/ld_settings_view.tscn" id="9_r"]
 [ext_resource type="Script" uid="uid://dluqo6xd2dqq0" path="res://scenes/level_designer/history/ld_history_handler.gd" id="10_r"]
 [ext_resource type="Script" uid="uid://cqn0qqobg8yq3" path="res://scenes/level_designer/level/ld_level_handler.gd" id="11_r"]
 [ext_resource type="Texture2D" uid="uid://cvkjojahvq016" path="res://assets/textures/level_designer/ui_icons/lock.svg" id="12_r"]
-[ext_resource type="Script" uid="uid://ctx3wl4tow15f" path="res://scenes/level_designer/level/ld_layer_panel.gd" id="13_r"]
-[ext_resource type="Script" uid="uid://d0ya3t4uv24wx" path="res://scenes/level_designer/level/ld_area_panel.gd" id="14_r"]
+[ext_resource type="Script" uid="uid://ctx3wl4tow15f" path="res://scenes/level_designer/panels/layers/ld_layer_panel.gd" id="13_r"]
+[ext_resource type="Script" uid="uid://d0ya3t4uv24wx" path="res://scenes/level_designer/panels/areas/ld_area_panel.gd" id="14_r"]
 [ext_resource type="Script" uid="uid://demidig7saxpt" path="res://scenes/level_designer/level/ld_layer_navigation.gd" id="15_r"]
 [ext_resource type="Script" uid="uid://1mjysn7h5ux1" path="res://scenes/level_designer/object/ld_object_handler.gd" id="16_r"]
 [ext_resource type="Script" uid="uid://c3bqkrx3k7mav" path="res://scenes/level_designer/object/ld_selection.gd" id="17_r"]
 [ext_resource type="Script" uid="uid://b62jq3hdbhe2d" path="res://scenes/level_designer/object/ld_clipboard.gd" id="18_r"]
 [ext_resource type="Script" uid="uid://8e81pha046rq" path="res://scenes/level_designer/object/ld_arrange.gd" id="19_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_object_group.tscn" id="20_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_object_entry.tscn" id="21_r"]
-[ext_resource type="Script" uid="uid://cfcikf8qdkek0" path="res://scenes/level_designer/object/ld_object_browser.gd" id="22_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_section_header.tscn" id="23_r"]
-[ext_resource type="Script" uid="uid://covpi58xits27" path="res://scenes/level_designer/object/ld_inspector.gd" id="24_r"]
-[ext_resource type="Script" uid="uid://dw7p4j45pio1w" path="res://scenes/level_designer/tool/ld_tool_handler.gd" id="25_r"]
-[ext_resource type="Script" uid="uid://b2u6nd31e0sm4" path="res://scenes/level_designer/tool/tools/ld_select_tool.gd" id="26_r"]
-[ext_resource type="Script" uid="uid://cwxx0vr3u0vu" path="res://scenes/level_designer/tool/tools/ld_brush_tool.gd" id="27_r"]
-[ext_resource type="Script" uid="uid://cfi2ofiqxw00f" path="res://scenes/level_designer/tool/tools/ld_move_tool.gd" id="28_r"]
-[ext_resource type="Script" uid="uid://ckw50tmmfcu68" path="res://scenes/level_designer/tool/tools/ld_rotate_tool.gd" id="29_r"]
-[ext_resource type="Script" uid="uid://q51o03cbav4" path="res://scenes/level_designer/tool/tools/ld_scale_tool.gd" id="30_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/object_browser/ld_object_group.tscn" id="20_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/object_browser/ld_object_entry.tscn" id="21_r"]
+[ext_resource type="Script" uid="uid://cfcikf8qdkek0" path="res://scenes/level_designer/panels/object_browser/ld_object_browser_panel.gd" id="22_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/widgets/ld_section_header.tscn" id="23_r"]
+[ext_resource type="Script" uid="uid://covpi58xits27" path="res://scenes/level_designer/panels/inspector/ld_inspector_panel.gd" id="24_r"]
+[ext_resource type="Script" uid="uid://dw7p4j45pio1w" path="res://scenes/level_designer/tools/ld_tool_handler.gd" id="25_r"]
+[ext_resource type="Script" uid="uid://b2u6nd31e0sm4" path="res://scenes/level_designer/tools/select/ld_select_tool.gd" id="26_r"]
+[ext_resource type="Script" uid="uid://cwxx0vr3u0vu" path="res://scenes/level_designer/tools/place/ld_brush_tool.gd" id="27_r"]
+[ext_resource type="Script" uid="uid://cfi2ofiqxw00f" path="res://scenes/level_designer/tools/select/ld_move_tool.gd" id="28_r"]
+[ext_resource type="Script" uid="uid://ckw50tmmfcu68" path="res://scenes/level_designer/tools/edit/ld_rotate_tool.gd" id="29_r"]
+[ext_resource type="Script" uid="uid://q51o03cbav4" path="res://scenes/level_designer/tools/edit/ld_scale_tool.gd" id="30_r"]
 [ext_resource type="Texture2D" uid="uid://dxl3d6p8p8abe" path="res://assets/textures/level_designer/ui_icons/brush.svg" id="31_r"]
 [ext_resource type="Texture2D" uid="uid://3rj1tgage1qe" path="res://assets/textures/level_designer/ui_icons/terrain_tile.svg" id="32_r"]
 [ext_resource type="Texture2D" uid="uid://bibxaxpbliu34" path="res://assets/textures/level_designer/ui_icons/path.svg" id="33_r"]
 [ext_resource type="Texture2D" uid="uid://cytvcq6jwrh3p" path="res://assets/textures/level_designer/ui_icons/telescoping.svg" id="34_r"]
-[ext_resource type="Script" uid="uid://sv46adt7luwg" path="res://scenes/level_designer/tool/ld_tool_rail.gd" id="35_r"]
-[ext_resource type="Script" uid="uid://cy7ppmamxcxh0" path="res://scenes/level_designer/tool/ld_hotbar.gd" id="36_r"]
+[ext_resource type="Script" uid="uid://sv46adt7luwg" path="res://scenes/level_designer/tools/ld_tool_rail.gd" id="35_r"]
+[ext_resource type="Script" uid="uid://cy7ppmamxcxh0" path="res://scenes/level_designer/tools/ld_hotbar.gd" id="36_r"]
 [ext_resource type="Script" uid="uid://cv5lagqboj80f" path="res://scenes/level_designer/viewport/ld_viewport_handler.gd" id="37_r"]
 [ext_resource type="Script" uid="uid://r3dn1fmjfqo" path="res://scenes/level_designer/viewport/ld_camera_control.gd" id="38_r"]
 [ext_resource type="Texture2D" uid="uid://crqnqwpps0m8c" path="res://assets/textures/level_designer/viewport/bg_texture.png" id="39_r"]
@@ -48,19 +48,19 @@
 [ext_resource type="Script" uid="uid://c0h72x3ae32kt" path="res://scenes/level_designer/file/ld_autosave.gd" id="46_r"]
 [ext_resource type="Script" uid="uid://djpex0uk61hmx" path="res://scenes/level_designer/playtest/ld_playtest_handler.gd" id="47_r"]
 [ext_resource type="Script" uid="uid://lfes8r4si0yc" path="res://scenes/level_designer/interface/ld_interface_handler.gd" id="48_r"]
-[ext_resource type="Script" uid="uid://ddvd836n7syhh" path="res://scenes/level_designer/interface/ld_settings_panel.gd" id="49_r"]
+[ext_resource type="Script" uid="uid://ddvd836n7syhh" path="res://scenes/level_designer/panels/settings/ld_settings_panel.gd" id="49_r"]
 [ext_resource type="Script" uid="uid://8lsmy3lnmyui" path="res://game/level/background/level_background.gd" id="60_r"]
-[ext_resource type="Script" uid="uid://bhkww1h1squn3" path="res://scenes/level_designer/level/ld_background_panel.gd" id="61_r"]
-[ext_resource type="PackedScene" uid="uid://c1jortny7spy2" path="res://scenes/level_designer/interface/panels/ld_background_view.tscn" id="62_r"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/ld_fold_section.tscn" id="63_r"]
+[ext_resource type="Script" uid="uid://bhkww1h1squn3" path="res://scenes/level_designer/panels/background/ld_background_panel.gd" id="61_r"]
+[ext_resource type="PackedScene" uid="uid://c1jortny7spy2" path="res://scenes/level_designer/panels/background/ld_background_view.tscn" id="62_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/widgets/ld_fold_section.tscn" id="63_r"]
 [ext_resource type="Texture2D" uid="uid://duoeaneyqnaw0" path="res://assets/textures/level_designer/ui_icons/folder.svg" id="64_r"]
 [ext_resource type="Texture2D" uid="uid://wfcblx4me2la" path="res://assets/textures/level_designer/ui_icons/folder_open.svg" id="65_r"]
-[ext_resource type="Script" uid="uid://bncud2xlynu0e" path="res://scenes/level_designer/tool/tools/ld_polygon_tool.gd" id="70_r"]
-[ext_resource type="Script" uid="uid://cfnknawknbpo6" path="res://scenes/level_designer/tool/tools/ld_polygon_edit_tool.gd" id="71_r"]
-[ext_resource type="Script" uid="uid://cpca2dpqqtno1" path="res://scenes/level_designer/tool/tools/ld_polygon_add_tool.gd" id="72_r"]
-[ext_resource type="Script" uid="uid://cgxq3csfpm6np" path="res://scenes/level_designer/tool/tools/ld_polygon_cut_tool.gd" id="73_r"]
-[ext_resource type="Script" uid="uid://mvgsgbok5ovc" path="res://scenes/level_designer/tool/tools/ld_topline_tool.gd" id="74_r"]
-[ext_resource type="Script" uid="uid://dym8f75aqelwl" path="res://scenes/level_designer/tool/tools/ld_tile_tool.gd" id="75_r"]
+[ext_resource type="Script" uid="uid://bncud2xlynu0e" path="res://scenes/level_designer/tools/polygon/ld_polygon_tool.gd" id="70_r"]
+[ext_resource type="Script" uid="uid://cfnknawknbpo6" path="res://scenes/level_designer/tools/edit/ld_polygon_edit_tool.gd" id="71_r"]
+[ext_resource type="Script" uid="uid://cpca2dpqqtno1" path="res://scenes/level_designer/tools/polygon/ld_polygon_add_tool.gd" id="72_r"]
+[ext_resource type="Script" uid="uid://cgxq3csfpm6np" path="res://scenes/level_designer/tools/polygon/ld_polygon_cut_tool.gd" id="73_r"]
+[ext_resource type="Script" uid="uid://mvgsgbok5ovc" path="res://scenes/level_designer/tools/edit/ld_topline_tool.gd" id="74_r"]
+[ext_resource type="Script" uid="uid://dym8f75aqelwl" path="res://scenes/level_designer/tools/tile/ld_tile_tool.gd" id="75_r"]
 [ext_resource type="Texture2D" uid="uid://b2bw0ccofeepx" path="res://assets/textures/level_designer/ui_icons/eye.svg" id="76_r"]
 [ext_resource type="Texture2D" uid="uid://dafwy48d6fdet" path="res://assets/textures/level_designer/ui_icons/eye_off.svg" id="77_r"]
 [ext_resource type="Texture2D" uid="uid://boi5n5utdpqmj" path="res://assets/textures/level_designer/ui_icons/add.svg" id="add_icon_r"]
@@ -69,48 +69,48 @@
 [ext_resource type="Texture2D" uid="uid://cnfelsciu6yhb" path="res://assets/textures/level_designer/ui_icons/align_right.svg" id="align_right"]
 [ext_resource type="Texture2D" uid="uid://b2mhv8xfkj2ge" path="res://assets/textures/level_designer/ui_icons/close.svg" id="dialog_close"]
 [ext_resource type="Texture2D" uid="uid://ck1dktxy5wh3g" path="res://assets/textures/level_designer/ui_icons/collapse.svg" id="dialog_collapse"]
-[ext_resource type="Script" uid="uid://bacevabq0oxmi" path="res://scenes/level_designer/object/dialog/ld_dialog_editor.gd" id="dialog_editor"]
+[ext_resource type="Script" uid="uid://bacevabq0oxmi" path="res://scenes/level_designer/panels/dialog/ld_dialog_panel.gd" id="dialog_editor"]
 [ext_resource type="Texture2D" uid="uid://cg0tsxkqklmev" path="res://assets/textures/level_designer/ui_icons/expand.svg" id="dialog_expand"]
 [ext_resource type="Texture2D" uid="uid://dh60b2cfjcdfw" path="res://assets/textures/level_designer/ui_icons/talk_off.svg" id="dialog_stop"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_dialog_view.tscn" id="dialog_view"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/dialog/ld_dialog_view.tscn" id="dialog_view"]
 [ext_resource type="Texture2D" uid="uid://dtcx7p5e7ovqf" path="res://assets/textures/level_designer/ui_icons/down.svg" id="down_icon_r"]
 [ext_resource type="Texture2D" uid="uid://ckpn15rmdxikj" path="res://assets/textures/level_designer/ui_icons/duplicate.svg" id="duplicate_icon_r"]
-[ext_resource type="Script" uid="uid://byq4y8uf20txj" path="res://scenes/level_designer/interface/ld_layout.gd" id="layout_r"]
 [ext_resource type="Script" uid="uid://4uxkrm7xyc6h" path="res://scenes/level_designer/music/ld_music_handler.gd" id="music_r"]
 [ext_resource type="Texture2D" uid="uid://bcwxbcnfeorko" path="res://assets/textures/level_designer/ui_icons/parallax.svg" id="parallax_icon_r"]
 [ext_resource type="Script" uid="uid://crpwbw7kmgai6" path="res://scenes/level_designer/interface/ld_layer_picker.gd" id="picker_r"]
 [ext_resource type="Texture2D" uid="uid://bwd6bcr2ijrg8" path="res://assets/textures/level_designer/ui_icons/pin.svg" id="pin_icon"]
+[ext_resource type="Texture2D" uid="uid://h1c6arheylxs" path="res://assets/textures/level_designer/ui_icons/delete.svg" id="clear_icon"]
 [ext_resource type="Script" uid="uid://ck81ve7ygphjg" path="res://scenes/level_designer/playtest/ld_player_ghost.gd" id="player_ghost"]
 [ext_resource type="Script" uid="uid://beoael6y0ui6v" path="res://scenes/level_designer/level/ld_layer_rail.gd" id="rail_r"]
 [ext_resource type="Script" uid="uid://dgsl7qkgjflgn" path="res://scenes/level_designer/object/ld_selection_bar.gd" id="selbar_r"]
 [ext_resource type="Texture2D" uid="uid://bab4d65df10qt" path="res://assets/textures/level_designer/ui_icons/select.svg" id="select_icon_r"]
 [ext_resource type="Script" uid="uid://chun1s0uvd80q" path="res://scenes/level_designer/level/ld_spawn_navigation.gd" id="spawn_nav"]
-[ext_resource type="Script" uid="uid://yruq63ppoyt6" path="res://scenes/level_designer/object/ld_text_editor.gd" id="text_r"]
+[ext_resource type="Script" uid="uid://yruq63ppoyt6" path="res://scenes/level_designer/panels/inspector/ld_text_editor.gd" id="text_r"]
 [ext_resource type="Texture2D" uid="uid://dddtmeoma4ji" path="res://assets/textures/level_designer/ui_icons/unlock.svg" id="unlock_icon_r"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/vertex.tres" id="x1"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/hole_vertex.tres" id="x2"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/edge_preview.tres" id="x3"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/topline_on.tres" id="x4"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/topline_off.tres" id="x5"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/rotation_knob.tres" id="x6"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/scale_grip.tres" id="x7"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/telescoping_cap.tres" id="x8"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/path_node.tres" id="x9"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/path_head.tres" id="x10"]
-[ext_resource type="Resource" path="res://scenes/level_designer/tool/widget/styles/block_corner.tres" id="x11"]
-[ext_resource type="Script" uid="uid://ctn18ymwlnc5j" path="res://scenes/level_designer/tool/tools/ld_telescoping_tool.gd" id="x12"]
-[ext_resource type="Script" uid="uid://yaiswolo2dvb" path="res://scenes/level_designer/tool/tools/ld_path_tool.gd" id="x13"]
-[ext_resource type="Script" uid="uid://d0ipfgeuhe74r" path="res://scenes/level_designer/tool/tools/ld_block_tool.gd" id="x14"]
-[ext_resource type="Script" uid="uid://b45di2kowxxy2" path="res://scenes/level_designer/tool/tools/ld_telescoping_edit_tool.gd" id="x15"]
-[ext_resource type="Script" uid="uid://ds1qrlbnpy8qx" path="res://scenes/level_designer/tool/tools/ld_path_edit_tool.gd" id="x16"]
-[ext_resource type="Script" uid="uid://b2ncd83itr5sg" path="res://scenes/level_designer/tool/tools/ld_block_edit_tool.gd" id="x17"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/vertex.tres" id="x1"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/hole_vertex.tres" id="x2"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/edge_preview.tres" id="x3"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/topline_on.tres" id="x4"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/topline_off.tres" id="x5"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/rotation_knob.tres" id="x6"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/scale_grip.tres" id="x7"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/telescoping_cap.tres" id="x8"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/path_node.tres" id="x9"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/path_head.tres" id="x10"]
+[ext_resource type="Resource" path="res://scenes/level_designer/tools/edit/styles/block_corner.tres" id="x11"]
+[ext_resource type="Script" uid="uid://ctn18ymwlnc5j" path="res://scenes/level_designer/tools/place/ld_telescoping_tool.gd" id="x12"]
+[ext_resource type="Script" uid="uid://yaiswolo2dvb" path="res://scenes/level_designer/tools/place/ld_path_tool.gd" id="x13"]
+[ext_resource type="Script" uid="uid://d0ipfgeuhe74r" path="res://scenes/level_designer/tools/place/ld_block_tool.gd" id="x14"]
+[ext_resource type="Script" uid="uid://b45di2kowxxy2" path="res://scenes/level_designer/tools/edit/ld_telescoping_edit_tool.gd" id="x15"]
+[ext_resource type="Script" uid="uid://ds1qrlbnpy8qx" path="res://scenes/level_designer/tools/edit/ld_path_edit_tool.gd" id="x16"]
+[ext_resource type="Script" uid="uid://b2ncd83itr5sg" path="res://scenes/level_designer/tools/edit/ld_block_edit_tool.gd" id="x17"]
 [ext_resource type="Texture2D" uid="uid://cn3ybebebx12i" path="res://assets/textures/level_designer/ui_icons/block.svg" id="x18"]
 [ext_resource type="Texture2D" uid="uid://2h25lshma7kp" path="res://assets/textures/level_designer/ui_icons/reset_value.svg" id="x19"]
 [ext_resource type="Script" uid="uid://cqayb5twdu0lh" path="res://scenes/level_designer/viewport/ld_highlight.gd" id="x20"]
-[ext_resource type="Script" uid="uid://brvjwryxg01n3" path="res://scenes/level_designer/tool/tools/ld_tile_fill_tool.gd" id="x21"]
-[ext_resource type="Script" uid="uid://bah36yjxk7xqe" path="res://scenes/level_designer/tool/ld_placement_panel.gd" id="x22"]
-[ext_resource type="PackedScene" path="res://scenes/level_designer/interface/panels/ld_placement_view.tscn" id="x23"]
-[ext_resource type="Script" uid="uid://sr5etmb678an" path="res://scenes/level_designer/tool/tools/ld_tile_shape_tool.gd" id="x24"]
+[ext_resource type="Script" uid="uid://brvjwryxg01n3" path="res://scenes/level_designer/tools/tile/ld_tile_fill_tool.gd" id="x21"]
+[ext_resource type="Script" uid="uid://bah36yjxk7xqe" path="res://scenes/level_designer/panels/placement/ld_placement_panel.gd" id="x22"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/placement/ld_placement_view.tscn" id="x23"]
+[ext_resource type="Script" uid="uid://sr5etmb678an" path="res://scenes/level_designer/tools/tile/ld_tile_shape_tool.gd" id="x24"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_inline"]
 bg_color = Color(0.105882, 0.164706, 0.254902, 0.6)
@@ -120,7 +120,7 @@ border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.392157, 0.588235, 0.929412, 1)
 
-[node name="LevelDesigner" type="Node" unique_id=1984894710 node_paths=PackedStringArray("world", "camera", "history_handler", "level_handler", "object_handler", "tool_handler", "viewport_handler", "file_handler", "playtest_handler", "interface_handler", "music_handler")]
+[node name="LevelDesigner" type="Node" unique_id=1984894710 node_paths=PackedStringArray("world", "camera", "history_handler", "level_handler", "object_handler", "tool_handler", "viewport_handler", "file_handler", "playtest_handler", "interface_handler")]
 physics_interpolation_mode = 2
 script = ExtResource("2_r")
 world = NodePath("World")
@@ -134,7 +134,6 @@ viewport_handler = NodePath("ViewportHandler")
 file_handler = NodePath("FileHandler")
 playtest_handler = NodePath("PlaytestHandler")
 interface_handler = NodePath("InterfaceHandler")
-music_handler = NodePath("MusicHandler")
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=742236367]
 layer = -10
@@ -188,7 +187,8 @@ layer = 2
 [node name="Windows" type="CanvasLayer" parent="." unique_id=1323098092]
 layer = 3
 
-[node name="Window" parent="Windows" unique_id=444125689 node_paths=PackedStringArray("side_area", "dock_area", "bottom_area") instance=ExtResource("4_r")]
+[node name="Window" parent="Windows" unique_id=444125689 node_paths=PackedStringArray("side_area", "dock_area", "bottom_area", "dock_backdrop") instance=ExtResource("4_r")]
+dock_backdrop = NodePath("../../Interface/HUD/DockBackdrop")
 side_area = NodePath("../../Interface/HUD/SheetArea")
 dock_area = NodePath("../../Interface/HUD/DockArea")
 bottom_area = NodePath("../../Interface/HUD/SheetAreaBottom")
@@ -219,11 +219,10 @@ layout_mode = 0
 [node name="AreasView" parent="Windows/Panels" unique_id=1268912862 instance=ExtResource("8_r")]
 layout_mode = 0
 
-[node name="SettingsView" parent="Windows/Panels" unique_id=1836738054 instance=ExtResource("9_r")]
-anchors_preset = 0
-
 [node name="BackgroundView" parent="Windows/Panels" unique_id=2058935321 instance=ExtResource("62_r")]
 layout_mode = 0
+
+[node name="SettingsView" parent="Windows" unique_id=1836738054 instance=ExtResource("9_r")]
 
 [node name="OpenDialog" type="FileDialog" parent="Windows" unique_id=891602603]
 title = "Open Level"
@@ -258,9 +257,8 @@ redo_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/RedoButton")
 script = ExtResource("11_r")
 background = NodePath("../Background")
 
-[node name="LayerPanel" type="Node" parent="LevelHandler" unique_id=562719137 node_paths=PackedStringArray("count_label", "add_button", "group_button", "move_up_button", "move_down_button", "remove_button", "detail_container", "view", "toggle_button")]
+[node name="LayerPanel" type="Node" parent="LevelHandler" unique_id=562719137 node_paths=PackedStringArray("add_button", "group_button", "move_up_button", "move_down_button", "remove_button", "detail_container", "view", "toggle_button")]
 script = ExtResource("13_r")
-count_label = NodePath("../../Windows/Panels/LayersView/Body/CountLabel")
 add_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/AddButton")
 group_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/GroupButton")
 move_up_button = NodePath("../../Windows/Panels/LayersView/Body/Toolbar/MoveUpButton")
@@ -297,6 +295,7 @@ background_panel = NodePath("../BackgroundPanel")
 view = NodePath("../../Windows/Panels/AreasView")
 title = "Areas"
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/AreasButton")
+rail_focus = true
 shrink_vertically = true
 max_size = Vector2(680, inf)
 columns = NodePath("../../Windows/Panels/AreasView/Columns")
@@ -319,7 +318,7 @@ group_open_icon = ExtResource("65_r")
 view = NodePath("../../Windows/Panels/BackgroundView")
 title = "Background"
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/BackgroundButton")
-dim_backdrop = false
+rail_focus = true
 max_size = Vector2(720, inf)
 columns = NodePath("../../Windows/Panels/BackgroundView/Columns")
 stacked_list = NodePath("../../Windows/Panels/BackgroundView/Columns/ListColumn/ListInset/ListScroll")
@@ -334,18 +333,18 @@ dock_area = NodePath("../../Interface/HUD/DockArea")
 panel = NodePath("../LayerPanel")
 add_icon = ExtResource("add_icon_r")
 
-[node name="LayerNavigation" type="Node" parent="LevelHandler" unique_id=1605683145 node_paths=PackedStringArray("previous_button", "next_button", "layer_label", "picker")]
+[node name="LayerNavigation" type="Node" parent="LevelHandler" unique_id=1605683145 node_paths=PackedStringArray("previous_button", "next_button", "label", "picker")]
 script = ExtResource("15_r")
-previous_button = NodePath("../../Interface/HUD/LayerBar/LayerNav/PrevLayer")
-next_button = NodePath("../../Interface/HUD/LayerBar/LayerNav/NextLayer")
-layer_label = NodePath("../../Interface/HUD/LayerBar/LayerNav/LayerName")
+previous_button = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/PrevLayer")
+next_button = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/NextLayer")
+label = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/LayerName")
 picker = NodePath("../../InterfaceHandler/LayerPicker")
 
-[node name="SpawnNavigation" type="Node" parent="LevelHandler" unique_id=2106239212 node_paths=PackedStringArray("previous_button", "next_button", "spawn_label")]
+[node name="SpawnNavigation" type="Node" parent="LevelHandler" unique_id=2106239212 node_paths=PackedStringArray("previous_button", "next_button", "label")]
 script = ExtResource("spawn_nav")
 previous_button = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/PrevSpawn")
 next_button = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/NextSpawn")
-spawn_label = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/SpawnName")
+label = NodePath("../../Interface/HUD/SpawnBar/SpawnNav/SpawnName")
 
 [node name="ObjectHandler" type="Node" parent="." unique_id=175593361 node_paths=PackedStringArray("selection", "clipboard", "browser", "inspector", "text_editor")]
 script = ExtResource("16_r")
@@ -367,11 +366,11 @@ copy_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/CopyButton")
 paste_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/PasteButton")
 duplicate_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DuplicateButton")
 
-[node name="SelectionBar" type="Node" parent="ObjectHandler" unique_id=586561773 node_paths=PackedStringArray("bar", "avoid", "move_button", "picker", "properties_button", "rotate_button", "scale_button", "topline_button", "dialog_button", "style_button", "tool_separator")]
+[node name="SelectionBar" type="Node" parent="ObjectHandler" unique_id=586561773 node_paths=PackedStringArray("bar", "avoid", "move_button", "picker", "properties_button", "rotate_button", "scale_button", "topline_button", "dialog_button", "style_button", "tool_separator", "arrange_separator")]
 script = ExtResource("selbar_r")
 bar = NodePath("../../Interface/HUD/TopBarR")
-avoid = [NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail"), NodePath("../../Interface/HUD/TopBarL"), NodePath("../../Interface/HUD/LayerVisualsHBox"), NodePath("../../Interface/HUD/LayerBar"), NodePath("../../Interface/HUD/BottomBar"), NodePath("../../Interface/HUD/SpawnBar"), NodePath("../../Interface/HUD/TestButton")]
-move_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveLayerButton")
+avoid = [NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail"), NodePath("../../Interface/HUD/TopBarL"), NodePath("../../Interface/HUD/ViewBar"), NodePath("../../Interface/HUD/BottomBar"), NodePath("../../Interface/HUD/SpawnBar"), NodePath("../../Interface/HUD/TestButton")]
+move_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveLayerButton")
 picker = NodePath("../../InterfaceHandler/LayerPicker")
 properties_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/PropertiesButton")
 rotate_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/RotateButton")
@@ -380,11 +379,12 @@ topline_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToplineButton")
 dialog_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/DialogButton")
 style_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/StyleButton")
 tool_separator = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToolSep")
+arrange_separator = NodePath("../../Interface/HUD/TopBarR/EditGroup/ArrangeSep")
 
 [node name="Arrange" type="Node" parent="ObjectHandler" unique_id=1926831160 node_paths=PackedStringArray("front_button", "back_button")]
 script = ExtResource("19_r")
-front_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveToFrontButton")
-back_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ArrangeBar/Arrange/MoveToBackButton")
+front_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToFrontButton")
+back_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToBackButton")
 
 [node name="ObjectBrowser" type="Node" parent="ObjectHandler" unique_id=782987798 node_paths=PackedStringArray("search", "category_bar", "groups", "view", "toggle_button")]
 script = ExtResource("22_r")
@@ -626,6 +626,7 @@ script = ExtResource("36_r")
 slots = [NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton2"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton3"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton4"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton5"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton6"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton7"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton8"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton9"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton10")]
 placement_panel = NodePath("../PlacementPanel")
 pin_icon = ExtResource("pin_icon")
+clear_icon = ExtResource("clear_icon")
 expand_button = NodePath("../../Interface/HUD/BottomBar/Stack/Row/ExpandButton")
 bar = NodePath("../../Interface/HUD/BottomBar")
 tool_rail = NodePath("../../Interface/HUD/ToolRail")
@@ -658,10 +659,10 @@ highlight = NodePath("../Highlight")
 
 [node name="ViewToggles" type="Node" parent="ViewportHandler" unique_id=882439565 node_paths=PackedStringArray("reset_camera_button", "focus_button", "modulation_button", "grid_button", "grid")]
 script = ExtResource("42_r")
-reset_camera_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ResetCamButton")
-focus_button = NodePath("../../Interface/HUD/LayerVisualsHBox/FocusButton")
-modulation_button = NodePath("../../Interface/HUD/LayerVisualsHBox/ModulationButton")
-grid_button = NodePath("../../Interface/HUD/LayerVisualsHBox/GridButton")
+reset_camera_button = NodePath("../../Interface/HUD/ViewBar/Row/ResetCamButton")
+focus_button = NodePath("../../Interface/HUD/ViewBar/Row/FocusButton")
+modulation_button = NodePath("../../Interface/HUD/ViewBar/Row/ModulationButton")
+grid_button = NodePath("../../Interface/HUD/ViewBar/Row/GridButton")
 grid = NodePath("../Grid")
 
 [node name="TouchInput" type="Node" parent="ViewportHandler" unique_id=1910879512]
@@ -695,12 +696,13 @@ playtest_button = NodePath("../Interface/HUD/TestButton")
 
 [node name="PlayerGhost" type="Node" parent="PlaytestHandler" unique_id=1653878133 node_paths=PackedStringArray("toggle_button")]
 script = ExtResource("player_ghost")
-toggle_button = NodePath("../../Interface/HUD/LayerVisualsHBox/GhostButton")
+toggle_button = NodePath("../../Interface/HUD/ViewBar/Row/GhostButton")
 
-[node name="InterfaceHandler" type="Node" parent="." unique_id=1779755795 node_paths=PackedStringArray("hud", "window")]
+[node name="InterfaceHandler" type="Node" parent="." unique_id=1779755795 node_paths=PackedStringArray("hud", "window", "exit_button")]
 script = ExtResource("48_r")
 hud = NodePath("../Interface/HUD")
 window = NodePath("../Windows/Window")
+exit_button = NodePath("../Interface/HUD/TopBarL/Row/FileGroup/ExitButton")
 
 [node name="LayerPicker" type="Node" parent="InterfaceHandler" unique_id=461078813 node_paths=PackedStringArray("panel", "rows")]
 script = ExtResource("picker_r")
@@ -708,29 +710,11 @@ panel = NodePath("../../Interface/HUD/LayerPicker")
 rows = NodePath("../../Interface/HUD/LayerPicker/Rows")
 decoration_icon = ExtResource("parallax_icon_r")
 
-[node name="Layout" type="Node" parent="InterfaceHandler" unique_id=1600452037 node_paths=PackedStringArray("placed", "history_buttons", "dock", "history_separator", "history_bar", "history_box", "tool_rail", "tools", "panel_rail", "bottom_bar", "test_button", "side_area", "bottom_area")]
-script = ExtResource("layout_r")
-placed = [NodePath("../../Interface/HUD/Dock"), NodePath("../../Interface/HUD/HistoryBar"), NodePath("../../Interface/HUD/ToolRail"), NodePath("../../Interface/HUD/PanelRail"), NodePath("../../Interface/HUD/BottomBar"), NodePath("../../Interface/HUD/TestButton"), NodePath("../../Interface/HUD/SheetArea"), NodePath("../../Interface/HUD/SheetAreaBottom")]
-history_buttons = [NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/UndoButton"), NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/RedoButton"), NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/PasteButton")]
-dock = NodePath("../../Interface/HUD/Dock")
-history_separator = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/Sep")
-history_bar = NodePath("../../Interface/HUD/HistoryBar")
-history_box = NodePath("../../Interface/HUD/HistoryBar/History")
-tool_rail = NodePath("../../Interface/HUD/ToolRail")
-tools = NodePath("../../ToolHandler/ToolRail")
-panel_rail = NodePath("../../Interface/HUD/PanelRail")
-bottom_bar = NodePath("../../Interface/HUD/BottomBar")
-test_button = NodePath("../../Interface/HUD/TestButton")
-side_area = NodePath("../../Interface/HUD/SheetArea")
-bottom_area = NodePath("../../Interface/HUD/SheetAreaBottom")
-
-[node name="SettingsPanel" type="Node" parent="InterfaceHandler" unique_id=257210961 node_paths=PackedStringArray("screen", "exit_button", "action_row", "layout", "view", "toggle_button")]
+[node name="SettingsPanel" type="Node" parent="InterfaceHandler" unique_id=257210961 node_paths=PackedStringArray("screen", "backdrop", "view", "toggle_button")]
 script = ExtResource("49_r")
-screen = NodePath("../../Windows/Panels/SettingsView/SettingsScreen")
-exit_button = NodePath("../../Windows/Panels/SettingsView/ExitButton")
-action_row = NodePath("../../Windows/Panels/SettingsView/SettingsScreen/MarginContainer/HBoxContainer/MarginContainer/VBoxContainer/HBoxContainer")
-layout = NodePath("../../Windows/Panels/SettingsView/SettingsScreen/MarginContainer")
-view = NodePath("../../Windows/Panels/SettingsView")
+screen = NodePath("../../Windows/SettingsView/SettingsScreen")
+backdrop = NodePath("../../Windows/SettingsView/Backdrop")
+view = NodePath("../../Windows/SettingsView")
 toggle_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/SettingsButton")
 
 [node name="MusicHandler" type="Node" parent="." unique_id=1380858728 node_paths=PackedStringArray("player", "song_panel", "song_row", "song_icon", "song_clip", "song_label", "anchor_bar")]

@@ -1,8 +1,6 @@
 class_name LDLayerPicker
 extends LDComponent
 
-const ROW_CLASS: String = "ListRow"
-const EDGE_CLASS: String = "Mute"
 const GAP: float = 6.0
 const MARGIN: float = 8.0
 const ROW_WIDTH: float = 132.0
@@ -98,23 +96,17 @@ func close() -> void:
 
 
 func _row(layer: LevelLayer, current: bool, pickable: bool) -> Button:
-	var row: Button = Button.new()
+	var row: Button = LDUi.list_row(current, _pick.bind(layer, pickable))
 	row.text = editor.level_handler.get_layer_label(layer)
-	row.toggle_mode = true
-	row.set_pressed_no_signal(current)
 	row.disabled = not pickable and not current
-	row.focus_mode = Control.FOCUS_NONE
 	row.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	row.clip_text = true
 	row.custom_minimum_size.x = ROW_WIDTH
-	row.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	if layer.is_effective_decoration():
 		row.icon = decoration_icon
 		row.expand_icon = true
 		row.add_theme_constant_override(&"icon_max_width", 12)
 	
-	GDSS.add_class(row, ROW_CLASS)
-	row.pressed.connect(_pick.bind(layer, pickable))
 	return row
 
 
@@ -123,7 +115,7 @@ func _edge(text: String) -> Label:
 	label.text = text.to_upper()
 	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	label.modulate.a = 0.55
-	GDSS.add_class(label, EDGE_CLASS)
+	GDSS.add_class(label, LDStyle.MUTE)
 	return label
 
 
@@ -158,7 +150,7 @@ func _animate(shown: bool) -> Tween:
 	if _tween and _tween.is_valid():
 		_tween.kill()
 	
-	var length: float = DURATION if Settings.ui.animations.current_value else 0.0
+	var length: float = LDUi.duration(DURATION)
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	_tween.tween_property(panel, ^"scale", Vector2.ONE * (1.0 if shown else START_SCALE), length)
 	_tween.tween_property(

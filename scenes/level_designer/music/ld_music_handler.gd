@@ -26,14 +26,6 @@ func _setup() -> void:
 	_next_track()
 
 
-func get_track() -> MusicTrack:
-	return _track
-
-
-func skip() -> void:
-	_next_track()
-
-
 func _refresh() -> void:
 	if _track == null or not Settings.level_designer.get_editor_tracks().has(_track):
 		_next_track()
@@ -78,7 +70,7 @@ func _announce() -> void:
 	var shown: float = anchor.position.y - BAR_CLEARANCE - song_panel.size.y
 	var hidden: float = anchor.position.y + (anchor.size.y - song_panel.size.y) * 0.5
 	_tween = create_tween()
-	if not Settings.ui.animations.current_value:
+	if not LDUi.animates():
 		_set_reveal(1.0)
 		song_panel.position.y = shown
 		_tween.tween_interval(REVEAL_TIME + HOLD_TIME + SLIDE_TIME * 3.0)

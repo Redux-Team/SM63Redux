@@ -61,6 +61,8 @@ uniform int u_clip_count = 0;
 const vec3 LUMA = vec3(0.299, 0.587, 0.114);
 const int BLUR_TAPS = 24;
 const float GOLDEN_ANGLE = 2.39996323;
+const vec2 GOLDEN_STEP = vec2(-0.73736888, 0.67549029);
+const float DISPERSION_MIN_PX = 0.0625;
 
 varying float v_canvas_scale;
 varying vec4 v_modulate;
@@ -105,11 +107,13 @@ float glow_sweep(vec2 uv) {
 }
 
 
-vec2 blur_tap(int i, float radius, float jitter, vec2 px) {
-	float fi = float(i);
-	float r = radius * sqrt((fi + 0.5) / float(BLUR_TAPS));
-	float a = (fi + jitter) * GOLDEN_ANGLE;
-	return vec2(cos(a), sin(a)) * r * px;
+vec2 blur_tap(int i, vec2 dir, vec2 px) {
+	return dir * sqrt((float(i) + 0.5) / float(BLUR_TAPS)) * px;
+}
+
+
+vec2 next_tap_dir(vec2 dir) {
+	return vec2(dir.x * GOLDEN_STEP.x - dir.y * GOLDEN_STEP.y, dir.x * GOLDEN_STEP.y + dir.y * GOLDEN_STEP.x);
 }
 
 
@@ -123,18 +127,22 @@ vec4 glass(vec2 screen_uv, vec2 uv, vec2 p, vec2 b, float d, vec4 tint, vec4 g, 
 	float radius = clamp(exp2(g.x) * 0.5 * v_canvas_scale, 0.0, 48.0);
 	vec2 frag = screen_uv / px;
 	float jitter = fract(52.9829189 * fract(0.06711056 * frag.x + 0.00583715 * frag.y));
+	vec2 dir = vec2(cos(jitter * GOLDEN_ANGLE), sin(jitter * GOLDEN_ANGLE)) * radius;
+	vec2 disp_px = abs(disp / px);
 	vec3 backdrop = vec3(0.0);
-	if (g.y > 0.0) {
+	if (max(disp_px.x, disp_px.y) > DISPERSION_MIN_PX) {
 		for (int i = 0; i < BLUR_TAPS; i++) {
-			vec2 off = blur_tap(i, radius, jitter, px);
+			vec2 off = blur_tap(i, dir, px);
 			backdrop.r += texture(u_screen, base + off - disp).r;
 			backdrop.g += texture(u_screen, base + off).g;
 			backdrop.b += texture(u_screen, base + off + disp).b;
+			dir = next_tap_dir(dir);
 		}
 	} else {
 		// Without refraction there is no dispersion, so one fetch per tap covers all three channels.
 		for (int i = 0; i < BLUR_TAPS; i++) {
-			backdrop += texture(u_screen, base + blur_tap(i, radius, jitter, px)).rgb;
+			backdrop += texture(u_screen, base + blur_tap(i, dir, px)).rgb;
+			dir = next_tap_dir(dir);
 		}
 	}
 	backdrop /= float(BLUR_TAPS);
@@ -217,6 +225,10 @@ void fragment() {
 	vec4 inner_radius = vec4(icr.w, icr.y, icr.z, icr.x);
 	float d_inner = sd_box(box_q(p - inner_center, inner_half, inner_radius));
 	
+	float fill_mask = 1.0 - smoothstep(-aa, aa, d_inner);
+	float panel_mask = 1.0 - smoothstep(-aa, aa, d_outer);
+	float border_mask = clamp(panel_mask - fill_mask, 0.0, 1.0);
+	
 	vec4 fill_col;
 	if (u_fill_mode == 1) {
 		vec2 dir = u_grad_p1 - u_grad_p0;
@@ -257,9 +269,9 @@ void fragment() {
 		fill_col = vec4(img_a > EPS
 			? (img.rgb * img.a + u_fill_a.rgb * u_fill_a.a * (1.0 - img.a)) / img_a
 			: img.rgb, img_a);
-	} else if (u_fill_mode == 4) {
+	} else if (u_fill_mode == 4 && fill_mask > 0.0) {
 		fill_col = glass(SCREEN_UV, rect_uv, p, half_size, d_outer, u_fill_a, u_fill_glass, SCREEN_PIXEL_SIZE);
-	} else if (u_fill_mode == 5) {
+	} else if (u_fill_mode == 5 && fill_mask > 0.0) {
 		vec2 dir = u_grad_p1 - u_grad_p0;
 		float denom = max(dot(dir, dir), EPS);
 		float t = clamp(dot(rect_uv - u_grad_p0, dir) / denom, 0.0, 1.0);
@@ -277,9 +289,9 @@ void fragment() {
 		float denom = max(dot(dir, dir), EPS);
 		float t = clamp(dot(rect_uv - u_border_p0, dir) / denom, 0.0, 1.0);
 		border_col = mix(u_border_a, u_border_b, t);
-	} else if (u_border_mode == 2) {
+	} else if (u_border_mode == 2 && border_mask > 0.0) {
 		border_col = glass(SCREEN_UV, rect_uv, p, half_size, d_outer, u_border_a, u_border_glass, SCREEN_PIXEL_SIZE);
-	} else if (u_border_mode == 3) {
+	} else if (u_border_mode == 3 && border_mask > 0.0) {
 		vec2 dir = u_border_p1 - u_border_p0;
 		float denom = max(dot(dir, dir), EPS);
 		float t = clamp(dot(rect_uv - u_border_p0, dir) / denom, 0.0, 1.0);
@@ -292,10 +304,6 @@ void fragment() {
 	} else {
 		border_col = u_border_a;
 	}
-	
-	float fill_mask = 1.0 - smoothstep(-aa, aa, d_inner);
-	float panel_mask = 1.0 - smoothstep(-aa, aa, d_outer);
-	float border_mask = clamp(panel_mask - fill_mask, 0.0, 1.0);
 	
 	float fill_a = fill_col.a * fill_mask;
 	float border_a = border_col.a * border_mask;

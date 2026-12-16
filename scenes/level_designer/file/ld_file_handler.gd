@@ -1,14 +1,11 @@
 class_name LDFileHandler
 extends LDHandler
 
-signal file_changed
-
 const SESSION_PATH: String = "user://ld/session.cfg"
 const LEGACY_BACKUP_SUFFIX: String = ".v1.bak"
 const FILTERS: PackedStringArray = ["*.63rl ; Level", "*.json ; Level (JSON)"]
 
 @export var autosave: LDAutosave
-@export var title_label: Label
 @export var new_button: BaseButton
 @export var open_button: BaseButton
 @export var save_button: BaseButton
@@ -25,31 +22,20 @@ var _saved_version: int = 0
 
 
 func _unhandled_input(event: InputEvent) -> void:
-	if editor.is_shortcut(event, &"ld_save"):
-		save()
-	elif editor.is_shortcut(event, &"ld_save_as"):
-		save_as()
-	elif editor.is_shortcut(event, &"ld_open"):
-		open()
-	elif editor.is_shortcut(event, &"ld_new"):
-		new_level()
-	else:
-		return
-	
-	get_viewport().set_input_as_handled()
+	editor.run_shortcuts(event, { &"ld_save": save, &"ld_save_as": save_as, &"ld_open": open, &"ld_new": new_level })
 
 
 func _setup() -> void:
 	DirAccess.make_dir_recursive_absolute(SESSION_PATH.get_base_dir())
-	LD.bind_button(new_button, reset_level)
-	LD.bind_button(open_button, open)
-	LD.bind_button(save_button, save)
-	LD.bind_button(save_as_button, save_as)
+	LDUi.bind_button(new_button, reset_level)
+	LDUi.bind_button(open_button, open)
+	LDUi.bind_button(save_button, save)
+	LDUi.bind_button(save_as_button, save_as)
 	open_dialog.filters = FILTERS
 	save_dialog.filters = FILTERS
 	open_dialog.file_selected.connect(open_path)
 	save_dialog.file_selected.connect(save_to)
-	editor.history_handler.changed.connect(_refresh_title)
+	editor.history_handler.changed.connect(_refresh_save)
 	_open_initial()
 
 
@@ -91,7 +77,7 @@ func open_path(path: String) -> void:
 			.set_blur()
 			.set_hold_duration(0.0)
 			.set_loading_delay(0.0)
-			.add_threaded_task(_prepare.bind(path), _finish_open.bind(path, true))
+			.load(_open_threaded.bind(path))
 			.done()
 	)
 
@@ -115,6 +101,7 @@ func save_to(path: String) -> void:
 	var error: Error = LevelFile.write(path, editor.level_handler.capture())
 	if error != OK:
 		push_error("LDFileHandler: could not save '%s' (%s)." % [path, error_string(error)])
+		_notify("Can't Save Level", "%s could not be saved (%s)." % [path.get_file(), error_string(error)])
 		return
 	
 	file_path = path
@@ -132,24 +119,32 @@ func _open_now(path: String) -> void:
 	_finish_open(path)
 
 
+func _open_threaded(path: String) -> void:
+	await Threaded.run(_prepare.bind(path), get_tree())
+	await _finish_open(path, true)
+
+
 func _prepare(path: String) -> void:
-	_pending_legacy = LevelFile.is_legacy(path)
-	_prepare_data(LevelFile.read(path))
+	var dict: Variant = LevelFile.read_dict(path)
+	_pending_legacy = dict is Dictionary and LevelConverter.is_legacy(dict)
+	_prepare_data(LevelFile.parse(dict, path))
 
 
 func _prepare_data(data: LevelData) -> void:
 	_pending_data = data
-	_pending_areas = LDLevelHandler.build_areas(data) if data else []
+	_pending_areas = []
+	if data:
+		_pending_areas = LDLevelHandler.build_areas(data)
 
 
 func _finish_open(path: String, reveal: bool = false) -> void:
-	if not _apply_pending(path):
-		return
-	
-	_legacy_path = path if _pending_legacy else ""
-	_remember(path)
-	autosave.discard()
-	_mark_saved()
+	if _apply_pending(path):
+		_legacy_path = path if _pending_legacy else ""
+		_remember(path)
+		autosave.discard()
+		_mark_saved()
+	else:
+		_notify("Can't Open Level", "%s could not be read." % path.get_file())
 	if reveal:
 		await editor.viewport_handler.camera_control.reveal(editor.level_handler.active_area)
 
@@ -157,7 +152,7 @@ func _finish_open(path: String, reveal: bool = false) -> void:
 func _finish_recovery(path: String) -> void:
 	if _apply_pending(path):
 		_saved_version = -1
-		_refresh_title()
+		_refresh_save()
 
 
 func _apply_pending(path: String) -> bool:
@@ -176,23 +171,28 @@ func _apply_pending(path: String) -> bool:
 func _open_initial() -> void:
 	var session: EditorSession = Singleton.editor_session
 	var remembered: String = _read_session_path()
-	var recovered: LevelData = LevelFile.read(LDAutosave.PATH) if autosave.has_recovery() else null
-	var recovery: LevelData = session.level if session.level else recovered
+	var recovery: LevelData = session.level
+	if recovery == null and autosave.has_recovery():
+		recovery = LevelFile.read(LDAutosave.PATH)
 	session.level = null
 	if recovery:
 		_pending_legacy = false
 		editor.level_handler.new_level()
-		if not Singleton.defer_threaded(_prepare_data.bind(recovery), _finish_recovery.bind(remembered)):
+		if not Threaded.defer(_prepare_data.bind(recovery), _finish_recovery.bind(remembered), get_tree()):
 			_prepare_data(recovery)
 			_finish_recovery(remembered)
 	elif FileAccess.file_exists(remembered):
 		editor.level_handler.new_level()
-		if not Singleton.defer_threaded(_prepare.bind(remembered), _finish_open.bind(remembered)):
+		if not Threaded.defer(_prepare.bind(remembered), _finish_open.bind(remembered), get_tree()):
 			_open_now(remembered)
 	else:
 		_start_new_level()
 	
-	_refresh_title()
+	_refresh_save()
+
+
+func _notify(title: String, text: String) -> void:
+	UIConfirm.ask(editor.interface_handler.hud, title, text, "OK", Callable()).cancel_button.hide()
 
 
 func _start_new_level() -> void:
@@ -204,15 +204,11 @@ func _start_new_level() -> void:
 
 func _mark_saved() -> void:
 	_saved_version = editor.history_handler.get_version()
-	_refresh_title()
+	_refresh_save()
 
 
-func _refresh_title() -> void:
-	if title_label:
-		var file_name: String = file_path.get_file() if not file_path.is_empty() else "Untitled"
-		title_label.text = file_name + (" *" if has_unsaved_changes() else "")
-	LD.set_disabled(save_button, not has_unsaved_changes() and not file_path.is_empty())
-	file_changed.emit()
+func _refresh_save() -> void:
+	LDUi.set_disabled(save_button, not has_unsaved_changes() and not file_path.is_empty())
 
 
 func _remember(path: String) -> void:

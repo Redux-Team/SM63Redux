@@ -14,7 +14,19 @@ extends Node2D
 
 
 func _draw() -> void:
+	if dash_count <= 0 or points_per_dash < 2:
+		return
+	
 	var step: float = TAU / dash_count
+	var span: float = step * dash_fraction
+	var segments: int = points_per_dash - 1
+	var points: PackedVector2Array = PackedVector2Array()
 	for dash: int in dash_count:
 		var start: float = step * dash
-		draw_arc(Vector2.ZERO, radius, start, start + step * dash_fraction, points_per_dash, color, width)
+		var from: Vector2 = Vector2.from_angle(start) * radius
+		for i: int in segments:
+			var to: Vector2 = Vector2.from_angle(start + span * (i + 1) / segments) * radius
+			points.append(from)
+			points.append(to)
+			from = to
+	draw_multiline(points, color, width)

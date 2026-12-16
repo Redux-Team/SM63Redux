@@ -3,7 +3,7 @@ extends LDComponent
 
 @export var canvas: Control
 @export var speed: float = 360.0
-@export var color: Color = Color("3da4ff")
+@export var color: Color = LDStyle.HIGHLIGHT
 @export var radius: float = 5.0
 
 var _active: bool = false

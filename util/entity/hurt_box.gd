@@ -31,7 +31,7 @@ var disable_on_hit_duration: float = 0.0
 @export var blink_property: NodePath = ^"modulate"
 
 var _disable_timers: Array[SceneTreeTimer] = []
-var _hit_this_frame: bool = false
+var _hit_frame: int = -1
 var _blink_tween: Tween
 
 
@@ -39,10 +39,6 @@ func _init() -> void:
 	collision_layer = 1 << 5
 	collision_mask = 1 << 4
 	area_entered.connect(_on_area_entered)
-
-
-func _process(_delta: float) -> void:
-	_hit_this_frame = false
 
 
 func enable(time: float = 0.0) -> void:
@@ -76,7 +72,7 @@ func stop_blink() -> void:
 
 
 func _on_area_entered(area: Area2D) -> void:
-	if _hit_this_frame or area is not HitBox:
+	if _hit_frame == Engine.get_physics_frames() or area is not HitBox:
 		return
 	var hitbox: HitBox = area as HitBox
 	
@@ -92,7 +88,7 @@ func _on_area_entered(area: Area2D) -> void:
 		return
 	if not hitbox.is_valid():
 		return
-	if hitbox.hitbox_ids.any(func(id: String) -> bool: return id in ignored_hitbox_ids):
+	if HitBox.shares_id(hitbox.hitbox_ids, ignored_hitbox_ids):
 		return
 	if hitbox.damage_type in ignored_damage_types:
 		return
@@ -112,7 +108,7 @@ func _on_area_entered(area: Area2D) -> void:
 			_push_disable_timer(
 					duration * ((owner as Entity).get_attribute_scale(&"recovery_scale") if owner is Entity else 1.0)
 			)
-		_hit_this_frame = true
+		_hit_frame = Engine.get_physics_frames()
 		damaged.emit(hitbox)
 		hitbox.landed.emit(self)
 		return

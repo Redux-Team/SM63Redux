@@ -7,12 +7,12 @@ extends LDComponent
 
 func _setup() -> void:
 	var objects: LDObjectHandler = editor.object_handler
-	LD.bind_button(
+	LDUi.bind_button(
 			front_button,
 			func() -> void:
 				objects.reorder_objects(objects.selection.get_objects(), true)
 	)
-	LD.bind_button(
+	LDUi.bind_button(
 			back_button,
 			func() -> void:
 				objects.reorder_objects(objects.selection.get_objects(), false)
@@ -23,5 +23,5 @@ func _setup() -> void:
 
 func _refresh() -> void:
 	var empty: bool = editor.object_handler.selection.is_empty()
-	LD.set_disabled(front_button, empty)
-	LD.set_disabled(back_button, empty)
+	LDUi.set_disabled(front_button, empty)
+	LDUi.set_disabled(back_button, empty)

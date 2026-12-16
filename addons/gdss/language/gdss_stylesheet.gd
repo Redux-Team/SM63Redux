@@ -24,6 +24,8 @@ var _saving: bool = false
 static var _inst: GdssStylesheet
 
 static var has_descendant_rules: bool = false
+static var styled_classes: Dictionary[String, bool] = {}
+static var descendant_targets: Dictionary[String, bool] = {}
 
 
 static func get_instance() -> GdssStylesheet:
@@ -32,6 +34,24 @@ static func get_instance() -> GdssStylesheet:
 
 static func refresh_descendant_flag() -> void:
 	has_descendant_rules = _entries_use_combinators(parsed)
+	styled_classes.clear()
+	descendant_targets.clear()
+	for key: String in parsed:
+		styled_classes.set(key, true)
+		_collect_descendant_targets(parsed.get(key))
+	styled_classes.merge(descendant_targets)
+
+
+static func _collect_descendant_targets(entry: Dictionary) -> void:
+	for key: Variant in entry:
+		var value: Variant = entry.get(key)
+		if not value is Dictionary:
+			continue
+		if key is String and key == GdssValue.DESCENDANTS_KEY:
+			for target: Variant in value as Dictionary:
+				if target is String:
+					descendant_targets.set((target as String).trim_prefix(">").trim_prefix(">"), true)
+		_collect_descendant_targets(value as Dictionary)
 
 
 static func _entries_use_combinators(entries: Dictionary) -> bool:

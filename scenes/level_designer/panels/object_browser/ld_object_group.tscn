@@ -1,0 +1,44 @@
+[gd_scene format=3 uid="uid://dyjhwg6c5jdth"]
+
+[ext_resource type="Script" uid="uid://cut70sya1k1t0" path="res://scenes/level_designer/panels/object_browser/ld_object_group.gd" id="1_script"]
+[ext_resource type="Texture2D" uid="uid://dtcx7p5e7ovqf" path="res://assets/textures/level_designer/ui_icons/down.svg" id="2_down"]
+[ext_resource type="Texture2D" uid="uid://dc3oaou1gm27a" path="res://assets/textures/level_designer/ui_icons/next.svg" id="3_next"]
+
+[node name="LDObjectGroup" type="PanelContainer" unique_id=1216663227 node_paths=PackedStringArray("list", "toggle_button")]
+size_flags_vertical = 0
+script = ExtResource("1_script")
+list = NodePath("VBoxContainer/List")
+toggle_button = NodePath("VBoxContainer/Header/ToggleButton")
+expanded_icon = ExtResource("2_down")
+collapsed_icon = ExtResource("3_next")
+metadata/gdss_classes = PackedStringArray("Group")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="." unique_id=1429892318]
+layout_mode = 2
+size_flags_vertical = 0
+theme_override_constants/separation = 6
+
+[node name="Header" type="HBoxContainer" parent="VBoxContainer" unique_id=427986775]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="ToggleButton" type="Button" parent="VBoxContainer/Header" unique_id=1651288807]
+custom_minimum_size = Vector2(0, 18)
+layout_mode = 2
+focus_mode = 0
+mouse_default_cursor_shape = 2
+toggle_mode = true
+button_pressed = true
+text = "Group"
+alignment = 0
+metadata/gdss_classes = PackedStringArray("Flat")
+
+[node name="Line" type="HSeparator" parent="VBoxContainer/Header" unique_id=803773029]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 4
+
+[node name="List" type="HFlowContainer" parent="VBoxContainer" unique_id=1031964770]
+layout_mode = 2
+theme_override_constants/h_separation = 6
+theme_override_constants/v_separation = 6

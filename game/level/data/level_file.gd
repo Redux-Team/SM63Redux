@@ -7,7 +7,14 @@ const COMPRESSED_MAGIC: PackedByteArray = [0x47, 0x43, 0x50, 0x46]
 
 
 static func read(path: String) -> LevelData:
-	var dict: Variant = _read_json(path) if path.get_extension() == EXTENSION_JSON else _read_binary(path)
+	return parse(read_dict(path), path)
+
+
+static func read_dict(path: String) -> Variant:
+	return _read_json(path) if path.get_extension() == EXTENSION_JSON else _read_binary(path)
+
+
+static func parse(dict: Variant, path: String = "") -> LevelData:
 	if dict is not Dictionary:
 		push_error("LevelFile: could not read '%s'." % path)
 		return null
@@ -15,11 +22,6 @@ static func read(path: String) -> LevelData:
 	if LevelConverter.is_legacy(dict):
 		dict = LevelConverter.convert(dict)
 	return LevelData.from_dict(dict)
-
-
-static func is_legacy(path: String) -> bool:
-	var dict: Variant = _read_json(path) if path.get_extension() == EXTENSION_JSON else _read_binary(path)
-	return dict is Dictionary and LevelConverter.is_legacy(dict)
 
 
 static func write(path: String, data: LevelData) -> Error:

@@ -2,15 +2,17 @@ class_name LDObjectHandler
 extends LDHandler
 
 signal objects_changed
+signal objects_restyled(objects: Array[GameObject])
 
 const BY_PLACEMENT: int = -2
 
 @export var selection: LDSelection
 @export var clipboard: LDClipboard
-@export var browser: LDObjectBrowser
-@export var inspector: LDInspector
+@export var browser: LDObjectBrowserPanel
+@export var inspector: LDInspectorPanel
 @export var text_editor: LDTextEditor
 
+var revision: int = 0
 var _change_queued: bool = false
 
 
@@ -23,6 +25,7 @@ static func get_transforms(objects: Array[GameObject]) -> Array[Transform2D]:
 
 
 func notify_changed() -> void:
+	revision += 1
 	if not _change_queued:
 		_change_queued = true
 		_flush_changed.call_deferred()
@@ -64,7 +67,7 @@ func change_kind(objects: Array[GameObject], id: StringName) -> void:
 		var data: ObjectData = object.to_data()
 		data.id = id
 		for property: ObjectProperty in object.properties:
-			if property.group == LDInspector.HIDDEN_GROUP:
+			if property.group == LDInspectorPanel.HIDDEN_GROUP:
 				data.values.erase(property.key)
 		var replacement: GameObject = ObjectRegistry.spawn(data, GameObject.Context.EDITOR)
 		if replacement == null:
@@ -198,6 +201,8 @@ func move_to_neighbour_layer(objects: Array[GameObject], direction: int) -> void
 func move_object_to(object: GameObject, layer: LevelLayer, at: int) -> void:
 	object.get_parent().remove_child(object)
 	layer.add_object(object, at)
+	var moved: Array[GameObject] = [object]
+	objects_restyled.emit(moved)
 	notify_changed()
 
 
@@ -221,18 +226,13 @@ func _attach(object: GameObject, layer: LevelLayer, at: int) -> void:
 
 
 func _placement_index(object: GameObject, layer: LevelLayer) -> int:
-	var player: GameObject = null
-	for each: GameObject in layer.get_objects():
-		if each.id == &"player_mario":
-			player = each
-	
 	match object.placement:
 		GameObject.Placement.BEHIND_ALL:
 			return 0
-		GameObject.Placement.BEHIND_PLAYER:
-			return player.get_index() if player else -1
-		GameObject.Placement.FRONT_PLAYER:
-			return player.get_index() + 1 if player else -1
+		GameObject.Placement.BEHIND_PLAYER, GameObject.Placement.FRONT_PLAYER:
+			for each: GameObject in layer.get_objects():
+				if each.id == LDLevelHandler.PLAYER_ID:
+					return each.get_index() + (1 if object.placement == GameObject.Placement.FRONT_PLAYER else 0)
 	
 	return -1
 
@@ -270,4 +270,5 @@ func _set_values(objects: Array[GameObject], key: StringName, values: Array) -> 
 	for i: int in objects.size():
 		(objects[i] as GameObject).set_value(key, values[i])
 	
+	objects_restyled.emit(objects)
 	notify_changed()

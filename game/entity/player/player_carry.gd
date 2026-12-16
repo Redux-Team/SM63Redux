@@ -12,6 +12,7 @@ enum Release {
 @export var hold_anchor: Node2D
 @export var heavy_hold_anchor: Node2D
 @export var reach: Rect2 = Rect2(-4.0, -28.0, 32.0, 40.0)
+@export_custom(PROPERTY_HINT_NONE, "suffix:px") var scan_radius: float = 128.0
 @export var feet_box: CollisionShape2D
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var touch_kick_speed: float = 20.0
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var touch_kick_lead: float = 100.0
@@ -65,6 +66,8 @@ var _grace: float = 0.0
 var _regrab: float = 0.0
 var _kick_time: float = -1.0
 var _underlying: StringName = &""
+var _nearby: Array[Carryable] = []
+var _highlighted: Carryable
 
 
 func tick(delta: float) -> void:
@@ -76,9 +79,9 @@ func tick(delta: float) -> void:
 			and not player.shine_get.is_active()
 			and not drop_states.has(player.machine.get_state_name())
 	)
+	_nearby = _collect_carryables() if free else ([] as Array[Carryable])
 	var target: Carryable = find_target() if free and can_grab() else null
-	for node: Node in get_tree().get_nodes_in_group(Carryable.GROUP):
-		(node as Carryable).highlighted = node == target
+	_set_highlighted(target)
 	if held:
 		_tick_held()
 	elif target and player.controls.is_held(&"use_fludd"):
@@ -99,8 +102,9 @@ func would_catch(node: Node) -> bool:
 	if held:
 		return false
 	
-	for carryable: Carryable in _get_carryables():
-		if carryable.entity == node and _wants_catch(carryable):
+	for group_node: Node in get_tree().get_nodes_in_group(Carryable.GROUP):
+		var carryable: Carryable = group_node as Carryable
+		if carryable and carryable.entity == node and carryable.can_carry() and _wants_catch(carryable):
 			return _shape_rect(catch_box).intersects(carryable.get_contact_rect())
 	return false
 
@@ -118,7 +122,7 @@ func can_grab() -> bool:
 func find_target() -> Carryable:
 	var best: Carryable
 	var best_distance: float = INF
-	for carryable: Carryable in _get_carryables():
+	for carryable: Carryable in _nearby:
 		if _regrab > 0.0 and is_instance_valid(_released) and carryable.entity == _released:
 			continue
 		
@@ -223,7 +227,7 @@ func _holding_up() -> bool:
 func _try_touch_kick() -> void:
 	var feet: Rect2 = _shape_rect(feet_box)
 	var head: Rect2 = _shape_rect(head_box)
-	for carryable: Carryable in _get_carryables():
+	for carryable: Carryable in _nearby:
 		if not carryable.kick_on_touch or ignores(carryable.entity):
 			continue
 		
@@ -294,13 +298,29 @@ func _tick_kick(delta: float) -> void:
 	_kick_time += delta
 
 
-func _get_carryables() -> Array[Carryable]:
+func _collect_carryables() -> Array[Carryable]:
 	var result: Array[Carryable] = []
+	var origin: Vector2 = player.global_position
+	var range_squared: float = scan_radius * scan_radius
 	for node: Node in get_tree().get_nodes_in_group(Carryable.GROUP):
 		var carryable: Carryable = node as Carryable
-		if carryable and carryable.can_carry():
+		if not carryable or not carryable.entity or not carryable.entity.is_inside_tree():
+			continue
+		if carryable.entity.global_position.distance_squared_to(origin) > range_squared:
+			continue
+		if carryable.can_carry():
 			result.append(carryable)
 	return result
+
+
+func _set_highlighted(target: Carryable) -> void:
+	if target == _highlighted:
+		return
+	if is_instance_valid(_highlighted):
+		_highlighted.highlighted = false
+	_highlighted = target
+	if target:
+		target.highlighted = true
 
 
 func _ignore(entity: Entity) -> void:

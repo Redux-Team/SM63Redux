@@ -217,8 +217,9 @@ static func inset_polyline(points: PackedVector2Array, start: float, end: float)
 	return result
 
 
-static func build_line2d(style: LineStyle, points: PackedVector2Array) -> Line2D:
-	var line: Line2D = Line2D.new()
+static func build_line2d(style: LineStyle, points: PackedVector2Array, line: Line2D = null) -> Line2D:
+	if line == null:
+		line = Line2D.new()
 	line.joint_mode = Line2D.LINE_JOINT_SHARP
 	line.begin_cap_mode = Line2D.LINE_CAP_NONE
 	line.end_cap_mode = Line2D.LINE_CAP_NONE
@@ -230,56 +231,64 @@ static func build_line2d(style: LineStyle, points: PackedVector2Array) -> Line2D
 	line.texture = style.texture
 	line.default_color = style.color
 	line.points = subdivide_for_line2d(points, style.texture)
-	if style.is_animated():
-		var material: ShaderMaterial = ShaderMaterial.new()
-		material.shader = LINE_SHADER
-		material.set_shader_parameter(&"scroll_speed", style.scroll_speed)
-		material.set_shader_parameter(&"ripple_amplitude", style.ripple_amplitude)
-		material.set_shader_parameter(&"ripple_frequency", style.ripple_frequency)
-		material.set_shader_parameter(&"ripple_speed", style.ripple_speed)
-		line.material = material
-	
+	line.material = make_line_material(style)
 	return line
 
 
-static func add_topline_segment(container: Node2D, segment: PackedVector2Array, style: LineStyle, caps: CapStyle) -> void:
+static func make_line_material(style: LineStyle) -> ShaderMaterial:
+	if not style.is_animated():
+		return null
+	
+	var material: ShaderMaterial = ShaderMaterial.new()
+	material.shader = LINE_SHADER
+	material.set_shader_parameter(&"scroll_speed", style.scroll_speed)
+	material.set_shader_parameter(&"ripple_amplitude", style.ripple_amplitude)
+	material.set_shader_parameter(&"ripple_frequency", style.ripple_frequency)
+	material.set_shader_parameter(&"ripple_speed", style.ripple_speed)
+	return material
+
+
+static func add_topline_segment(nodes: NodeReuse, segment: PackedVector2Array, style: LineStyle, caps: CapStyle) -> void:
 	if segment.size() < 2 or style.width <= 0.0:
 		return
 	
-	container.add_child(build_line2d(style, inset_polyline(segment, caps.left_offset(), caps.right_offset())))
+	build_line2d(style, inset_polyline(segment, caps.left_offset(), caps.right_offset()), nodes.take_line())
 	if caps.left_texture:
-		var direction: Vector2 = (segment[0] - segment[1]).normalized()
-		container.add_child(
-				_build_cap(caps.left_texture, segment[0] + direction * caps.left_offset(), direction.angle() + PI)
+		var direction: Vector2 = (segment.get(0) - segment.get(1)).normalized()
+		_build_cap(
+				nodes.take_sprite(), caps.left_texture, segment.get(0) + direction * caps.left_offset(),
+				direction.angle() + PI
 		)
 	
 	if caps.right_texture:
 		var last: int = segment.size() - 1
-		var direction: Vector2 = (segment[last] - segment[last - 1]).normalized()
-		container.add_child(
-				_build_cap(caps.right_texture, segment[last] + direction * caps.right_offset(), direction.angle())
+		var direction: Vector2 = (segment.get(last) - segment.get(last - 1)).normalized()
+		_build_cap(
+				nodes.take_sprite(), caps.right_texture, segment.get(last) + direction * caps.right_offset(),
+				direction.angle()
 		)
 
 
-static func add_topline_shadow(container: Node2D, segment: PackedVector2Array, style: LineStyle, caps: CapStyle, gap: float) -> void:
+static func add_topline_shadow(strip: ShadowStrip, segment: PackedVector2Array, style: LineStyle, caps: CapStyle, gap: float) -> void:
 	if segment.size() < 2 or style.texture == null or style.width <= 0.0:
 		return
 	
 	var run: PackedVector2Array = inset_polyline(segment, caps.left_offset(), caps.right_offset())
-	container.add_child(build_line2d(style, offset_polyline(run, -(style.width * 0.5 + gap))))
+	strip.add_line(
+			subdivide_for_line2d(offset_polyline(run, -(style.width * 0.5 + gap)), style.texture), style.width,
+			style.texture.get_size().aspect()
+	)
 
 
-static func add_outline(container: Node2D, points: PackedVector2Array, style: LineStyle) -> void:
+static func add_outline(nodes: NodeReuse, points: PackedVector2Array, style: LineStyle) -> void:
 	if points.size() >= 2 and style.width > 0.0:
-		container.add_child(build_line2d(style, points))
+		build_line2d(style, points, nodes.take_line())
 
 
-static func _build_cap(texture: Texture2D, cap_position: Vector2, cap_rotation: float) -> Sprite2D:
-	var cap: Sprite2D = Sprite2D.new()
+static func _build_cap(cap: Sprite2D, texture: Texture2D, cap_position: Vector2, cap_rotation: float) -> void:
 	cap.texture = texture
 	cap.position = cap_position
 	cap.rotation = cap_rotation
-	return cap
 
 
 class LineStyle:
@@ -324,3 +333,47 @@ class CapStyle:
 	
 	func right_offset() -> float:
 		return right_texture.get_width() / 2.0 - inset if right_texture else 0.0
+
+
+class NodeReuse:
+	var _container: Node
+	var _nodes: Array[Node] = []
+	var _next: int = 0
+	
+	
+	func _init(container: Node) -> void:
+		_container = container
+		if container:
+			for node: Node in container.get_children():
+				if not node.is_queued_for_deletion():
+					_nodes.append(node)
+	
+	
+	func take_line() -> Line2D:
+		return _take(Line2D) as Line2D
+	
+	
+	func take_sprite() -> Sprite2D:
+		return _take(Sprite2D) as Sprite2D
+	
+	
+	func finish() -> void:
+		for node: Node in _nodes.slice(_next):
+			node.queue_free()
+		_nodes.clear()
+	
+	
+	func _take(type: Variant) -> Node:
+		if _next < _nodes.size() and is_instance_of(_nodes.get(_next), type):
+			_next += 1
+			return _nodes.get(_next - 1)
+		
+		var node: Node = Line2D.new() if type == Line2D else Sprite2D.new()
+		_container.add_child(node)
+		if _next < _nodes.size():
+			_container.move_child(node, _nodes.get(_next).get_index())
+			_nodes.insert(_next, node)
+		else:
+			_nodes.append(node)
+		_next += 1
+		return node

@@ -69,7 +69,10 @@ func apply_effects() -> void:
 		return
 	var weight: float = blur_weight()
 	GDSS.set_global_var("blur_amount", 5.0 * weight)
-	GDSS.blur_quality = GDSS.BlurQuality.HIGH if weight > 0.0 else GDSS.BlurQuality.OFF
+	if weight <= 0.0:
+		GDSS.blur_quality = GDSS.BlurQuality.OFF
+	else:
+		GDSS.blur_quality = GDSS.BlurQuality.HIGH if effects() == Effects.FULL else GDSS.BlurQuality.LOW
 	effects_changed.emit()
 
 
