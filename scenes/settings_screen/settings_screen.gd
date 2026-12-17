@@ -23,6 +23,7 @@ const KIND_RANKS: Dictionary[StringName, int] = {
 
 var _category_group: ButtonGroup = ButtonGroup.new()
 var _pages: Dictionary[String, Array] = {}
+var _page_nodes: Dictionary[String, VBoxContainer] = {}
 var _page: String = ""
 var _snapshot: Dictionary[SettingsType, String] = {}
 var _snapshot_preset: String = ""
@@ -75,6 +76,8 @@ func _ready() -> void:
 			button.toggled.connect(_on_page_toggled.bind(page))
 			category_container.add_child(button)
 		_pages.get(page).append(category)
+	for page: String in _pages:
+		_page_nodes.set(page, _build_page(page))
 	restore_button.pressed.connect(_on_restore_pressed)
 	restore_button.button_down.connect(_on_restore_down)
 	restore_button.button_up.connect(_on_restore_up)
@@ -127,18 +130,30 @@ func _categories() -> Array[SettingsCategory]:
 func _show_page(page: String) -> void:
 	_page = page
 	category_label.text = page
-	for child: Node in widget_container.get_children():
-		widget_container.remove_child(child)
-		child.queue_free()
+	for shown: String in _page_nodes:
+		_page_nodes.get(shown).visible = shown == page
+	var holder: VBoxContainer = _page_nodes.get(page)
+	if holder:
+		for node: Node in holder.find_children("*", "", true, false):
+			if node is PropertyWidget:
+				(node as PropertyWidget).binding.refresh()
+
+
+func _build_page(page: String) -> VBoxContainer:
+	var holder: VBoxContainer = VBoxContainer.new()
+	holder.visible = false
+	holder.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	holder.add_theme_constant_override(&"separation", widget_container.get_theme_constant(&"separation"))
+	widget_container.add_child(holder)
 	var categories: Array = _pages.get(page, [])
 	for category: SettingsCategory in categories:
 		if category is SettingsCategoryInput:
-			widget_container.add_child(InputSettingsPage.new())
+			holder.add_child(InputSettingsPage.new())
 			continue
 		if category is SettingsCategoryTouch or category is SettingsCategoryEditorInput:
 			continue
 		var title: String = category.section_title() if categories.size() > 1 else GENERAL_SECTION
-		var rows: VBoxContainer = make_section(widget_container, title)
+		var rows: VBoxContainer = make_section(holder, title)
 		var bindings: Array[PropertyBinding] = []
 		if category is SettingsCategoryGraphics:
 			bindings.append(_preset_binding())
@@ -148,6 +163,7 @@ func _show_page(page: String) -> void:
 			var widget: PropertyWidget = PropertyWidget.create(binding)
 			if widget != null:
 				rows.add_child(widget)
+	return holder
 
 
 func _preset_binding() -> PropertyBinding:

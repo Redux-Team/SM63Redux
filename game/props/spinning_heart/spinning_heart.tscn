@@ -102,5 +102,6 @@ shape = SubResource("RectangleShape2D_pu6v3")
 
 [node name="HealSFX" type="AudioStreamPlayer2D" parent="." unique_id=1562742216]
 stream = ExtResource("5_pqqvm")
+bus = &"SFX"
 
 [connection signal="player_entered" from="EntityCheckArea" to="." method="_on_entity_check_area_player_entered"]

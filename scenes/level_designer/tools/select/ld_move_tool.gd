@@ -70,7 +70,12 @@ func begin_drag(world_position: Vector2) -> void:
 
 
 func handle_drag(event: InputEvent, world_position: Vector2) -> bool:
-	if event is InputEventMouseMotion:
+	var motion: InputEventMouseMotion = event as InputEventMouseMotion
+	if motion and not motion.button_mask & MOUSE_BUTTON_MASK_LEFT:
+		_end_drag()
+		return false
+	
+	if motion:
 		_drag_to(world_position)
 	
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton

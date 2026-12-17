@@ -1211,7 +1211,6 @@ RichTextLabel {
 		bg_color: TRANSPARENT_WHITE
 		corner_radius: 5
 		padding: 0 0 5 5
-		transition_time: 0.1
 	}
 	
 	Hovered {

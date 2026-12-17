@@ -38,6 +38,8 @@ void fragment() {
 	float front_along = 0.0;
 	float back_along = 0.0;
 	float corner_along = 0.0;
+	float nearest = 1000000.0;
+	bool inside = UV.x < 0.5;
 	for (int row = 0; row < surface_count; row++) {
 		vec4 header = texelFetch(surface_data, ivec2(0, row), 0);
 		bool horizontal = header.r < 1.5;
@@ -65,6 +67,10 @@ void fragment() {
 		float edge = floor(rest - side * (wave + ripple) * taper + 0.5);
 		int row_depth = int(side * (edge - floor(point.y))) - (side > 0.0 ? 1 : 0);
 		bool own = point.x >= header.b && point.x < header.a;
+		if (own && abs(reach) < nearest) {
+			nearest = abs(reach);
+			inside = reach >= 0.0;
+		}
 		if (!own) {
 			if (row_depth > corner && row_depth <= band_rect.w) {
 				corner = row_depth;
@@ -81,9 +87,9 @@ void fragment() {
 		}
 	}
 	
-	bool behind = UV.x > 0.5
-			? back > -1000000 || front == 1000000
-			: front == 1000000 && back > -1000000;
+	bool behind = inside
+			? front == 1000000 && back > -1000000
+			: back > -1000000 || front == 1000000;
 	int depth = behind ? back : front;
 	float along = behind ? back_along : front_along;
 	if (corner >= 0 && corner < depth) {

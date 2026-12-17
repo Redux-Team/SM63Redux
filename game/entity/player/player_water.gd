@@ -5,8 +5,9 @@ extends Node
 ## Multiplier on gravity while the water check reports the player as submerged.
 @export var gravity_scale: float = 0.1
 @export_flags_2d_physics var surface_layers: int = 8192
-## Audio effects added to the master bus while underwater and removed on exit.
+## Audio effects added to [member effect_buses] while underwater and removed on exit.
 @export var bus_effects: Array[AudioEffect]
+@export var effect_buses: Array[StringName] = [&"SFX", &"Player"]
 @export_group("Splash", "splash_")
 @export var splash_scene: PackedScene
 @export_custom(PROPERTY_HINT_NONE, "suffix:px/s") var splash_min_speed: float = 60.0
@@ -47,8 +48,9 @@ func _on_water_entered() -> void:
 	if player.has_cap(&"ignores_water"):
 		player.velocity *= player.get_attribute_scale(&"water_entry_damping")
 	_remove_bus_effects()
-	for effect: AudioEffect in bus_effects:
-		AudioServer.add_bus_effect(0, effect)
+	for bus: StringName in effect_buses:
+		for effect: AudioEffect in bus_effects:
+			AudioServer.add_bus_effect(AudioServer.get_bus_index(bus), effect)
 
 
 func _on_water_exited() -> void:
@@ -57,9 +59,11 @@ func _on_water_exited() -> void:
 
 
 func _remove_bus_effects() -> void:
-	for i: int in range(AudioServer.get_bus_effect_count(0) - 1, -1, -1):
-		if AudioServer.get_bus_effect(0, i) in bus_effects:
-			AudioServer.remove_bus_effect(0, i)
+	for bus: StringName in effect_buses:
+		var index: int = AudioServer.get_bus_index(bus)
+		for i: int in range(AudioServer.get_bus_effect_count(index) - 1, -1, -1):
+			if AudioServer.get_bus_effect(index, i) in bus_effects:
+				AudioServer.remove_bus_effect(index, i)
 
 
 func _get_surface() -> CollisionObject2D:

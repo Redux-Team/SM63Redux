@@ -144,7 +144,8 @@ func get_layer_cells() -> Dictionary[Vector2i, bool]:
 	var cells: Dictionary[Vector2i, bool] = {}
 	var everywhere: Rect2i = Rect2i(Vector2i.ONE * -LAYER_REACH, Vector2i.ONE * LAYER_REACH * 2)
 	for object: GameObject in get_layer().get_objects():
-		cells.merge(_rasterize(object, everywhere))
+		if not _is_unfocused(object):
+			cells.merge(_rasterize(object, everywhere))
 	
 	return cells
 
@@ -179,6 +180,9 @@ func _plan(brush: Dictionary[Vector2i, bool], erasing: bool) -> Array[Plan]:
 	var reach: Dictionary[Vector2i, bool] = TileGrid.dilate(brush)
 	var reach_bounds: Rect2i = TileGrid.cell_bounds(reach)
 	for object: GameObject in get_layer().get_objects():
+		if _is_unfocused(object):
+			continue
+		
 		var cells: Dictionary[Vector2i, bool] = _rasterize(object, reach_bounds)
 		if cells.is_empty():
 			continue
@@ -195,6 +199,10 @@ func _plan(brush: Dictionary[Vector2i, bool], erasing: bool) -> Array[Plan]:
 		result.append(Plan.new(joined, paint_id, joined_cells, joined_before))
 	
 	return result
+
+
+func _is_unfocused(object: GameObject) -> bool:
+	return object.is_region() and not editor.level_handler.is_region_focused(object)
 
 
 func _rasterize(object: GameObject, reach: Rect2i) -> Dictionary[Vector2i, bool]:

@@ -5,9 +5,9 @@
 [ext_resource type="Script" uid="uid://bduuvir516my7" path="res://game/object/style_property.gd" id="3_r"]
 [ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="4_r"]
 [ext_resource type="Script" uid="uid://btw80scwdmcgd" path="res://game/object/shapes/polygon_shape.gd" id="5_r"]
-[ext_resource type="Resource" path="res://game/polygon_styles/presets/base/cherry.tres" id="6_r"]
+[ext_resource type="Resource" uid="uid://dynqgr608v3os" path="res://game/polygon_styles/presets/base/cherry.tres" id="6_r"]
 [ext_resource type="Resource" uid="uid://e8qo5hfrpiwj" path="res://game/polygon_styles/presets/topline/cherry.tres" id="7_r"]
-[ext_resource type="Resource" path="res://game/polygon_styles/presets/decoration/cherry.tres" id="8_r"]
+[ext_resource type="Resource" uid="uid://dhwk6sqmufbpa" path="res://game/polygon_styles/presets/decoration/cherry.tres" id="8_r"]
 [ext_resource type="Script" uid="uid://5v8wlbwgnkuj" path="res://util/poly/polygon_surface.gd" id="9_r"]
 [ext_resource type="Texture2D" uid="uid://35ti1w8nrgsv" path="res://assets/textures/terrain/cherry/terrain_cherry_base.png" id="10_7n887"]
 [ext_resource type="Script" uid="uid://cieyq1uubdwqt" path="res://util/poly/terrain_decorations.gd" id="10_r"]
@@ -132,6 +132,7 @@ texture = ExtResource("10_7n887")
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [node name="ShadowContainer" type="Node2D" parent="Shape/Surface/Fill" unique_id=517099234]
+texture_repeat = 2
 
 [node name="Decorations" type="Node2D" parent="Shape/Surface" unique_id=1883471947]
 script = ExtResource("10_r")

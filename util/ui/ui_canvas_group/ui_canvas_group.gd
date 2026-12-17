@@ -14,9 +14,14 @@ extends Control
 	set(value):
 		use_mipmaps = value
 		_update_group()
+@export_range(0.0, 1.0) var fade: float = 1.0:
+	set(value):
+		fade = value
+		_apply_fade()
 
 
 var _group_material: Material
+var _grouped: bool = false
 
 
 func _init() -> void:
@@ -40,6 +45,8 @@ func _update_group() -> void:
 			not Engine.is_editor_hint() and is_inside_tree()
 			and Settings.graphics.effects() == SettingsCategoryGraphics.Effects.MINIMAL
 	)
+	_grouped = not minimal
+	_apply_fade()
 	if minimal:
 		material = null
 		RenderingServer.canvas_item_set_canvas_group_mode(get_canvas_item(), RenderingServer.CANVAS_GROUP_MODE_DISABLED)
@@ -51,3 +58,11 @@ func _update_group() -> void:
 			use_mipmaps
 	)
 	queue_redraw()
+
+
+func _apply_fade() -> void:
+	if _grouped:
+		self_modulate.a = fade
+	else:
+		self_modulate.a = 1.0
+		modulate.a = fade

@@ -37,7 +37,7 @@ static func play(source: Variant, bus: StringName = &"SFX") -> void:
 		_play_stream(source, bus)
 
 
-static func play_at(source: Variant, at: Variant, bus: StringName = &"Master", max_distance: float = SPATIAL_MAX_DISTANCE, attenuation: float = SPATIAL_ATTENUATION) -> void:
+static func play_at(source: Variant, at: Variant, bus: StringName = &"SFX", max_distance: float = SPATIAL_MAX_DISTANCE, attenuation: float = SPATIAL_ATTENUATION) -> void:
 	if source is SFXBank:
 		(source as SFXBank).play_sfx_at(at, bus)
 	elif source is AudioStream:

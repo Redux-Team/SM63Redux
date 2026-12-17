@@ -38,6 +38,7 @@ var _listen_controller: bool = false
 var _listen_index: int = 0
 var _pending_modifier: InputEventKey
 var _rebuild_queued: bool = false
+var _stale: bool = false
 var _icons: Dictionary[Button, TextureRect] = {}
 
 
@@ -150,14 +151,22 @@ func _on_editor_input(event: InputEvent) -> void:
 	_finish(bound)
 
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_VISIBILITY_CHANGED and _stale and is_visible_in_tree():
+		_rebuild()
+
+
 func _queue_rebuild() -> void:
-	if not _rebuild_queued:
+	if not is_visible_in_tree():
+		_stale = true
+	elif not _rebuild_queued:
 		_rebuild_queued = true
 		_rebuild.call_deferred()
 
 
 func _rebuild() -> void:
 	_rebuild_queued = false
+	_stale = false
 	_listening = null
 	_icons.clear()
 	for child: Node in get_children():

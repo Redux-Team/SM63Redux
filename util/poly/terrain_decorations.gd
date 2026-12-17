@@ -33,6 +33,7 @@ func rebuild(outer: PackedVector2Array, holes: Array[PackedVector2Array], style:
 			and _cache.fetch(_make_key(outer, holes, style, rng_seed)) == null
 	):
 		_generation += 1
+		_set_visible(false)
 		get_tree().create_timer(DEBOUNCE).timeout.connect(
 				_flush.bind(_generation, outer, holes.duplicate(), style, rng_seed, enabled), CONNECT_ONE_SHOT
 		)
@@ -40,6 +41,7 @@ func rebuild(outer: PackedVector2Array, holes: Array[PackedVector2Array], style:
 	
 	_generation += 1
 	if not prepare(outer, holes, style, rng_seed, enabled) and not _canvas_items.is_empty():
+		_set_visible(true)
 		return
 	
 	_clear()
@@ -74,6 +76,8 @@ func _flush(generation: int, outer: PackedVector2Array, holes: Array[PackedVecto
 		_clear()
 		if is_inside_tree():
 			_draw_placements(_placements)
+	else:
+		_set_visible(true)
 
 
 func _is_active(outer: PackedVector2Array, style: PolygonDecorationStyle, enabled: bool) -> bool:
@@ -146,6 +150,11 @@ func _draw_placements(placements: Dictionary[Texture2D, PackedVector2Array]) -> 
 		for point: Vector2 in placements[texture]:
 			RenderingServer.canvas_item_add_texture_rect(item, Rect2(point - size * 0.5, size), texture.get_rid())
 		_canvas_items.append(item)
+
+
+func _set_visible(shown: bool) -> void:
+	for item: RID in _canvas_items:
+		RenderingServer.canvas_item_set_visible(item, shown)
 
 
 func _clear() -> void:

@@ -36,7 +36,7 @@ func open() -> void:
 	var hidden: bool = not view.visible
 	if hidden:
 		backdrop.modulate.a = 0.0
-		screen.modulate.a = 0.0
+		screen.fade = 0.0
 		screen.position.y = SLIDE
 		view.visible = true
 	screen.open()
@@ -86,7 +86,7 @@ func _animate(shown: bool) -> Tween:
 	_tween = create_tween().set_parallel().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_CUBIC)
 	_tween.tween_property(backdrop, ^"modulate:a", alpha, FADE_TIME * scale)
 	var delay: float = CONTENT_DELAY * scale if shown else 0.0
-	_tween.tween_property(screen, ^"modulate:a", alpha, CONTENT_TIME * scale).set_delay(delay)
+	_tween.tween_property(screen, ^"fade", alpha, CONTENT_TIME * scale).set_delay(delay)
 	_tween.tween_property(screen, ^"position:y", 0.0 if shown else SLIDE, CONTENT_TIME * scale).set_delay(delay)
 	return _tween
 

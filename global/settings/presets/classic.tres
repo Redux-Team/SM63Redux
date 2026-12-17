@@ -14,6 +14,11 @@ pressed = true
 [sub_resource type="InputEventJoypadMotion" id="Ev_a_LSLeft"]
 axis_value = -1.0
 
+[sub_resource type="Resource" id="Binding_MoveLeft"]
+script = ExtResource("2")
+setting_key = "move_left"
+events = Array[InputEvent]([SubResource("Ev_k_Left"), SubResource("Ev_b_DLeft"), SubResource("Ev_a_LSLeft")])
+
 [sub_resource type="InputEventKey" id="Ev_k_Right"]
 device = -1
 physical_keycode = 4194321
@@ -25,12 +30,22 @@ pressed = true
 [sub_resource type="InputEventJoypadMotion" id="Ev_a_LSRight"]
 axis_value = 1.0
 
+[sub_resource type="Resource" id="Binding_MoveRight"]
+script = ExtResource("2")
+setting_key = "move_right"
+events = Array[InputEvent]([SubResource("Ev_k_Right"), SubResource("Ev_b_DRight"), SubResource("Ev_a_LSRight")])
+
 [sub_resource type="InputEventKey" id="Ev_k_Up"]
 device = -1
 physical_keycode = 4194320
 
 [sub_resource type="InputEventJoypadButton" id="Ev_b_A"]
 pressed = true
+
+[sub_resource type="Resource" id="Binding_Jump"]
+script = ExtResource("2")
+setting_key = "jump"
+events = Array[InputEvent]([SubResource("Ev_k_Up"), SubResource("Ev_b_A")])
 
 [sub_resource type="InputEventKey" id="Ev_k_Down"]
 device = -1
@@ -40,6 +55,11 @@ physical_keycode = 4194322
 button_index = 1
 pressed = true
 
+[sub_resource type="Resource" id="Binding_Crouch"]
+script = ExtResource("2")
+setting_key = "crouch"
+events = Array[InputEvent]([SubResource("Ev_k_Down"), SubResource("Ev_b_B")])
+
 [sub_resource type="InputEventKey" id="Ev_k_Z"]
 device = -1
 physical_keycode = 90
@@ -48,6 +68,11 @@ physical_keycode = 90
 button_index = 3
 pressed = true
 
+[sub_resource type="Resource" id="Binding_GroundPound"]
+script = ExtResource("2")
+setting_key = "ground_pound"
+events = Array[InputEvent]([SubResource("Ev_k_Z"), SubResource("Ev_b_Y")])
+
 [sub_resource type="InputEventKey" id="Ev_k_X"]
 device = -1
 physical_keycode = 88
@@ -55,6 +80,11 @@ physical_keycode = 88
 [sub_resource type="InputEventJoypadButton" id="Ev_b_X"]
 button_index = 2
 pressed = true
+
+[sub_resource type="Resource" id="Binding_Spin"]
+script = ExtResource("2")
+setting_key = "spin"
+events = Array[InputEvent]([SubResource("Ev_k_X"), SubResource("Ev_b_X")])
 
 [sub_resource type="InputEventKey" id="Ev_k_C"]
 device = -1
@@ -68,6 +98,11 @@ physical_keycode = 32
 button_index = 9
 pressed = true
 
+[sub_resource type="Resource" id="Binding_UseFludd"]
+script = ExtResource("2")
+setting_key = "use_fludd"
+events = Array[InputEvent]([SubResource("Ev_k_C"), SubResource("Ev_k_Space"), SubResource("Ev_b_LB")])
+
 [sub_resource type="InputEventKey" id="Ev_k_Shift"]
 device = -1
 physical_keycode = 4194325
@@ -75,41 +110,6 @@ physical_keycode = 4194325
 [sub_resource type="InputEventJoypadButton" id="Ev_b_RB"]
 button_index = 10
 pressed = true
-
-[sub_resource type="Resource" id="Binding_MoveLeft"]
-script = ExtResource("2")
-setting_key = "move_left"
-events = Array[InputEvent]([SubResource("Ev_k_Left"), SubResource("Ev_b_DLeft"), SubResource("Ev_a_LSLeft")])
-
-[sub_resource type="Resource" id="Binding_MoveRight"]
-script = ExtResource("2")
-setting_key = "move_right"
-events = Array[InputEvent]([SubResource("Ev_k_Right"), SubResource("Ev_b_DRight"), SubResource("Ev_a_LSRight")])
-
-[sub_resource type="Resource" id="Binding_Jump"]
-script = ExtResource("2")
-setting_key = "jump"
-events = Array[InputEvent]([SubResource("Ev_k_Up"), SubResource("Ev_b_A")])
-
-[sub_resource type="Resource" id="Binding_Crouch"]
-script = ExtResource("2")
-setting_key = "crouch"
-events = Array[InputEvent]([SubResource("Ev_k_Down"), SubResource("Ev_b_B")])
-
-[sub_resource type="Resource" id="Binding_GroundPound"]
-script = ExtResource("2")
-setting_key = "ground_pound"
-events = Array[InputEvent]([SubResource("Ev_k_Z"), SubResource("Ev_b_Y")])
-
-[sub_resource type="Resource" id="Binding_Spin"]
-script = ExtResource("2")
-setting_key = "spin"
-events = Array[InputEvent]([SubResource("Ev_k_X"), SubResource("Ev_b_X")])
-
-[sub_resource type="Resource" id="Binding_UseFludd"]
-script = ExtResource("2")
-setting_key = "use_fludd"
-events = Array[InputEvent]([SubResource("Ev_k_C"), SubResource("Ev_k_Space"), SubResource("Ev_b_LB")])
 
 [sub_resource type="Resource" id="Binding_SwitchNozzle"]
 script = ExtResource("2")
