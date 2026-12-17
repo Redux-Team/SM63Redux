@@ -10,6 +10,8 @@ const CLICK_THRESHOLD: float = 3.0
 var _box_start: Vector2
 var _box_end: Vector2
 var _boxing: bool = false
+var _cycle_to: GameObject
+var _press_screen: Vector2
 
 
 func _deactivate() -> void:
@@ -23,7 +25,11 @@ func _cancel() -> void:
 
 func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 	if move_tool.is_dragging():
-		return move_tool.handle_drag(event, world_position)
+		var handled: bool = move_tool.handle_drag(event, world_position)
+		var released: InputEventMouseButton = event as InputEventMouseButton
+		if released and released.button_index == MOUSE_BUTTON_LEFT and not released.pressed:
+			_finish_cycle(released.position)
+		return handled
 	
 	var mouse_button: InputEventMouseButton = event as InputEventMouseButton
 	if mouse_button and mouse_button.button_index == MOUSE_BUTTON_LEFT:
@@ -55,6 +61,9 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 func _press(mouse_button: InputEventMouseButton, world_position: Vector2) -> void:
 	var selection: LDSelection = editor.object_handler.selection
 	var hit: GameObject = editor.viewport_handler.pick(world_position)
+	_cycle_to = null
+	if hit and hit.is_region():
+		hit = _cycle_from(hit, world_position, mouse_button)
 	if hit == null:
 		_boxing = true
 		_box_start = world_position
@@ -97,6 +106,28 @@ func _release(mouse_button: InputEventMouseButton) -> void:
 		editor.object_handler.selection.add(found)
 	else:
 		editor.object_handler.selection.set_objects(found)
+
+
+func _cycle_from(hit: GameObject, world_position: Vector2, mouse_button: InputEventMouseButton) -> GameObject:
+	var selected: Array[GameObject] = editor.object_handler.selection.get_objects()
+	var stack: Array[GameObject] = editor.viewport_handler.regions_at(world_position)
+	if selected.size() != 1 or not stack.has(selected.front()):
+		return hit
+	
+	if stack.size() > 1 and not (mouse_button.shift_pressed or mouse_button.ctrl_pressed):
+		_cycle_to = stack.get((stack.find(selected.front()) + 1) % stack.size())
+		_press_screen = mouse_button.position
+	return selected.front()
+
+
+func _finish_cycle(screen_position: Vector2) -> void:
+	var target: GameObject = _cycle_to
+	_cycle_to = null
+	if not is_instance_valid(target) or screen_position.distance_to(_press_screen) > CLICK_THRESHOLD:
+		return
+	
+	editor.object_handler.selection.set_objects([target])
+	editor.tool_handler.enter_edit_tool(target)
 
 
 func _get_box() -> Rect2:

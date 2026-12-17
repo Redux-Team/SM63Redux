@@ -133,6 +133,10 @@ class Entry:
 	var _tinted: Dictionary[Color, Texture2D] = {}
 	
 	
+	func is_region() -> bool:
+		return category == GameObject.REGION_CATEGORY
+	
+	
 	func _init(scene_path: String, packed: PackedScene, definition: Dictionary) -> void:
 		path = scene_path
 		scene = packed

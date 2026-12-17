@@ -135,7 +135,7 @@ func _show_page(page: String) -> void:
 		if category is SettingsCategoryInput:
 			widget_container.add_child(InputSettingsPage.new())
 			continue
-		if category is SettingsCategoryTouch:
+		if category is SettingsCategoryTouch or category is SettingsCategoryEditorInput:
 			continue
 		var title: String = category.section_title() if categories.size() > 1 else GENERAL_SECTION
 		var rows: VBoxContainer = make_section(widget_container, title)

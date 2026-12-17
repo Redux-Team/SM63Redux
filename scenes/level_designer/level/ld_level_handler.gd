@@ -8,6 +8,7 @@ signal structure_changed
 signal background_changed(area: LevelArea)
 
 const PLAYER_ID: StringName = &"player_mario"
+const UNFOCUSED_REGION_ALPHA: float = 0.25
 const LAYER_PROPERTIES: Array[StringName] = [
 	&"layer_name",
 	&"distance",
@@ -81,6 +82,10 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _setup() -> void:
 	editor.object_handler.selection.changed.connect(_follow_selection)
+	editor.tool_handler.armed_changed.connect(_follow_armed)
+	editor.mode_changed.connect(_on_mode_changed)
+	editor.object_handler.objects_changed.connect(_show_regions)
+	area_changed.connect(_show_regions.unbind(1))
 
 
 func new_level() -> void:
@@ -147,6 +152,9 @@ func set_active_layer(layer: LevelLayer) -> void:
 
 
 func step_layer(direction: int) -> void:
+	if editor.mode == LDMode.REGION:
+		return
+	
 	var layers: Array[LevelLayer] = active_area.get_layers()
 	var at: int = clampi(layers.find(active_layer) + direction, 0, layers.size() - 1)
 	set_active_layer(layers[at])
@@ -252,7 +260,14 @@ func duplicate_layer(layer: LevelLayer) -> void:
 	)
 
 
+func get_edit_layer() -> LevelLayer:
+	return active_area.regions if editor.mode == LDMode.REGION else active_layer
+
+
 func get_selectable_layers() -> Array[LevelLayer]:
+	if editor.mode == LDMode.REGION:
+		return [active_area.regions] as Array[LevelLayer]
+	
 	var layers: Array[LevelLayer] = [active_layer]
 	if not focus_enabled:
 		layers = active_area.get_layers()
@@ -532,8 +547,36 @@ func _follow_selection() -> void:
 		return
 	
 	var layer: LevelLayer = active_area.get_layer_of(objects.back())
-	if layer and layer != active_layer:
+	if layer and layer != active_layer and not layer is RegionLayer:
 		set_active_layer(layer)
+
+
+func is_region_focused(object: GameObject) -> bool:
+	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
+	return armed == null or object.id == armed.id
+
+
+func _follow_armed(entry: ObjectRegistry.Entry) -> void:
+	if entry:
+		editor.mode = LDMode.REGION if entry.is_region() else LDMode.OBJECT
+	_show_regions()
+
+
+func _on_mode_changed() -> void:
+	editor.object_handler.selection.clear()
+	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
+	if armed and armed.is_region() != (editor.mode == LDMode.REGION):
+		editor.tool_handler.disarm()
+	_show_regions()
+
+
+func _show_regions() -> void:
+	if active_area == null:
+		return
+	
+	active_area.regions.editor_visible = editor.mode == LDMode.REGION
+	for region: GameObject in active_area.regions.get_objects():
+		region.modulate.a = 1.0 if is_region_focused(region) else UNFOCUSED_REGION_ALPHA
 
 
 func _apply_background(area: LevelArea, data: Dictionary) -> void:

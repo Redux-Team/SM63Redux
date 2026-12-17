@@ -11,6 +11,7 @@ const SAVE_PATH: String = "user://settings.cfg"
 @export var audio: SettingsCategoryAudio
 @export var gameplay: SettingsCategoryGameplay
 @export var level_designer: SettingsCategoryLevelDesigner
+@export var editor_input: SettingsCategoryEditorInput
 @export var misc: SettingsCategoryMisc
 
 var _settings_map: Dictionary[String, SettingsType] = {}

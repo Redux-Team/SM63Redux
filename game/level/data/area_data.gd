@@ -11,6 +11,7 @@ var background: Dictionary = {}
 var music: Dictionary = {}
 var layer_groups: Array[Dictionary] = []
 var layers: Array[LayerData] = []
+var regions: Array[ObjectData] = []
 
 
 static func create(name: String) -> AreaData:
@@ -33,6 +34,9 @@ static func from_dict(dict: Dictionary) -> AreaData:
 	data.layer_groups.assign(dict.get("layer_groups", []))
 	for layer: Dictionary in dict.get("layers", []):
 		data.layers.append(LayerData.from_dict(layer))
+	for region: Dictionary in dict.get("regions", []):
+		data.regions.append(ObjectData.from_dict(region))
+	data._lift_regions()
 	return data
 
 
@@ -40,6 +44,10 @@ func to_dict() -> Dictionary:
 	var layer_dicts: Array[Dictionary] = []
 	for layer: LayerData in layers:
 		layer_dicts.append(layer.to_dict())
+	
+	var region_dicts: Array[Dictionary] = []
+	for region: ObjectData in regions:
+		region_dicts.append(region.to_dict())
 	
 	return {
 		"uuid": uuid,
@@ -51,4 +59,17 @@ func to_dict() -> Dictionary:
 		"music": music,
 		"layer_groups": layer_groups,
 		"layers": layer_dicts,
+		"regions": region_dicts,
 	}
+
+
+func _lift_regions() -> void:
+	for layer: LayerData in layers:
+		var kept: Array[ObjectData] = []
+		for object: ObjectData in layer.objects:
+			var entry: ObjectRegistry.Entry = ObjectRegistry.get_entry(object.id)
+			if entry and entry.is_region():
+				regions.append(object)
+			else:
+				kept.append(object)
+		layer.objects = kept

@@ -57,20 +57,25 @@ func snap(local_position: Vector2) -> Vector2:
 
 
 func pick(world_position: Vector2) -> GameObject:
+	if editor.mode == LDMode.REGION:
+		var stack: Array[GameObject] = regions_at(world_position)
+		return stack.front() if not stack.is_empty() else null
+	
 	var level: LDLevelHandler = editor.level_handler
 	var layers: Array[LevelLayer] = level.get_selectable_layers()
 	var live: Dictionary[Node, Array] = {}
 	for object: GameObject in editor.object_handler.selection.get_objects():
 		(live.get_or_add(object.get_parent(), []) as Array).append(object)
 	
-	if layers.has(level.active_layer):
-		var own: GameObject = _pick_in(level.active_layer, world_position, live)
+	var edited: LevelLayer = level.get_edit_layer()
+	if layers.has(edited):
+		var own: GameObject = _pick_in(edited, world_position, live)
 		if own:
 			return own
 	
 	for i: int in range(layers.size() - 1, -1, -1):
 		var layer: LevelLayer = layers.get(i)
-		if layer == level.active_layer:
+		if layer == edited:
 			continue
 		
 		var hit: GameObject = _pick_in(layer, world_position, live)
@@ -78,6 +83,20 @@ func pick(world_position: Vector2) -> GameObject:
 			return hit
 	
 	return null
+
+
+func regions_at(world_position: Vector2) -> Array[GameObject]:
+	var regions: RegionLayer = editor.level_handler.active_area.regions
+	var found: Array[GameObject] = []
+	for object: GameObject in regions.get_objects():
+		if _is_pickable(object, regions) and object.contains_point(world_position):
+			found.append(object)
+	
+	found.sort_custom(
+			func(a: GameObject, b: GameObject) -> bool:
+				return a.get_global_bounds().get_area() < b.get_global_bounds().get_area()
+	)
+	return found
 
 
 func objects_in_rect(world_rect: Rect2) -> Array[GameObject]:
@@ -174,6 +193,7 @@ func _is_pickable(object: GameObject, layer: LevelLayer) -> bool:
 			and object.get_parent() == layer.get_objects_root()
 			and object.visible
 			and object.has_flag(GameObject.Flag.SELECTABLE)
+			and (not object.is_region() or editor.level_handler.is_region_focused(object))
 	)
 
 

@@ -739,6 +739,24 @@ Button {
 			}
 		}
 		
+		RegionPicker {
+			font: $MAIN_FONT
+			font_size: 20
+			h_separation: 10
+			icon_max_width: 20
+			padding: 6 10 4 4
+			
+			:hover, :focus {
+				bg_color: alpha(WHITE, 0.1)
+				transform_scale: 1
+			}
+			
+			:pressed, :hover_pressed {
+				bg_color: alpha(WHITE, 0.18)
+				transform_scale: 1
+			}
+		}
+		
 		ListRow {
 			corner_radius: 6
 			padding: 10 10 6 6
@@ -1179,6 +1197,29 @@ Label {
 		font: $BUTTON_FONT
 		font_size: 8
 		font_color: WHITE
+	}
+}
+
+RichTextLabel {
+	NavLabel {
+		normal_font: $MAIN_FONT
+		normal_font_size: 16
+		default_color: WHITE
+	}
+	
+	ModeSwitch {
+		bg_color: TRANSPARENT_WHITE
+		corner_radius: 5
+		padding: 0 0 5 5
+		transition_time: 0.1
+	}
+	
+	Hovered {
+		bg_color: alpha(WHITE, 0.1)
+	}
+	
+	RegionMode {
+		default_color: $global_accent
 	}
 }
 

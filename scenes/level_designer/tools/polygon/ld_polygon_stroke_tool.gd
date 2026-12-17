@@ -103,7 +103,7 @@ func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 
 
 func _draw_overlay(overlay: LDOverlay) -> void:
-	var layer: LevelLayer = editor.level_handler.active_layer
+	var layer: LevelLayer = editor.level_handler.get_edit_layer()
 	if layer == null or _points.is_empty():
 		return
 	

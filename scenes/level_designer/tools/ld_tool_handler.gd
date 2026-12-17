@@ -80,6 +80,13 @@ func arm(entry: ObjectRegistry.Entry, values: Dictionary = {}) -> void:
 		set_tool(tool)
 
 
+func disarm() -> void:
+	armed = null
+	placement_values = {}
+	armed_changed.emit(null)
+	set_tool(default_tool)
+
+
 func should_randomize(property: ObjectProperty) -> bool:
 	return property.randomize_on_place and not placement_values.has(property.key)
 

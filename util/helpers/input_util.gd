@@ -58,6 +58,26 @@ const DPAD_FRAMES: Dictionary[JoyButton, int] = {
 const FRAME_SIZE: float = 32.0
 const FRAME_TRIM: float = 2.0
 const SMOOTH_FACTOR: int = 8
+const MOUSE_NAMES: Dictionary[MouseButton, String] = {
+	MOUSE_BUTTON_LEFT: "LMB",
+	MOUSE_BUTTON_RIGHT: "RMB",
+	MOUSE_BUTTON_MIDDLE: "MMB",
+	MOUSE_BUTTON_WHEEL_UP: "Wheel Up",
+	MOUSE_BUTTON_WHEEL_DOWN: "Wheel Down",
+	MOUSE_BUTTON_WHEEL_LEFT: "Wheel Left",
+	MOUSE_BUTTON_WHEEL_RIGHT: "Wheel Right",
+}
+const KEY_NAMES: Dictionary[Key, String] = {
+	KEY_PAGEUP: "PgUp",
+	KEY_PAGEDOWN: "PgDn",
+	KEY_KP_ENTER: "Num Enter",
+	KEY_BACKSPACE: "Bksp",
+}
+const MOD_SHIFT: int = 1
+const MOD_ALT: int = 2
+const MOD_CTRL: int = 4
+const MOD_META: int = 8
+const MOD_COMMAND: int = 16
 
 static var _icons: Dictionary[String, Texture2D] = {}
 
@@ -83,11 +103,16 @@ static func is_controller_event(event: InputEvent) -> bool:
 
 
 static func display_name(event: InputEvent) -> String:
+	var modifiers: InputEventWithModifiers = event as InputEventWithModifiers
+	var prefix: String = _modifier_prefix(modifiers) if modifiers else ""
 	if event is InputEventKey:
-		var physical: Key = (event as InputEventKey).physical_keycode
-		if DisplayServer.get_name() == "headless":
-			return OS.get_keycode_string(physical)
-		return OS.get_keycode_string(DisplayServer.keyboard_get_keycode_from_physical(physical))
+		var key: InputEventKey = event as InputEventKey
+		var keycode: Key = key.keycode
+		if key.physical_keycode != KEY_NONE:
+			keycode = key.physical_keycode
+			if DisplayServer.get_name() != "headless":
+				keycode = DisplayServer.keyboard_get_keycode_from_physical(key.physical_keycode)
+		return prefix + KEY_NAMES.get(keycode, OS.get_keycode_string(keycode))
 	if event is InputEventJoypadButton:
 		var index: int = (event as InputEventJoypadButton).button_index
 		return BUTTON_NAMES.get(index) if index < BUTTON_NAMES.size() else "Button %d" % index
@@ -98,7 +123,8 @@ static func display_name(event: InputEvent) -> String:
 		var names: PackedStringArray = AXIS_NAMES.get(motion.axis).split(";")
 		return names.get(1) if motion.axis_value > 0.0 else names.get(0)
 	if event is InputEventMouseButton:
-		return "Mouse %d" % (event as InputEventMouseButton).button_index
+		var index: MouseButton = (event as InputEventMouseButton).button_index
+		return prefix + MOUSE_NAMES.get(index, "Mouse %d" % index)
 	return event.as_text()
 
 
@@ -112,14 +138,18 @@ static func controller_icon(event: InputEvent) -> Texture2D:
 
 
 static func event_to_string(event: InputEvent) -> String:
+	var modifiers: int = _modifier_mask(event as InputEventWithModifiers)
+	var suffix: String = ",%d" % modifiers if modifiers else ""
 	if event is InputEventKey:
-		return "k:%d" % event.physical_keycode
+		if event.physical_keycode == KEY_NONE and event.keycode != KEY_NONE:
+			return "kc:%d%s" % [event.keycode, suffix]
+		return "k:%d%s" % [event.physical_keycode, suffix]
 	if event is InputEventJoypadButton:
 		return "c:%d" % event.button_index
 	if event is InputEventJoypadMotion:
 		return "a:%d,%d" % [event.axis, sign(event.axis_value)]
 	if event is InputEventMouseButton:
-		return "m:%d" % event.button_index
+		return "m:%d%s" % [event.button_index, suffix]
 	return ""
 
 
@@ -137,10 +167,16 @@ static func string_to_event(string: String) -> InputEvent:
 		event.axis = axis_parts[0].to_int() as JoyAxis
 		event.axis_value = axis_parts[1].to_int()
 		return event
-	var value: int = parts[1].to_int()
-	if prefix == "k":
+	var values: PackedStringArray = parts[1].split(",")
+	var value: int = values.get(0).to_int()
+	var modifiers: int = values.get(1).to_int() if values.size() > 1 else 0
+	if prefix == "k" or prefix == "kc":
 		var event: InputEventKey = InputEventKey.new()
-		event.physical_keycode = value as Key
+		if prefix == "k":
+			event.physical_keycode = value as Key
+		else:
+			event.keycode = value as Key
+		_apply_modifiers(event, modifiers)
 		return event
 	if prefix == "c":
 		var event: InputEventJoypadButton = InputEventJoypadButton.new()
@@ -149,8 +185,49 @@ static func string_to_event(string: String) -> InputEvent:
 	if prefix == "m":
 		var event: InputEventMouseButton = InputEventMouseButton.new()
 		event.button_index = value as MouseButton
+		_apply_modifiers(event, modifiers)
 		return event
 	return null
+
+
+static func _modifier_mask(event: InputEventWithModifiers) -> int:
+	if event == null:
+		return 0
+	
+	var mask: int = (MOD_SHIFT if event.shift_pressed else 0) | (MOD_ALT if event.alt_pressed else 0)
+	if event.command_or_control_autoremap:
+		return mask | MOD_COMMAND
+	
+	return mask | (MOD_CTRL if event.ctrl_pressed else 0) | (MOD_META if event.meta_pressed else 0)
+
+
+static func _apply_modifiers(event: InputEventWithModifiers, mask: int) -> void:
+	event.shift_pressed = mask & MOD_SHIFT != 0
+	event.alt_pressed = mask & MOD_ALT != 0
+	if mask & MOD_COMMAND:
+		event.command_or_control_autoremap = true
+		return
+	
+	event.ctrl_pressed = mask & MOD_CTRL != 0
+	event.meta_pressed = mask & MOD_META != 0
+
+
+static func _modifier_prefix(event: InputEventWithModifiers) -> String:
+	var mac: bool = OS.has_feature("macos")
+	var parts: PackedStringArray = PackedStringArray()
+	if event.command_or_control_autoremap:
+		parts.append("Cmd" if mac else "Ctrl")
+	else:
+		if event.ctrl_pressed:
+			parts.append("Ctrl")
+		if event.meta_pressed:
+			parts.append("Cmd" if mac else "Meta")
+	if event.alt_pressed:
+		parts.append("Opt" if mac else "Alt")
+	if event.shift_pressed:
+		parts.append("Shift")
+	parts.append("")
+	return "+".join(parts) if parts.size() > 1 else ""
 
 
 static func _build_icon(event: InputEvent) -> Texture2D:

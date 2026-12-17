@@ -39,11 +39,16 @@ func _setup() -> void:
 	canvas.texture_repeat = CanvasItem.TEXTURE_REPEAT_ENABLED
 	canvas.draw.connect(_on_draw)
 	canvas.tree_entered.connect(_invalidate)
-	editor.level_handler.layer_changed.connect(_on_layer_changed)
+	editor.level_handler.layer_changed.connect(_retarget.unbind(1))
+	editor.mode_changed.connect(_retarget)
 
 
 func _invalidate() -> void:
 	_state.clear()
+
+
+func _retarget() -> void:
+	_on_layer_changed(editor.level_handler.get_edit_layer())
 
 
 func _on_layer_changed(layer: LevelLayer) -> void:

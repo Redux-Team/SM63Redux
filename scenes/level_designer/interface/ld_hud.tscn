@@ -383,14 +383,16 @@ metadata/tooltip = "Layer Behind (Page Down)"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="LayerName" type="Label" parent="ViewBar/Row/LayerNav" unique_id=1669675165]
+[node name="LayerName" type="RichTextLabel" parent="ViewBar/Row/LayerNav" unique_id=1669675165]
 custom_minimum_size = Vector2(112, 0)
 layout_mode = 2
+bbcode_enabled = true
 text = "Layer 0"
+scroll_active = false
+autowrap_mode = 0
 horizontal_alignment = 1
 vertical_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
+metadata/gdss_classes = PackedStringArray("NavLabel")
 
 [node name="NextLayer" type="Button" parent="ViewBar/Row/LayerNav" unique_id=1276151884]
 custom_minimum_size = Vector2(22, 26)
@@ -434,13 +436,17 @@ metadata/tooltip = "Previous Debug Spawn"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("IconButton")
 
-[node name="SpawnName" type="Label" parent="SpawnBar/SpawnNav" unique_id=830720104]
+[node name="SpawnName" type="RichTextLabel" parent="SpawnBar/SpawnNav" unique_id=830720104]
 custom_minimum_size = Vector2(128, 0)
 layout_mode = 2
+bbcode_enabled = true
 text = "Player Start"
+fit_content = true
+scroll_active = false
+autowrap_mode = 0
 horizontal_alignment = 1
-clip_text = true
-text_overrun_behavior = 3
+vertical_alignment = 1
+metadata/gdss_classes = PackedStringArray("NavLabel")
 
 [node name="NextSpawn" type="Button" parent="SpawnBar/SpawnNav" unique_id=830720105]
 custom_minimum_size = Vector2(22, 26)

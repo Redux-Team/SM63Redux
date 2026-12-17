@@ -3,10 +3,11 @@ extends LDComponent
 
 @export var previous_button: BaseButton
 @export var next_button: BaseButton
-@export var label: Label
+@export var label: RichTextLabel
 
 
 func _setup() -> void:
+	label.install_effect(SlantEffect.new())
 	LDUi.bind_button(previous_button, _step.bind(-1))
 	LDUi.bind_button(next_button, _step.bind(1))
 

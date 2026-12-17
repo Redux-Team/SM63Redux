@@ -17,9 +17,9 @@ outline_width = 2.0
 [node name="CameraDenyArea" type="Node2D" unique_id=910677562 node_paths=PackedStringArray("game_root", "editor_root", "shape")]
 script = ExtResource("2_r")
 id = &"camera_deny_area"
-display_name = "Camera Deny Area"
+display_name = "Camera Deny"
 icon = ExtResource("3_r")
-category = &"Volume"
+category = &"Region"
 group = &"Camera"
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")

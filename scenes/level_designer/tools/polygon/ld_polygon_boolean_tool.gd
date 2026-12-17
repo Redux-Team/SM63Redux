@@ -59,7 +59,7 @@ func _finish(points: PackedVector2Array) -> void:
 
 func _stroke_changed() -> void:
 	var stroke: PackedVector2Array = get_preview_points()
-	var layer: LevelLayer = editor.level_handler.active_layer
+	var layer: LevelLayer = editor.level_handler.get_edit_layer()
 	var targets: Array[GameObject] = []
 	if is_active() and layer != null and stroke.size() >= PolygonShape.MIN_POINTS and is_simple(stroke):
 		targets = get_targets()
@@ -97,7 +97,7 @@ func _stroke_changed() -> void:
 
 func _draw_overlay(overlay: LDOverlay) -> void:
 	super(overlay)
-	var layer: LevelLayer = editor.level_handler.active_layer
+	var layer: LevelLayer = editor.level_handler.get_edit_layer()
 	if layer == null or _plan_cache == null or _ghosts.is_empty():
 		return
 	
@@ -108,7 +108,7 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 
 
 func get_targets() -> Array[GameObject]:
-	var layer: LevelLayer = editor.level_handler.active_layer
+	var layer: LevelLayer = editor.level_handler.get_edit_layer()
 	return editor.object_handler.selection.get_objects().filter(
 			func(object: GameObject) -> bool:
 				return (
@@ -138,7 +138,7 @@ func spawn_copy(history: LDHistoryHandler.Action, source: GameObject, shape: Arr
 	for ring: PackedVector2Array in shape:
 		rings.append(LDPolygonTool.localize(ring, data.position))
 	(copy.shape as PolygonShape).set_rings(rings, [])
-	editor.object_handler.queue_addition(history, copy, editor.level_handler.active_layer)
+	editor.object_handler.queue_addition(history, copy, editor.level_handler.get_edit_layer())
 	return copy
 
 

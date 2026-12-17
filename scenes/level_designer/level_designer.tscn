@@ -111,6 +111,8 @@
 [ext_resource type="Script" uid="uid://bah36yjxk7xqe" path="res://scenes/level_designer/panels/placement/ld_placement_panel.gd" id="x22"]
 [ext_resource type="PackedScene" path="res://scenes/level_designer/panels/placement/ld_placement_view.tscn" id="x23"]
 [ext_resource type="Script" uid="uid://sr5etmb678an" path="res://scenes/level_designer/tools/tile/ld_tile_shape_tool.gd" id="x24"]
+[ext_resource type="Script" path="res://scenes/level_designer/viewport/ld_region_view.gd" id="region_view"]
+[ext_resource type="Shader" path="res://scenes/level_designer/viewport/ld_region_dim.gdshader" id="region_dim"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_inline"]
 bg_color = Color(0.105882, 0.164706, 0.254902, 0.6)
@@ -119,6 +121,9 @@ border_width_top = 1
 border_width_right = 1
 border_width_bottom = 1
 border_color = Color(0.392157, 0.588235, 0.929412, 1)
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_region_dim"]
+shader = ExtResource("region_dim")
 
 [node name="LevelDesigner" type="Node" unique_id=1984894710 node_paths=PackedStringArray("world", "camera", "history_handler", "level_handler", "object_handler", "tool_handler", "viewport_handler", "file_handler", "playtest_handler", "interface_handler")]
 physics_interpolation_mode = 2
@@ -142,6 +147,10 @@ script = ExtResource("60_r")
 [node name="GridCanvas" type="Node2D" parent="." unique_id=476516929]
 
 [node name="World" type="Node2D" parent="." unique_id=1335982447]
+
+[node name="RegionDim" type="Node2D" parent="." unique_id=1873301447]
+visible = false
+material = SubResource("ShaderMaterial_region_dim")
 
 [node name="PreviewRoot" type="Node2D" parent="." unique_id=324307602]
 
@@ -333,12 +342,11 @@ dock_area = NodePath("../../Interface/HUD/DockArea")
 panel = NodePath("../LayerPanel")
 add_icon = ExtResource("add_icon_r")
 
-[node name="LayerNavigation" type="Node" parent="LevelHandler" unique_id=1605683145 node_paths=PackedStringArray("previous_button", "next_button", "label", "picker")]
+[node name="LayerNavigation" type="Node" parent="LevelHandler" unique_id=1605683145 node_paths=PackedStringArray("previous_button", "next_button", "label")]
 script = ExtResource("15_r")
 previous_button = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/PrevLayer")
 next_button = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/NextLayer")
 label = NodePath("../../Interface/HUD/ViewBar/Row/LayerNav/LayerName")
-picker = NodePath("../../InterfaceHandler/LayerPicker")
 
 [node name="SpawnNavigation" type="Node" parent="LevelHandler" unique_id=2106239212 node_paths=PackedStringArray("previous_button", "next_button", "label")]
 script = ExtResource("spawn_nav")
@@ -386,10 +394,11 @@ script = ExtResource("19_r")
 front_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToFrontButton")
 back_button = NodePath("../../Interface/HUD/TopBarR/EditGroup/MoveToBackButton")
 
-[node name="ObjectBrowser" type="Node" parent="ObjectHandler" unique_id=782987798 node_paths=PackedStringArray("search", "category_bar", "groups", "view", "toggle_button")]
+[node name="ObjectBrowser" type="Node" parent="ObjectHandler" unique_id=782987798 node_paths=PackedStringArray("search", "category_bar", "category_scroll", "groups", "view", "toggle_button")]
 script = ExtResource("22_r")
 search = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/SearchRow/SearchLineEdit")
 category_bar = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/CategoryScroll/CategoryBar")
+category_scroll = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/CategoryScroll")
 groups = NodePath("../../Windows/Panels/ObjectBrowserView/MarginContainer/VBoxContainer/ContentScroll/ContentMargin/GroupsVBox")
 group_scene = ExtResource("20_r")
 entry_scene = ExtResource("21_r")
@@ -621,13 +630,15 @@ title = "Placement"
 shrink_vertically = true
 max_size = Vector2(400, inf)
 
-[node name="Hotbar" type="Node" parent="ToolHandler" unique_id=1576905175 node_paths=PackedStringArray("slots", "placement_panel", "expand_button", "bar", "tool_rail", "shelf", "shelf_rows")]
+[node name="Hotbar" type="Node" parent="ToolHandler" unique_id=1576905175 node_paths=PackedStringArray("slots", "placement_panel", "expand_button", "browser_button", "browser_separator", "bar", "tool_rail", "shelf", "shelf_rows")]
 script = ExtResource("36_r")
 slots = [NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton2"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton3"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton4"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton5"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton6"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton7"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton8"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton9"), NodePath("../../Interface/HUD/BottomBar/Stack/Row/Hotbar/HotbarButton10")]
 placement_panel = NodePath("../PlacementPanel")
 pin_icon = ExtResource("pin_icon")
 clear_icon = ExtResource("clear_icon")
 expand_button = NodePath("../../Interface/HUD/BottomBar/Stack/Row/ExpandButton")
+browser_button = NodePath("../../Interface/HUD/BottomBar/Stack/Row/ObjectBrowserButton")
+browser_separator = NodePath("../../Interface/HUD/BottomBar/Stack/Row/BrowserSep")
 bar = NodePath("../../Interface/HUD/BottomBar")
 tool_rail = NodePath("../../Interface/HUD/ToolRail")
 shelf = NodePath("../../Interface/HUD/BottomBar/Stack/Shelf")
@@ -664,6 +675,11 @@ focus_button = NodePath("../../Interface/HUD/ViewBar/Row/FocusButton")
 modulation_button = NodePath("../../Interface/HUD/ViewBar/Row/ModulationButton")
 grid_button = NodePath("../../Interface/HUD/ViewBar/Row/GridButton")
 grid = NodePath("../Grid")
+
+[node name="RegionView" type="Node" parent="ViewportHandler" unique_id=640177283 node_paths=PackedStringArray("canvas", "preview_root")]
+script = ExtResource("region_view")
+canvas = NodePath("../../RegionDim")
+preview_root = NodePath("../../PreviewRoot")
 
 [node name="TouchInput" type="Node" parent="ViewportHandler" unique_id=1910879512]
 script = ExtResource("43_r")

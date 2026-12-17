@@ -3,6 +3,9 @@ extends VBoxContainer
 
 const SLOTS_PER_DEVICE: int = 2
 const SLOT_SIZE: Vector2 = Vector2(64.0, 40.0)
+const EDITOR_SLOT_SIZE: Vector2 = Vector2(112.0, 40.0)
+const EDITOR_SECTION: String = "Level Designer"
+const MODIFIER_KEYS: Array[Key] = [KEY_SHIFT, KEY_CTRL, KEY_ALT, KEY_META]
 const ICON_SIZE: float = 30.0
 const SEGMENT_CLASSES: PackedStringArray = ["EditorButton", "ListRow"]
 const MODE_SECTION: String = "Input Mode"
@@ -33,6 +36,7 @@ var _listening: Button
 var _listen_setting: SettingsTypeInput
 var _listen_controller: bool = false
 var _listen_index: int = 0
+var _pending_modifier: InputEventKey
 var _rebuild_queued: bool = false
 var _icons: Dictionary[Button, TextureRect] = {}
 
@@ -59,7 +63,14 @@ func _exit_tree() -> void:
 
 
 func _input(event: InputEvent) -> void:
-	if _listening == null or not event.is_pressed() or event.is_echo():
+	if _listening == null:
+		return
+	
+	if _is_editor(_listen_setting):
+		_on_editor_input(event)
+		return
+	
+	if not event.is_pressed() or event.is_echo():
 		return
 	get_viewport().set_input_as_handled()
 	if event is InputEventKey:
@@ -98,6 +109,47 @@ func _on_key(event: InputEventKey) -> void:
 		_finish(key)
 
 
+func _on_editor_input(event: InputEvent) -> void:
+	var key: InputEventKey = event as InputEventKey
+	var mouse: InputEventMouseButton = event as InputEventMouseButton
+	if key == null and mouse == null:
+		return
+	
+	get_viewport().set_input_as_handled()
+	if key and not key.pressed:
+		if _pending_modifier and key.keycode == _pending_modifier.keycode:
+			_finish(_pending_modifier)
+		return
+	
+	if key and key.is_echo():
+		return
+	
+	if key and MODIFIER_KEYS.has(key.keycode):
+		_pending_modifier = InputEventKey.new()
+		_pending_modifier.keycode = key.keycode
+		return
+	
+	if mouse and (not mouse.pressed or mouse.button_index == MOUSE_BUTTON_LEFT):
+		if mouse.pressed:
+			_stop_listening()
+		return
+	
+	var bound: InputEventWithModifiers = InputEventKey.new() if key else InputEventMouseButton.new()
+	if key:
+		(bound as InputEventKey).keycode = key.keycode
+	else:
+		(bound as InputEventMouseButton).button_index = mouse.button_index
+	var source: InputEventWithModifiers = event as InputEventWithModifiers
+	bound.shift_pressed = source.shift_pressed
+	bound.alt_pressed = source.alt_pressed
+	if source.is_command_or_control_pressed():
+		bound.command_or_control_autoremap = true
+	else:
+		bound.ctrl_pressed = source.ctrl_pressed
+		bound.meta_pressed = source.meta_pressed
+	_finish(bound)
+
+
 func _queue_rebuild() -> void:
 	if not _rebuild_queued:
 		_rebuild_queued = true
@@ -116,6 +168,8 @@ func _rebuild() -> void:
 	if _category.using_controller or not Settings.touch.is_relevant():
 		for group: String in GROUPS:
 			_build_group(group, GROUPS.get(group))
+	if _category.using_controller or not Settings.touch.is_relevant():
+		_build_editor()
 	if _category.using_controller:
 		var deadzone: PropertyWidget = PropertyWidget.create(_category.stick_deadzone.binding())
 		if deadzone != null:
@@ -170,7 +224,19 @@ func _build_group(title: String, keys: PackedStringArray) -> void:
 		rows.add_child(_build_row(setting))
 
 
-func _build_row(setting: SettingsTypeInput) -> HBoxContainer:
+func _build_editor() -> void:
+	var groups: Dictionary[String, Array] = Settings.editor_input.groups()
+	if groups.is_empty():
+		return
+	
+	SettingsScreen.make_header(self, EDITOR_SECTION)
+	for title: String in groups:
+		var rows: VBoxContainer = SettingsScreen.make_section(self, title)
+		for setting: SettingsTypeInput in groups.get(title):
+			rows.add_child(_build_row(setting, EDITOR_SLOT_SIZE))
+
+
+func _build_row(setting: SettingsTypeInput, slot_size: Vector2 = SLOT_SIZE) -> HBoxContainer:
 	var row: HBoxContainer = HBoxContainer.new()
 	row.add_theme_constant_override("separation", 4)
 	var title: Label = _make_label(LABELS.get(setting.setting_key, setting.display_name()), "BindingName")
@@ -180,13 +246,13 @@ func _build_row(setting: SettingsTypeInput) -> HBoxContainer:
 	var controller: bool = _category.using_controller
 	var events: Array[InputEvent] = _device_events(setting, controller)
 	for index: int in SLOTS_PER_DEVICE:
-		row.add_child(_build_slot(setting, controller, index, events))
+		row.add_child(_build_slot(setting, controller, index, events, slot_size))
 	return row
 
 
-func _build_slot(setting: SettingsTypeInput, controller: bool, index: int, events: Array[InputEvent]) -> Button:
+func _build_slot(setting: SettingsTypeInput, controller: bool, index: int, events: Array[InputEvent], slot_size: Vector2) -> Button:
 	var slot: Button = Button.new()
-	slot.custom_minimum_size = SLOT_SIZE
+	slot.custom_minimum_size = slot_size
 	slot.clip_text = true
 	var icon: TextureRect = TextureRect.new()
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
@@ -233,6 +299,7 @@ func _start_listening(slot: Button, setting: SettingsTypeInput, controller: bool
 	_listen_setting = setting
 	_listen_controller = controller
 	_listen_index = index
+	_pending_modifier = null
 	_icons.get(slot).texture = null
 	slot.text = "..."
 	GDSS.set_state(slot, "listening")
@@ -289,7 +356,11 @@ func _assign(setting: SettingsTypeInput, controller: bool, index: int, event: In
 	else:
 		combined.append_array(unique)
 		combined.append_array(_device_events(setting, true))
-	_category.rebind(setting, combined)
+	if _is_editor(setting):
+		Settings.editor_input.rebind(setting, combined)
+		_queue_rebuild()
+	else:
+		_category.rebind(setting, combined)
 
 
 func _device_events(setting: SettingsTypeInput, controller: bool) -> Array[InputEvent]:
@@ -298,6 +369,10 @@ func _device_events(setting: SettingsTypeInput, controller: bool) -> Array[Input
 		if event != null and InputUtil.is_controller_event(event) == controller:
 			events.append(event)
 	return events
+
+
+func _is_editor(setting: SettingsTypeInput) -> bool:
+	return setting != null and setting.get_parent() == Settings.editor_input
 
 
 func _make_label(text: String, gdss_class: String) -> Label:

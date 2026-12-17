@@ -27,7 +27,7 @@ func is_active() -> bool:
 
 
 func get_layer() -> LevelLayer:
-	return editor.level_handler.active_layer
+	return editor.level_handler.get_edit_layer()
 
 
 func get_layer_transform() -> Transform2D:

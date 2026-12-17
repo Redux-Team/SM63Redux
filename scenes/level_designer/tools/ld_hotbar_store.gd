@@ -18,7 +18,7 @@ var _clock: int = 0
 
 static func _placeable_id(id: String) -> String:
 	var entry: ObjectRegistry.Entry = ObjectRegistry.get_entry(id)
-	return id if entry and entry.browsable else ""
+	return id if entry and entry.browsable and not entry.is_region() else ""
 
 
 static func _clear(slot: Dictionary) -> void:

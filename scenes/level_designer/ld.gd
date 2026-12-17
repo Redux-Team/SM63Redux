@@ -2,6 +2,7 @@ class_name LD
 extends Node
 
 signal resumed
+signal mode_changed
 
 const TITLE_SCREEN: String = "uid://dp3ocrpop234v"
 
@@ -17,6 +18,14 @@ const TITLE_SCREEN: String = "uid://dp3ocrpop234v"
 @export var file_handler: LDFileHandler
 @export var playtest_handler: LDPlaytestHandler
 @export var interface_handler: LDInterfaceHandler
+
+var mode: int = LDMode.OBJECT:
+	set(value):
+		if mode == value:
+			return
+		
+		mode = value
+		mode_changed.emit()
 
 var _shown: Dictionary[Node, bool] = {}
 

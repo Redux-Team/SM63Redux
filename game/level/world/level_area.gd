@@ -9,6 +9,7 @@ var active_layer: int = 0
 var background: Dictionary = {}
 var music: Dictionary = {}
 var layer_groups: Array[Dictionary] = []
+var regions: RegionLayer
 
 
 static func build(data: AreaData, context: GameObject.Context) -> LevelArea:
@@ -19,6 +20,8 @@ static func build(data: AreaData, context: GameObject.Context) -> LevelArea:
 			continue
 		area.insert_layer(LevelLayer.build(layer_data, context))
 	area.apply_layer_groups()
+	area.regions = RegionLayer.build_regions(data.regions, context)
+	area.add_child(area.regions)
 	if context == GameObject.Context.GAME:
 		for layer: LevelLayer in area.get_layers():
 			layer.editor_visible = true
@@ -60,13 +63,14 @@ func capture() -> AreaData:
 	for layer: LevelLayer in get_layers():
 		data.layers.append(layer.capture())
 	
+	data.regions = regions.capture_regions()
 	return data
 
 
 func get_layers() -> Array[LevelLayer]:
 	var layers: Array[LevelLayer] = []
 	for child: Node in get_children():
-		if child is LevelLayer:
+		if child is LevelLayer and not child is RegionLayer:
 			layers.append(child)
 	
 	return layers
@@ -119,6 +123,7 @@ func get_all_objects() -> Array[GameObject]:
 	for layer: LevelLayer in get_layers():
 		objects.append_array(layer.get_objects())
 	
+	objects.append_array(regions.get_objects())
 	return objects
 
 

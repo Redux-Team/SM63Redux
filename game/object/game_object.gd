@@ -26,6 +26,8 @@ enum Flag {
 	SCALABLE = 64,
 }
 
+const REGION_CATEGORY: StringName = &"Region"
+
 @export_group("Definition")
 @export var id: StringName
 @export var display_name: String
@@ -194,6 +196,10 @@ func get_object_property(key: StringName) -> ObjectProperty:
 
 func has_flag(flag: Flag) -> bool:
 	return flags & flag != 0
+
+
+func is_region() -> bool:
+	return category == REGION_CATEGORY
 
 
 func get_icon() -> Texture2D:

@@ -18,6 +18,8 @@
 [ext_resource type="Script" uid="uid://wpq4oiv3l6to" path="res://global/settings/categories/settings_category_level_designer.gd" id="16_level_designer"]
 [ext_resource type="Script" uid="uid://b26se632xf2t0" path="res://global/settings/types/settings_type_checklist.gd" id="17_checklist"]
 [ext_resource type="Script" path="res://global/settings/categories/settings_category_touch.gd" id="18_touch"]
+[ext_resource type="Script" path="res://global/settings/categories/settings_category_editor_input.gd" id="19_editor_input"]
+[ext_resource type="Resource" uid="uid://wr4wf8y5h7ls" path="res://scenes/level_designer/core/ld_input_map.tres" id="20_ld_map"]
 [ext_resource type="Script" path="res://global/settings/types/settings_type_dictionary.gd" id="19_dictionary"]
 
 [sub_resource type="InputEventKey" id="Ev_k_A"]
@@ -133,7 +135,7 @@ pressed = true
 device = -1
 physical_keycode = 69
 
-[node name="Settings" type="Node" unique_id=1964874867 node_paths=PackedStringArray("display", "graphics", "ui", "input", "touch", "audio", "gameplay", "level_designer", "misc")]
+[node name="Settings" type="Node" unique_id=1964874867 node_paths=PackedStringArray("display", "graphics", "ui", "input", "touch", "audio", "gameplay", "level_designer", "editor_input", "misc")]
 script = ExtResource("1_settings")
 display = NodePath("Display")
 graphics = NodePath("Graphics")
@@ -143,6 +145,7 @@ touch = NodePath("Touch")
 audio = NodePath("Audio")
 gameplay = NodePath("Gameplay")
 level_designer = NodePath("Level Designer")
+editor_input = NodePath("Editor Shortcuts")
 misc = NodePath("Misc")
 
 [node name="Display" type="Node" parent="." unique_id=1309538916 node_paths=PackedStringArray("window_mode", "fps_cap", "v_sync", "render_scale", "show_fps")]
@@ -551,6 +554,12 @@ hint = 2
 setting_key = "ld_dialog_tags"
 requires_apply = false
 metadata/_custom_type_script = "uid://2xkdb7ge8v0l"
+
+[node name="Editor Shortcuts" type="Node" parent="." unique_id=1749203861]
+script = ExtResource("19_editor_input")
+input_map = ExtResource("20_ld_map")
+page = "Input"
+title = "Level Designer"
 
 [node name="Misc" type="Node" parent="." unique_id=1016970897 node_paths=PackedStringArray("language", "discord_rpc")]
 script = ExtResource("9_misc")

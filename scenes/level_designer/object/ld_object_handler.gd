@@ -155,6 +155,7 @@ func reorder_objects(objects: Array[GameObject], to_front: bool) -> void:
 func can_move_to_layer(object: GameObject, layer: LevelLayer) -> bool:
 	return (
 			not layer.locked
+			and object.is_region() == layer is RegionLayer
 			and editor.level_handler.active_area.get_layer_of(object) != layer
 			and not (object.id == LDLevelHandler.PLAYER_ID and layer.is_effective_decoration())
 	)
@@ -207,7 +208,11 @@ func move_object_to(object: GameObject, layer: LevelLayer, at: int) -> void:
 
 
 func queue_addition(action: LDHistoryHandler.Action, object: GameObject, layer: LevelLayer) -> void:
-	action.do(_attach.bind(object, layer, BY_PLACEMENT)).undo(_detach.bind(object)).keep_on_do(object)
+	var level: LDLevelHandler = editor.level_handler
+	var target: LevelLayer = level.active_area.regions if object.is_region() else layer
+	if target is RegionLayer and not object.is_region():
+		target = level.active_layer
+	action.do(_attach.bind(object, target, BY_PLACEMENT)).undo(_detach.bind(object)).keep_on_do(object)
 
 
 func queue_removal(action: LDHistoryHandler.Action, object: GameObject) -> void:

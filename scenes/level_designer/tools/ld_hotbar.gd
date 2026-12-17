@@ -15,6 +15,8 @@ const SHADED_ICON: StringName = &"ShadedIcon"
 @export var pin_icon: Texture2D
 @export var clear_icon: Texture2D
 @export var expand_button: BaseButton
+@export var browser_button: Control
+@export var browser_separator: Control
 @export var bar: Control
 @export var tool_rail: Control
 @export var shelf: Control
@@ -30,6 +32,9 @@ var _rail_tucked: bool = false
 var _shelf_slots: Array[Array] = []
 var _shelf_numbers: Array[Label] = []
 var _shelf_clears: Array[Button] = []
+var _regions: Array[ObjectRegistry.Entry] = []
+var _last_region: ObjectRegistry.Entry
+var _region_button: Button
 
 
 func _input(event: InputEvent) -> void:
@@ -53,6 +58,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed(&"ld_hotbar_next") or event.is_action_pressed(&"ld_hotbar_previous"):
 		cycle(1 if event.is_action(&"ld_hotbar_next") else -1)
 		get_viewport().set_input_as_handled()
+		return
+	
+	if _in_regions():
 		return
 	
 	for i: int in slots.size():
@@ -81,13 +89,18 @@ func _setup() -> void:
 	expand_button.pressed.connect(toggle_shelf)
 	shelf.visible = false
 	_build_shelf()
+	_build_region_button()
 	editor.level_handler.level_opened.connect(_load)
 	editor.tool_handler.armed_changed.connect(_on_armed_changed)
+	editor.mode_changed.connect(_on_mode_changed)
 	editor.interface_handler.panel_changed.connect(close_shelf.unbind(1))
 	_load()
 
 
 func activate(index: int) -> void:
+	if _in_regions():
+		return
+	
 	var entry: ObjectRegistry.Entry = _store.get_entry(index)
 	if entry == null:
 		editor.object_handler.browser.open()
@@ -97,7 +110,7 @@ func activate(index: int) -> void:
 
 
 func assign(index: int, entry: ObjectRegistry.Entry) -> void:
-	if entry == null:
+	if entry == null or _in_regions():
 		return
 	
 	_store.assign(index, String(entry.id))
@@ -105,7 +118,7 @@ func assign(index: int, entry: ObjectRegistry.Entry) -> void:
 
 
 func toggle_pin(index: int) -> void:
-	if _store.is_empty(index):
+	if _in_regions() or _store.is_empty(index):
 		return
 	
 	SFX.play(SFX.LD_SELECT if _store.toggle_pin(index) else SFX.LD_BACK)
@@ -113,7 +126,7 @@ func toggle_pin(index: int) -> void:
 
 
 func clear_slot(index: int) -> void:
-	if _store.is_empty(index):
+	if _in_regions() or _store.is_empty(index):
 		return
 	
 	SFX.play(SFX.LD_BACK)
@@ -122,6 +135,12 @@ func clear_slot(index: int) -> void:
 
 
 func cycle(direction: int) -> void:
+	if _in_regions():
+		if not _regions.is_empty():
+			var at: int = _regions.find(editor.tool_handler.armed)
+			editor.tool_handler.arm(_regions.get(posmod(at + direction, _regions.size())))
+		return
+	
 	var filled: Array[int] = []
 	var ids: PackedStringArray = PackedStringArray()
 	for i: int in slots.size():
@@ -140,7 +159,7 @@ func cycle(direction: int) -> void:
 
 func edit_slot(index: int) -> void:
 	var entry: ObjectRegistry.Entry = _store.get_entry(index)
-	if entry == null:
+	if entry == null or _in_regions():
 		return
 	
 	placement_panel.edit(entry, _store.get_slot(index).get("values"), _save)
@@ -159,7 +178,7 @@ func toggle_shelf() -> void:
 
 
 func open_shelf() -> void:
-	if _shelf_open:
+	if _shelf_open or _in_regions():
 		return
 	
 	_shelf_open = true
@@ -190,7 +209,7 @@ func close_shelf() -> void:
 
 
 func _remember(entry: ObjectRegistry.Entry) -> void:
-	if entry.browsable:
+	if entry.browsable and not entry.is_region():
 		_store.remember(String(entry.id))
 
 
@@ -347,9 +366,19 @@ func _save() -> void:
 
 
 func _refresh() -> void:
+	var regions: bool = _in_regions()
+	expand_button.visible = not regions
+	browser_button.visible = not regions
+	browser_separator.visible = not regions
+	_region_button.visible = regions
+	if regions:
+		_refresh_regions()
+		return
+	
 	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
 	for i: int in slots.size():
 		var slot: LDHotbarSlot = slots[i]
+		slot.visible = true
 		var data: Dictionary = _store.get_slot(i)
 		var entry: ObjectRegistry.Entry = _store.get_entry(i)
 		_set_icon(slot, entry, data.get("values"))
@@ -372,6 +401,8 @@ func _refresh() -> void:
 
 
 func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
+	if entry and entry.is_region():
+		_last_region = entry
 	if entry:
 		_remember(entry)
 		_save()
@@ -379,8 +410,59 @@ func _on_armed_changed(entry: ObjectRegistry.Entry) -> void:
 		_refresh()
 
 
+func _refresh_regions() -> void:
+	for slot: LDHotbarSlot in slots:
+		slot.visible = false
+	
+	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
+	var region: ObjectRegistry.Entry = armed if armed and armed.is_region() else null
+	_region_button.icon = region.get_icon() if region else null
+	_region_button.text = region.display_name if region else "Pick a region"
+
+
+func _build_region_button() -> void:
+	_region_button = Button.new()
+	_region_button.visible = false
+	_region_button.focus_mode = Control.FOCUS_NONE
+	_region_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	_region_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	GDSS.set_classes(_region_button, PackedStringArray(["EditorButton", LDStyle.REGION_PICKER]))
+	_region_button.pressed.connect(editor.object_handler.browser.open)
+	(slots.front() as Control).add_sibling(_region_button)
+
+
+func _region_entries() -> Array[ObjectRegistry.Entry]:
+	var entries: Array[ObjectRegistry.Entry] = []
+	entries.assign(ObjectRegistry.get_entries().filter(
+			func(entry: ObjectRegistry.Entry) -> bool: return entry.is_region()
+	))
+	entries.sort_custom(
+			func(a: ObjectRegistry.Entry, b: ObjectRegistry.Entry) -> bool:
+				if a.group != b.group:
+					return String(a.group) < String(b.group)
+				if a.order != b.order:
+					return a.order < b.order
+				return a.display_name < b.display_name
+	)
+	return entries
+
+
+func _in_regions() -> bool:
+	return editor.mode == LDMode.REGION
+
+
+func _on_mode_changed() -> void:
+	if _regions.is_empty():
+		_regions = _region_entries()
+	close_shelf()
+	_refresh()
+	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
+	if _in_regions() and not _regions.is_empty() and (armed == null or not armed.is_region()):
+		editor.tool_handler.arm(_last_region if _last_region else _regions.front())
+
+
 func _clear_row(row: int) -> void:
-	if _store.is_row_empty(row):
+	if _in_regions() or _store.is_row_empty(row):
 		return
 	
 	SFX.play(SFX.LD_BACK)

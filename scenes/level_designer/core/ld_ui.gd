@@ -18,6 +18,16 @@ static func set_active(button: Control, active: bool) -> void:
 		GDSS.remove_class(button, LDStyle.ACTIVE)
 
 
+static func set_class(node: Control, gdss_class: String, enabled: bool) -> void:
+	if GDSS.has_class(node, gdss_class) == enabled:
+		return
+	
+	if enabled:
+		GDSS.add_class(node, gdss_class)
+	else:
+		GDSS.remove_class(node, gdss_class)
+
+
 static func set_disabled(button: BaseButton, disabled: bool) -> void:
 	if button == null or button.disabled == disabled:
 		return

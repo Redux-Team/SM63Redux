@@ -13,11 +13,13 @@ const PREBUILD_DELAY: float = 1.5
 
 @export var search: LineEdit
 @export var category_bar: HBoxContainer
+@export var category_scroll: Control
 @export var groups: VBoxContainer
 @export var group_scene: PackedScene
 @export var entry_scene: PackedScene
 @export var highlight_color: Color = LDStyle.HIGHLIGHT
 @export var build_budget_usec: int = 3000
+@export var region_size: Vector2 = Vector2(380, 280)
 
 var _category: StringName = &""
 var _chips: ButtonGroup = ButtonGroup.new()
@@ -53,18 +55,37 @@ func _setup() -> void:
 	_chips.pressed.connect(_on_chip_pressed)
 	search.text_changed.connect(_on_search_changed)
 	editor.level_handler.level_opened.connect(_on_level_opened)
+	editor.mode_changed.connect(_on_mode_changed)
 	if toggle_button:
 		toggle_button.mouse_entered.connect(_schedule_prebuild.bind(0.0))
 	_on_level_opened()
 
 
+func fit_view() -> void:
+	super()
+	if handler and presentation == LDWindow.Presentation.MODAL and _regions():
+		view.custom_minimum_size = region_size
+
+
 func get_title() -> String:
+	if _regions():
+		return "Regions"
+	
 	return "Objects - %s" % (String(_category) if not _category.is_empty() else "All")
 
 
 func _on_open() -> void:
 	_prepare()
 	_build(0)
+	var regions: bool = _regions()
+	category_scroll.visible = not regions
+	search.placeholder_text = "Search regions..." if regions else "Search objects..."
+	_filter()
+
+
+func _on_mode_changed() -> void:
+	if is_open():
+		close()
 
 
 func _on_level_opened() -> void:
@@ -88,10 +109,13 @@ func _prepare() -> void:
 	entries.assign(
 			ObjectRegistry.get_entries().filter(
 					func(entry: ObjectRegistry.Entry) -> bool:
-						return entry.browsable
+						return entry.browsable or entry.is_region()
 	))
 	entries.sort_custom(_compare)
-	for category: StringName in _categories(entries):
+	var objects: Array[ObjectRegistry.Entry] = entries.filter(
+			func(entry: ObjectRegistry.Entry) -> bool: return not entry.is_region()
+	)
+	for category: StringName in _categories(objects):
 		_steps.append(_add_chip.bind(category))
 	for section: String in _section_names(entries):
 		_steps.append(_add_section.bind(section))
@@ -214,10 +238,14 @@ func _filter() -> void:
 func _apply_filter(tile: LDObjectEntry) -> void:
 	var entry: ObjectRegistry.Entry = tile.entry
 	var scope: Scope = tile.get_meta(&"scope")
+	if entry.is_region() != _regions():
+		tile.visible = false
+		return
+	
 	if _query.is_empty():
 		tile.visible = (
 				scope != Scope.CATEGORY
-				if _category.is_empty()
+				if _category.is_empty() or _regions()
 				else scope != Scope.ALL and entry.category == _category
 		)
 		tile.set_meta(&"score", 0)
@@ -258,6 +286,10 @@ func _on_entry_pressed(entry: ObjectRegistry.Entry) -> void:
 	SFX.play(SFX.LD_CONFIRM)
 	editor.tool_handler.arm(entry)
 	close()
+
+
+func _regions() -> bool:
+	return editor.mode == LDMode.REGION
 
 
 func _compare(first: ObjectRegistry.Entry, second: ObjectRegistry.Entry) -> bool:

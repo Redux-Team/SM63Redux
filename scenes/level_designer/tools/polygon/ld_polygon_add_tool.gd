@@ -10,7 +10,7 @@ func _plan(targets: Array[GameObject], stroke: PackedVector2Array) -> Plan:
 	var plan: Plan = Plan.new()
 	var primary: GameObject = targets.front()
 	var pool: Array[GameObject] = targets.duplicate()
-	for object: GameObject in editor.level_handler.active_layer.get_objects():
+	for object: GameObject in editor.level_handler.get_edit_layer().get_objects():
 		if object.id == primary.id and not pool.has(object):
 			pool.append(object)
 	

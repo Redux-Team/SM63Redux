@@ -59,7 +59,7 @@ func cut(objects: Array[GameObject]) -> void:
 
 func paste(local_position: Vector2) -> void:
 	editor.object_handler.add_objects(
-			_instantiate(_entries, local_position - _anchor), editor.level_handler.active_layer, "Paste Objects"
+			_instantiate(_entries, local_position - _anchor), editor.level_handler.get_edit_layer(), "Paste Objects"
 	)
 
 
@@ -70,7 +70,7 @@ func duplicate_objects(objects: Array[GameObject]) -> void:
 			entries.append(object.to_data())
 	
 	editor.object_handler.add_objects(
-			_instantiate(entries, DUPLICATE_OFFSET), editor.level_handler.active_layer, "Duplicate Objects"
+			_instantiate(entries, DUPLICATE_OFFSET), editor.level_handler.get_edit_layer(), "Duplicate Objects"
 	)
 
 
@@ -87,7 +87,7 @@ func _instantiate(entries: Array[ObjectData], offset: Vector2) -> Array[GameObje
 
 
 func _get_paste_position() -> Vector2:
-	return editor.viewport_handler.get_layer_mouse(editor.level_handler.active_layer)
+	return editor.viewport_handler.get_layer_mouse(editor.level_handler.get_edit_layer())
 
 
 func _refresh_buttons() -> void:
