@@ -40,14 +40,8 @@ func full_label() -> String:
 	return label if group.is_empty() else "%s %s" % [group, label]
 
 
-func matches(query: String) -> bool:
-	var needle: String = query.to_lower()
-	return (
-			needle.is_empty()
-			or label.to_lower().contains(needle)
-			or group.to_lower().contains(needle)
-			or tooltip.to_lower().contains(needle)
-	)
+func search_text() -> String:
+	return ("%s %s" % [full_label(), tooltip]).strip_edges()
 
 
 func is_empty() -> bool:

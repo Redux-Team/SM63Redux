@@ -28,6 +28,8 @@ var _sections: Dictionary[String, LDObjectGroup] = {}
 var _tiles: Array[LDObjectEntry] = []
 var _query: String = ""
 var _searched: bool = false
+var _entries: Array[ObjectRegistry.Entry] = []
+var _matches: Dictionary[ObjectRegistry.Entry, FuzzySearchMatch] = {}
 var _prepared: bool = false
 var _prebuild_at: int = 0
 
@@ -112,6 +114,7 @@ func _prepare() -> void:
 						return entry.browsable or entry.is_region()
 	))
 	entries.sort_custom(_compare)
+	_entries = entries
 	var objects: Array[ObjectRegistry.Entry] = entries.filter(
 			func(entry: ObjectRegistry.Entry) -> bool: return not entry.is_region()
 	)
@@ -157,7 +160,14 @@ func _on_chip_pressed(chip: BaseButton) -> void:
 
 
 func _on_search_changed(text: String) -> void:
-	_query = text.strip_edges().to_lower()
+	_query = text.strip_edges()
+	_matches.clear()
+	if not _query.is_empty():
+		var names: PackedStringArray = []
+		for entry: ObjectRegistry.Entry in _entries:
+			names.append(entry.display_name)
+		for found: FuzzySearchMatch in Fuzzy.rank(_query, names):
+			_matches.set(_entries.get(found.original_index), found)
 	_filter()
 
 
@@ -252,11 +262,11 @@ func _apply_filter(tile: LDObjectEntry) -> void:
 		Tooltip.set_text(tile, entry.display_name, Tooltip.Placement.UNDER)
 		return
 	
-	var score: int = _fuzzy_score(_query, entry.display_name.to_lower()) if scope != Scope.CATEGORY else 0
-	tile.visible = score > 0
-	tile.set_meta(&"score", score)
-	if tile.visible:
-		Tooltip.set_text(tile, _highlight(_query, entry.display_name), Tooltip.Placement.UNDER)
+	var found: FuzzySearchMatch = _matches.get(entry) if scope != Scope.CATEGORY else null
+	tile.visible = found != null
+	tile.set_meta(&"score", found.score if found else 0)
+	if found:
+		Tooltip.set_text(tile, Fuzzy.highlight(found, highlight_color), Tooltip.Placement.UNDER)
 
 
 func _sort_group(group_view: LDObjectGroup) -> void:
@@ -302,50 +312,3 @@ func _compare(first: ObjectRegistry.Entry, second: ObjectRegistry.Entry) -> bool
 		return first.order < second.order
 	return first.display_name < second.display_name
 
-
-func _fuzzy_score(query: String, text: String) -> int:
-	if text == query:
-		return 1000
-	if text.begins_with(query):
-		return 800
-	if text.contains(query):
-		return 600
-	
-	var matched: int = 0
-	var last: int = -1
-	var bonus: int = 0
-	for i: int in text.length():
-		if matched >= query.length():
-			break
-		if text.unicode_at(i) == query.unicode_at(matched):
-			if last >= 0:
-				bonus += maxi(0, 10 - (i - last))
-			last = i
-			matched += 1
-	
-	return 200 + bonus if matched == query.length() else 0
-
-
-func _highlight(query: String, text: String) -> String:
-	if query.is_empty():
-		return text
-	
-	var lower: String = text.to_lower()
-	var marked: Array[int] = []
-	var start: int = lower.find(query)
-	if start >= 0:
-		marked.assign(range(start, start + query.length()))
-	else:
-		var matched: int = 0
-		for i: int in lower.length():
-			if matched < query.length() and lower.unicode_at(i) == query.unicode_at(matched):
-				marked.append(i)
-				matched += 1
-	
-	var colour: String = highlight_color.to_html(false)
-	var result: String = ""
-	for i: int in text.length():
-		var character: String = text.substr(i, 1)
-		result += "[color=#%s]%s[/color]" % [colour, character] if marked.has(i) else character
-	
-	return result

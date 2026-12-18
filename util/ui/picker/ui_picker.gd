@@ -448,8 +448,18 @@ func _is_current(option: PickerOption) -> bool:
 
 
 func _filter(query: String) -> void:
-	for tile: Button in _tiles:
-		tile.visible = _tiles[tile].matches(query.strip_edges())
+	var needle: String = query.strip_edges()
+	var tiles: Array[Button] = _tiles.keys()
+	var texts: PackedStringArray = []
+	for tile: Button in tiles:
+		texts.append(_tiles.get(tile).search_text())
+	var found: Dictionary[int, bool] = {}
+	if not needle.is_empty():
+		for result: FuzzySearchMatch in Fuzzy.rank(needle, texts):
+			found.set(result.original_index, true)
+	
+	for i: int in tiles.size():
+		tiles.get(i).visible = needle.is_empty() or found.has(i)
 	for section: Control in _groups:
 		section.visible = _visible_in(section) > 0
 	
