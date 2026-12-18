@@ -2,6 +2,7 @@ class_name LevelCamera
 extends Camera2D
 
 const MAX_SLIDES: int = 4
+const DEPENETRATE_STEPS: int = 8
 const PHYSICS_PRIORITY: int = 100
 const BLOCK_EPSILON: float = 0.01
 const LIMIT_REACH: float = 4096.0
@@ -45,8 +46,10 @@ var fall_reference_speed: float = 740.0
 @export_group("Stoppers")
 @export_flags_2d_physics var stopper_mask: int = 4096
 @export_custom(PROPERTY_HINT_NONE, "suffix:px") var stopper_inset: float = 1.0
+@export_custom(PROPERTY_HINT_NONE, "suffix:s") var release_halflife: float = 0.12
 
 var controls_locked: bool = false
+var lowest_center: float = INF
 var frozen: bool = false
 
 var _previous: Vector2
@@ -59,6 +62,7 @@ var _desired: Vector2
 var _resolved_previous: Vector2
 var _resolved_current: Vector2
 var _blocked: Vector2
+var _correction: Vector2
 var _limit_min: Vector2 = -Vector2.INF
 var _limit_max: Vector2 = Vector2.INF
 var _stopper: CharacterBody2D
@@ -118,10 +122,14 @@ func _process(delta: float) -> void:
 	_catch_up = Motion.damp(_catch_up, falling * fall_catch_up * lag, follow_halflife, delta)
 	_desired = _focus + _lead + Vector2(0.0, _catch_up)
 	var resolved: Vector2 = _resolved_previous.lerp(_resolved_current, Engine.get_physics_interpolation_fraction())
-	var free: Vector2 = Vector2(
-			resolved.x if _blocked.x > 0.0 else _desired.x, resolved.y if _blocked.y > 0.0 else _desired.y
+	var correction: Vector2 = Vector2(
+			resolved.x - _desired.x if _blocked.x > 0.0 else 0.0, resolved.y - _desired.y if _blocked.y > 0.0 else 0.0
 	)
-	global_position = free.clamp(_limit_min, _limit_max)
+	_correction = Vector2(_release(_correction.x, correction.x, delta), _release(_correction.y, correction.y, delta))
+	var growth: Vector2 = (_view_size() - _view_box.size) / 2.0
+	global_position = (_desired + _correction).clamp(_limit_min + growth, _limit_max - growth)
+	global_position.y = minf(global_position.y, lowest_center)
+	force_update_scroll()
 
 
 func _physics_process(_delta: float) -> void:
@@ -167,6 +175,7 @@ func follow(body: CharacterBody2D) -> void:
 	_resolved_previous = _desired
 	_resolved_current = _desired
 	_blocked = Vector2.ZERO
+	_correction = Vector2.ZERO
 	_limit_min = -Vector2.INF
 	_limit_max = Vector2.INF
 	_stopper.global_position = _desired
@@ -202,7 +211,10 @@ func shake(strength: float, duration: float, ease_out: float = INF, ease_in: flo
 
 
 func _resolve(desired: Vector2) -> Vector2:
-	_view_box.size = (get_viewport_rect().size / zoom - Vector2.ONE * stopper_inset * 2.0).maxf(1.0)
+	_view_box.size = _view_size()
+	for i: int in DEPENETRATE_STEPS:
+		_stopper.move_and_collide(Vector2.ZERO)
+	
 	var motion: Vector2 = desired - _stopper.global_position
 	for i: int in MAX_SLIDES:
 		var hit: KinematicCollision2D = _stopper.move_and_collide(motion)
@@ -213,6 +225,17 @@ func _resolve(desired: Vector2) -> Vector2:
 			break
 	
 	return _stopper.global_position
+
+
+func _view_size() -> Vector2:
+	return (get_viewport_rect().size / zoom - Vector2.ONE * stopper_inset * 2.0).maxf(1.0)
+
+
+func _release(shown: float, target: float, delta: float) -> float:
+	if absf(target) >= absf(shown) or target * shown < 0.0:
+		return target
+	
+	return Motion.damp(shown, target, release_halflife, delta)
 
 
 func _measure_limits() -> void:

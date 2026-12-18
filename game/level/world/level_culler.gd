@@ -4,6 +4,9 @@ extends Node
 @export var margin: float = 448.0
 @export var frames_between_updates: int = 4
 
+var floor_line: float = INF
+var kill_line: float = INF
+
 var _objects: Array[Node2D] = []
 var _owners: Array[GameObject] = []
 var _visuals: Dictionary[GameObject, bool] = {}
@@ -58,7 +61,14 @@ func _update_objects(view: Rect2) -> void:
 			continue
 		
 		var object: Node2D = _objects.get(_object_cursor)
-		var awake: bool = _is_in_view(object, _owners.get(_object_cursor), view)
+		var falling_out: bool = object is Entity and object.global_position.y > floor_line
+		if falling_out and object.global_position.y > kill_line:
+			if not object.is_queued_for_deletion():
+				object.queue_free()
+			_object_cursor += 1
+			continue
+		
+		var awake: bool = falling_out or _is_in_view(object, _owners.get(_object_cursor), view)
 		if awake != (object.process_mode != Node.PROCESS_MODE_DISABLED):
 			_set_awake(object, awake)
 		_object_cursor += 1

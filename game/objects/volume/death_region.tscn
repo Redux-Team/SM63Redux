@@ -1,0 +1,73 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dhanrju21nde2" path="res://game/polygon_styles/polygon_base_style.gd" id="1_r"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="2_r"]
+[ext_resource type="Texture2D" uid="uid://cng6g817vybr7" path="res://assets/textures/level_designer/ui_icons/death_region.svg" id="3_r"]
+[ext_resource type="Script" uid="uid://btw80scwdmcgd" path="res://game/object/shapes/polygon_shape.gd" id="4_r"]
+[ext_resource type="Script" uid="uid://5v8wlbwgnkuj" path="res://util/poly/polygon_surface.gd" id="5_r"]
+[ext_resource type="Script" uid="uid://cieyq1uubdwqt" path="res://util/poly/terrain_decorations.gd" id="6_r"]
+[ext_resource type="Script" uid="uid://bvy6fjgu28goa" path="res://game/object/shapes/polygon_collision.gd" id="7_r"]
+[ext_resource type="Script" path="res://game/objects/volume/death_region.gd" id="8_r"]
+
+[sub_resource type="Resource" id="BaseStyle_death"]
+script = ExtResource("1_r")
+color = Color(0.06, 0.02, 0.08, 0.55)
+outline_color = Color(0.65, 0.48, 0.95, 1)
+outline_width = 2.0
+
+[node name="DeathRegion" type="Node2D" unique_id=1530442871 node_paths=PackedStringArray("game_root", "editor_root", "shape")]
+script = ExtResource("2_r")
+id = &"death_region"
+display_name = "Death"
+icon = ExtResource("3_r")
+category = &"Region"
+group = &"Hazard"
+game_root = NodePath("Game")
+editor_root = NodePath("Editor")
+shape = NodePath("Shape")
+
+[node name="Shape" type="Node2D" parent="." unique_id=1530442872 node_paths=PackedStringArray("surface")]
+script = ExtResource("4_r")
+surface = NodePath("../Editor/Surface")
+default_outer = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[node name="Editor" type="Node2D" parent="." unique_id=1530442873]
+
+[node name="Surface" type="Node2D" parent="Editor" unique_id=1530442874 node_paths=PackedStringArray("fill", "shadow_container", "decorations", "outline_container", "topline_container")]
+script = ExtResource("5_r")
+line_mode = 1
+base_style = SubResource("BaseStyle_death")
+fill = NodePath("Fill")
+shadow_container = NodePath("Fill/ShadowContainer")
+decorations = NodePath("Decorations")
+outline_container = NodePath("Outlines")
+topline_container = NodePath("Toplines")
+
+[node name="Fill" type="Polygon2D" parent="Editor/Surface" unique_id=1530442875]
+texture_repeat = 2
+color = Color(0.06, 0.02, 0.08, 0.55)
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[node name="ShadowContainer" type="Node2D" parent="Editor/Surface/Fill" unique_id=1530442876]
+
+[node name="Decorations" type="Node2D" parent="Editor/Surface" unique_id=1530442877]
+script = ExtResource("6_r")
+
+[node name="Outlines" type="Node2D" parent="Editor/Surface" unique_id=1530442878]
+
+[node name="Toplines" type="Node2D" parent="Editor/Surface" unique_id=1530442879]
+
+[node name="Game" type="Node2D" parent="." unique_id=1530442880]
+
+[node name="Area" type="Area2D" parent="Game" unique_id=1530442881]
+collision_layer = 0
+collision_mask = 9
+script = ExtResource("8_r")
+
+[node name="Polygon" type="CollisionPolygon2D" parent="Game/Area" unique_id=1530442882]
+
+[node name="Collision" type="Node" parent="Game" unique_id=1530442883 node_paths=PackedStringArray("shape", "area_polygons")]
+script = ExtResource("7_r")
+shape = NodePath("../../Shape")
+area_polygons = [NodePath("../Area/Polygon")]
+mode = 2

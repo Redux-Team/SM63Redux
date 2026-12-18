@@ -136,6 +136,19 @@ func get_all_objects() -> Array[GameObject]:
 	return objects
 
 
+func get_content_bottom() -> float:
+	var bottom: float = -INF
+	for layer: LevelLayer in get_layers():
+		if layer.is_effective_decoration():
+			continue
+		
+		for object: GameObject in layer.get_objects():
+			bottom = maxf(bottom, object.get_global_bounds().end.y)
+	for region: GameObject in regions.get_objects():
+		bottom = maxf(bottom, region.get_global_bounds().end.y)
+	return bottom if is_finite(bottom) else INF
+
+
 func find_object(object_uuid: StringName) -> GameObject:
 	for object: GameObject in get_all_objects():
 		if object.uuid == object_uuid:

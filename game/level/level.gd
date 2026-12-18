@@ -15,6 +15,8 @@ enum Context {
 
 const ATTACH_BUDGET_USEC: int = 6000
 const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
+const CAMERA_FLOOR_MARGIN: float = 32.0
+const FALL_OUT_MARGIN: float = 64.0
 
 @export var world: Node2D
 @export var culler: LevelCuller
@@ -25,6 +27,7 @@ const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
 @export var silhouette_material: Material
 @export var background: LevelBackground
 @export var music: LevelMusic
+@export var death_plane: DeathPlane
 @export var context: Context = Context.CAMPAIGN
 
 var spawn_override: StringName = &""
@@ -57,6 +60,8 @@ func _enter_tree() -> void:
 func _physics_process(delta: float) -> void:
 	if not is_time_stopped():
 		_time += delta
+	if _player and _player.global_position.y > death_plane.line + FALL_OUT_MARGIN:
+		fall_out()
 
 
 func get_time() -> float:
@@ -176,6 +181,10 @@ func attach(budget_usec: int = ATTACH_BUDGET_USEC) -> void:
 	_pending.clear()
 	_pending_layers.clear()
 	_apply_world_frozen()
+	death_plane.area = _area
+	camera.lowest_center = death_plane.get_content_bottom() + CAMERA_FLOOR_MARGIN
+	culler.floor_line = death_plane.get_content_bottom()
+	culler.kill_line = death_plane.line
 	for object: GameObject in _area.get_all_objects():
 		if object.game_root is Player:
 			_player = object.game_root
@@ -228,6 +237,15 @@ func track_spawned(entity: Entity) -> void:
 		return
 	
 	culler.track(entity)
+
+
+func fall_out() -> void:
+	if not _player or not _can_fall_out():
+		return
+	
+	_player.hide()
+	var health: HealthComponent = _player.get_component(HealthComponent)
+	health.damage(health.get_hp(), HitBox.DamageType.GENERIC)
 
 
 func get_level_name() -> String:
@@ -293,6 +311,10 @@ func _track(object: GameObject) -> void:
 	
 	if object.game_root is Node2D:
 		culler.track(object.game_root, object)
+
+
+func _can_fall_out() -> bool:
+	return not _player.is_dead() and not _player.machine.is_active(&"ShineGet")
 
 
 func _apply_spawn_override() -> void:
