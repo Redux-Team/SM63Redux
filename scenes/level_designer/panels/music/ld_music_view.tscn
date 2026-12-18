@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/music/ld_track_list.tscn" id="1_t"]
+
+[node name="MusicView" type="MarginContainer" unique_id=1734409861]
+visible = false
+custom_minimum_size = Vector2(600, 270)
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Split" type="HBoxContainer" parent="." unique_id=695970498]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="Browse" type="VBoxContainer" parent="Split" unique_id=902447811]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 8
+
+[node name="TrackList" parent="Split/Browse" unique_id=1460292307 instance=ExtResource("1_t")]
+layout_mode = 2
+
+[node name="AddSongButton" type="Button" parent="Split/Browse" unique_id=1810311860]
+layout_mode = 2
+size_flags_horizontal = 0
+focus_mode = 0
+text = "Add Song"
+metadata/tooltip = "Add a custom song (.ogg or .mp3) to this level"
+metadata/tooltip_mode = 0
+metadata/gdss_classes = PackedStringArray("EditorButton", "Action")
+
+[node name="Divider" type="VSeparator" parent="Split" unique_id=1032599493]
+layout_mode = 2
+
+[node name="OptionBox" type="VBoxContainer" parent="Split" unique_id=1238631108]
+custom_minimum_size = Vector2(230, 0)
+layout_mode = 2

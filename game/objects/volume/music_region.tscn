@@ -1,0 +1,143 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" uid="uid://dhanrju21nde2" path="res://game/polygon_styles/polygon_base_style.gd" id="1_r"]
+[ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="2_r"]
+[ext_resource type="Texture2D" uid="uid://db3ewrwd2laau" path="res://assets/textures/level_designer/ui_icons/music_region.svg" id="3_r"]
+[ext_resource type="Script" uid="uid://btw80scwdmcgd" path="res://game/object/shapes/polygon_shape.gd" id="4_r"]
+[ext_resource type="Script" uid="uid://5v8wlbwgnkuj" path="res://util/poly/polygon_surface.gd" id="5_r"]
+[ext_resource type="Script" uid="uid://cieyq1uubdwqt" path="res://util/poly/terrain_decorations.gd" id="6_r"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="7_r"]
+[ext_resource type="Script" path="res://game/music/music_track_property.gd" id="8_r"]
+
+[sub_resource type="Resource" id="Property_track"]
+script = ExtResource("8_r")
+key = &"track"
+label = "Track"
+group = &"Song"
+type = 3
+default_value = ""
+
+[sub_resource type="Resource" id="Property_transition"]
+script = ExtResource("7_r")
+key = &"transition"
+label = "Transition"
+group = &"Song"
+type = 6
+default_value = 0
+options = PackedStringArray("Fade Out/In", "Crossfade", "Cut")
+
+[sub_resource type="Resource" id="Property_fade_time"]
+script = ExtResource("7_r")
+key = &"fade_time"
+label = "Fade Time"
+group = &"Song"
+default_value = 1.0
+min_value = 0.1
+max_value = 5.0
+step = 0.1
+value_format = "%.1fs"
+
+[sub_resource type="Resource" id="Property_keep_position"]
+script = ExtResource("7_r")
+key = &"keep_position"
+label = "Keep Position"
+group = &"Song"
+type = 0
+default_value = false
+
+[sub_resource type="Resource" id="Property_resume"]
+script = ExtResource("7_r")
+key = &"resume"
+label = "Resume"
+group = &"Song"
+type = 0
+default_value = false
+
+[sub_resource type="Resource" id="Property_underwater"]
+script = ExtResource("8_r")
+key = &"underwater_layer"
+label = "Water Layer"
+group = &"Behavior"
+type = 3
+default_value = ""
+picker = 2
+
+[sub_resource type="Resource" id="Property_cap"]
+script = ExtResource("7_r")
+key = &"cap_music"
+label = "Cap Music"
+group = &"Behavior"
+type = 6
+default_value = 0
+options = PackedStringArray("Area Setting", "On", "Off")
+
+[sub_resource type="Resource" id="Property_muffle"]
+script = ExtResource("7_r")
+key = &"muffle"
+label = "Water Muffle"
+group = &"Behavior"
+type = 6
+default_value = 0
+options = PackedStringArray("Area Setting", "On", "Off")
+
+[sub_resource type="Resource" id="Property_priority"]
+script = ExtResource("7_r")
+key = &"priority"
+label = "Priority"
+group = &"Behavior"
+type = 1
+default_value = 0
+min_value = 0.0
+max_value = 10.0
+step = 1.0
+
+[sub_resource type="Resource" id="BaseStyle_music"]
+script = ExtResource("1_r")
+color = Color(0.42, 0.77, 0.94, 0.33)
+outline_color = Color(0.42, 0.77, 0.94, 1)
+outline_width = 2.0
+
+[node name="MusicRegion" type="Node2D" unique_id=659097847 node_paths=PackedStringArray("game_root", "editor_root", "shape")]
+script = ExtResource("2_r")
+id = &"music_region"
+display_name = "Music Track"
+icon = ExtResource("3_r")
+category = &"Region"
+group = &"Audio"
+properties = Array[ExtResource("7_r")]([SubResource("Property_track"), SubResource("Property_transition"), SubResource("Property_fade_time"), SubResource("Property_keep_position"), SubResource("Property_resume"), SubResource("Property_underwater"), SubResource("Property_cap"), SubResource("Property_muffle"), SubResource("Property_priority")])
+game_root = NodePath("Game")
+editor_root = NodePath("Editor")
+shape = NodePath("Shape")
+
+[node name="Shape" type="Node2D" parent="." unique_id=337645685 node_paths=PackedStringArray("surface")]
+script = ExtResource("4_r")
+surface = NodePath("../Editor/Surface")
+default_outer = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[node name="Editor" type="Node2D" parent="." unique_id=1696506837]
+
+[node name="Surface" type="Node2D" parent="Editor" unique_id=1755879106 node_paths=PackedStringArray("fill", "shadow_container", "decorations", "outline_container", "topline_container")]
+script = ExtResource("5_r")
+line_mode = 1
+base_style = SubResource("BaseStyle_music")
+fill = NodePath("Fill")
+shadow_container = NodePath("Fill/ShadowContainer")
+decorations = NodePath("Decorations")
+outline_container = NodePath("Outlines")
+topline_container = NodePath("Toplines")
+
+[node name="Fill" type="Polygon2D" parent="Editor/Surface" unique_id=1671415183]
+texture_repeat = 2
+color = Color(0.42, 0.77, 0.94, 0.33)
+polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
+
+[node name="ShadowContainer" type="Node2D" parent="Editor/Surface/Fill" unique_id=1051223071]
+
+[node name="Decorations" type="Node2D" parent="Editor/Surface" unique_id=432533527]
+script = ExtResource("6_r")
+
+[node name="Outlines" type="Node2D" parent="Editor/Surface" unique_id=1861915673]
+
+[node name="Toplines" type="Node2D" parent="Editor/Surface" unique_id=1982017948]
+
+[node name="Game" type="Node2D" parent="." unique_id=538757184]

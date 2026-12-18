@@ -6,5 +6,6 @@
 script = ExtResource("1_t")
 id = &"editor_galaxy_2"
 display_name = "Level Editor - Galaxy 2"
+author = "Loopdeeswoop"
 category = 1
 path = "res://assets/music/ld_galaxy_2.mp3"

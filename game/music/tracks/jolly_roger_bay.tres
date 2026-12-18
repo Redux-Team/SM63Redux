@@ -6,5 +6,6 @@
 script = ExtResource("1_t")
 id = &"jolly_roger_bay"
 display_name = "Jolly Roger Bay"
+author = "Loopdeeswoop"
 path = "res://assets/music/level_jolly_roger_bay.mp3"
 loop_offset = 3.732

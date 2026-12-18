@@ -8,7 +8,10 @@ var camera_position: Vector2 = Vector2.ZERO
 var camera_zoom: float = 1.0
 var active_layer: int = 0
 var background: Dictionary = {}
-var music: Dictionary = {}
+var music: StringName = &""
+var music_cap: bool = true
+var music_muffle: bool = true
+var music_underwater_layer: StringName = &""
 var layer_groups: Array[Dictionary] = []
 var layers: Array[LayerData] = []
 var regions: Array[ObjectData] = []
@@ -30,7 +33,11 @@ static func from_dict(dict: Dictionary) -> AreaData:
 	data.camera_zoom = dict.get("camera_zoom", 1.0)
 	data.active_layer = dict.get("active_layer", 0)
 	data.background = dict.get("background", {})
-	data.music = dict.get("music", {})
+	var music: Variant = dict.get("music", &"")
+	data.music = StringName(music) if music is String or music is StringName else &""
+	data.music_cap = dict.get("music_cap", true)
+	data.music_muffle = dict.get("music_muffle", true)
+	data.music_underwater_layer = StringName(str(dict.get("music_underwater_layer", "")))
 	data.layer_groups.assign(dict.get("layer_groups", []))
 	for layer: Dictionary in dict.get("layers", []):
 		data.layers.append(LayerData.from_dict(layer))
@@ -57,6 +64,9 @@ func to_dict() -> Dictionary:
 		"active_layer": active_layer,
 		"background": background,
 		"music": music,
+		"music_cap": music_cap,
+		"music_muffle": music_muffle,
+		"music_underwater_layer": music_underwater_layer,
 		"layer_groups": layer_groups,
 		"layers": layer_dicts,
 		"regions": region_dicts,

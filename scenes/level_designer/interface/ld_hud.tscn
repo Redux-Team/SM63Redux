@@ -486,8 +486,17 @@ layout_mode = 2
 size_flags_vertical = 4
 mouse_filter = 2
 
-[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip" unique_id=857800556]
+[node name="SongText" type="HBoxContainer" parent="SongPanel/Row/Clip" unique_id=857800557]
 layout_mode = 0
+mouse_filter = 2
+theme_override_constants/separation = 4
+
+[node name="SongLabel" type="Label" parent="SongPanel/Row/Clip/SongText" unique_id=857800556]
+layout_mode = 2
+
+[node name="SongAuthor" type="Label" parent="SongPanel/Row/Clip/SongText" unique_id=857800558]
+self_modulate = Color(0.78, 0.8, 0.86, 0.55)
+layout_mode = 2
 
 [node name="BottomBar" type="PanelContainer" parent="." unique_id=1720514383]
 layout_mode = 0
@@ -1037,10 +1046,9 @@ metadata/gdss_classes = PackedStringArray("IconButton")
 custom_minimum_size = Vector2(28, 28)
 layout_mode = 2
 focus_mode = 0
-disabled = true
 icon = ExtResource("41_r")
 expand_icon = true
-metadata/tooltip = "Music (coming soon)"
+metadata/tooltip = "Music"
 metadata/tooltip_mode = 1
 metadata/gdss_classes = PackedStringArray("IconButton")
 

@@ -81,6 +81,12 @@ static func open_color(source: Control, title: String, color: Color, on_change: 
 	return picker
 
 
+static func open_custom(source: Control, title: String, content: Control) -> UIPicker:
+	var picker: UIPicker = _spawn(source, title)
+	picker._open_custom(content)
+	return picker
+
+
 static func texture_options(directory: String, include_none: bool = true) -> Array[PickerOption]:
 	var options: Array[PickerOption] = []
 	if include_none:
@@ -218,6 +224,14 @@ func _open_color(color: Color, on_change: Callable, edit_alpha: bool) -> void:
 	_build_swatches()
 	_style_color_picker(color_picker)
 	_on_color = on_change
+	_present()
+
+
+func _open_custom(content: Control) -> void:
+	search.visible = false
+	scroll.visible = false
+	empty_label.visible = false
+	color_pane.add_sibling(content)
 	_present()
 
 

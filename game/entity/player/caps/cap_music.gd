@@ -13,6 +13,7 @@ const SILENT_DB: float = -80.0
 @export var quantize: Quantize = Quantize.BEAT
 @export var fade_beats: float = 1.0
 
+var enabled: bool = true
 var _layers: Array[CapMode] = []
 var _mix: AudioStreamSynchronized
 var _levels: PackedFloat32Array = []
@@ -40,6 +41,11 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if not enabled:
+		if playing:
+			stop()
+		return
+	
 	var wanted: PackedFloat32Array = _get_wanted()
 	if not playing:
 		if wanted[0] > 0.0:

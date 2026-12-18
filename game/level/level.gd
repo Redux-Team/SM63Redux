@@ -24,6 +24,7 @@ const DEBUG_SPAWN_ID: StringName = &"debug_spawn"
 @export var silhouette_source: SilhouetteSource
 @export var silhouette_material: Material
 @export var background: LevelBackground
+@export var music: LevelMusic
 @export var context: Context = Context.CAMPAIGN
 
 var spawn_override: StringName = &""
@@ -139,6 +140,7 @@ func load_data(data: LevelData, area_uuid: StringName = &"") -> void:
 
 func prepare(data: LevelData, area_uuid: StringName = &"") -> void:
 	_data = data
+	MusicDB.set_custom(data.custom_music)
 	_area_data = data.find_area(area_uuid)
 	if _area_data == null:
 		_area_data = data.areas.front()
@@ -185,6 +187,7 @@ func attach(budget_usec: int = ATTACH_BUDGET_USEC) -> void:
 		_apply_spawn_override()
 		_keep_behind_player()
 		_bind_player()
+	music.start(_area, _player)
 	
 	loaded.emit()
 
@@ -208,6 +211,7 @@ func respawn(old: GameObject, data: ObjectData, drops_rewards: bool = false) -> 
 
 func dismantle() -> void:
 	process_mode = Node.PROCESS_MODE_DISABLED
+	music.end()
 	var objects: Array[GameObject] = []
 	if _area:
 		objects = _area.get_all_objects()

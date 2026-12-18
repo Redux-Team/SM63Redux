@@ -2,6 +2,7 @@ class_name LevelConverter
 
 const LEGACY_VERSION: int = 1
 const DEFAULT_AREA_NAME: String = "Area 1"
+const UNDERWATER_TRIGGER: int = 1
 const TRANSFORM_KEYS: PackedStringArray = ["position", "rotation", "scale"]
 const SHAPE_KEYS: PackedStringArray = [
 	"t_size_x",
@@ -93,10 +94,28 @@ static func _convert_area(area: Dictionary, editor: Dictionary) -> Dictionary:
 		"camera_zoom": (_vec(zoom).x if zoom is Array or zoom is Vector2 else float(zoom)),
 		"active_layer": int(area.get("active_layer", 0)),
 		"background": _convert_background(area.get("background", editor.get("background", {}))),
-		"music": (area.get("music", {}) if area.get("music") is Dictionary else { "subtracks": area.get("music", []) }),
+		"music": _convert_music(area.get("music")),
+		"music_underwater_layer": _convert_music(area.get("music"), UNDERWATER_TRIGGER),
 		"layer_groups": [],
 		"layers": layers,
 	}
+
+
+static func _convert_music(music: Variant, trigger: int = 0) -> StringName:
+	var block: Variant = music
+	if block is Dictionary and trigger == 0:
+		for track: MusicTrack in MusicDB.get_tracks():
+			if track.display_name == str((block as Dictionary).get("preset", "")):
+				return track.id
+		block = (block as Dictionary).get("data", block)
+	if block is Dictionary:
+		block = (block as Dictionary).get("subtracks", [])
+	if block is Array:
+		for subtrack: Variant in block:
+			if subtrack is Dictionary and int((subtrack as Dictionary).get("trigger", 0)) == trigger:
+				return StringName(str((subtrack as Dictionary).get("track_id", "")))
+	
+	return &""
 
 
 static func _convert_layer(layer: Dictionary) -> Dictionary:

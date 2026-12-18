@@ -1,0 +1,38 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scenes/level_designer/panels/music/ld_track_list.gd" id="1_s"]
+[ext_resource type="Texture2D" uid="uid://b4ph0iin78mtd" path="res://assets/textures/level_designer/ui_icons/play.svg" id="2_p"]
+[ext_resource type="Texture2D" uid="uid://m3ro8qlpdd15" path="res://assets/textures/level_designer/ui_icons/stop.svg" id="3_s"]
+[ext_resource type="Texture2D" uid="uid://h1c6arheylxs" path="res://assets/textures/level_designer/ui_icons/delete.svg" id="4_d"]
+
+[node name="TrackList" type="PanelContainer" unique_id=1460292307 node_paths=PackedStringArray("search", "list_scroll", "row_container")]
+size_flags_vertical = 3
+script = ExtResource("1_s")
+search = NodePath("InsetBody/SearchLineEdit")
+list_scroll = NodePath("InsetBody/ListScroll")
+row_container = NodePath("InsetBody/ListScroll/RowList")
+play_icon = ExtResource("2_p")
+stop_icon = ExtResource("3_s")
+remove_icon = ExtResource("4_d")
+metadata/gdss_classes = PackedStringArray("Inset")
+
+[node name="InsetBody" type="VBoxContainer" parent="." unique_id=936755798]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SearchLineEdit" type="LineEdit" parent="InsetBody" unique_id=216756988]
+layout_mode = 2
+placeholder_text = "Search songs..."
+clear_button_enabled = true
+metadata/gdss_classes = PackedStringArray("SearchField")
+
+[node name="ListScroll" type="ScrollContainer" parent="InsetBody" unique_id=1885047626]
+custom_minimum_size = Vector2(0, 220)
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="RowList" type="VBoxContainer" parent="InsetBody/ListScroll" unique_id=1093522219]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 2

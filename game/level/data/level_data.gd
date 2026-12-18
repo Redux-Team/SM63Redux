@@ -9,6 +9,7 @@ var level_name: String = ""
 var areas: Array[AreaData] = []
 var editor: Dictionary = {}
 var extras: Dictionary = {}
+var custom_music: Array[Dictionary] = []
 
 
 static func create() -> LevelData:
@@ -27,6 +28,7 @@ static func from_dict(dict: Dictionary) -> LevelData:
 	data.level_name = dict.get("name", "")
 	data.editor = dict.get("editor", {})
 	data.extras = dict.get("extras", {})
+	data.custom_music.assign(dict.get("custom_music", []))
 	for area: Dictionary in dict.get("areas", []):
 		data.areas.append(AreaData.from_dict(area))
 	return data
@@ -43,6 +45,7 @@ func to_dict() -> Dictionary:
 		"areas": area_dicts,
 		"editor": editor,
 		"extras": extras,
+		"custom_music": custom_music,
 	}
 
 

@@ -9,13 +9,14 @@
 [ext_resource type="Script" uid="uid://cks7d1prwd7s6" path="res://game/level/level_camera.gd" id="7_camera"]
 [ext_resource type="PackedScene" uid="uid://ceovaq1upqjev" path="res://game/pause/pause_screen.tscn" id="8_m2x2l"]
 [ext_resource type="PackedScene" uid="uid://duiamq180qmwy" path="res://game/dialog/dialog_box.tscn" id="9_dialog"]
+[ext_resource type="Script" path="res://game/music/level_music.gd" id="10_music"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_silhouette"]
 shader = ExtResource("4_outline")
 shader_parameter/outline_color = Color(1, 0, 0, 1)
 shader_parameter/thickness = 1
 
-[node name="Level" type="Node2D" unique_id=913672508 node_paths=PackedStringArray("world", "culler", "camera", "hud", "dialog", "silhouette_source", "background")]
+[node name="Level" type="Node2D" unique_id=913672508 node_paths=PackedStringArray("world", "culler", "camera", "hud", "dialog", "silhouette_source", "background", "music")]
 script = ExtResource("1_level")
 world = NodePath("World")
 culler = NodePath("Culler")
@@ -25,6 +26,7 @@ dialog = NodePath("DialogBox")
 silhouette_source = NodePath("SilhouetteSource")
 silhouette_material = SubResource("ShaderMaterial_silhouette")
 background = NodePath("Background")
+music = NodePath("Music")
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=1182880526]
 layer = -10
@@ -49,3 +51,6 @@ script = ExtResource("3_silhouette")
 [node name="DialogBox" parent="." unique_id=1403247456 instance=ExtResource("9_dialog")]
 
 [node name="PauseScreen" parent="." unique_id=1165494419 instance=ExtResource("8_m2x2l")]
+
+[node name="Music" type="Node" parent="." unique_id=1288430517]
+script = ExtResource("10_music")

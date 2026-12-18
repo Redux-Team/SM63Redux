@@ -6,5 +6,6 @@
 script = ExtResource("1_t")
 id = &"boos_mansion_exterior"
 display_name = "Boo's Mansion (Exterior)"
+author = "Loopdeeswoop"
 path = "res://assets/music/level_boos_mansion_exterior.mp3"
 loop_offset = 10.667

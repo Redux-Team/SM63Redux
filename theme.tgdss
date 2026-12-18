@@ -1248,6 +1248,26 @@ LineEdit {
 			border_color: alpha(WHITE, 0.03)
 		}
 	}
+	
+	SearchField {
+		cursor: IBEAM
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: WHITE
+		font_placeholder_color: alpha(WHITE, 0.3)
+		caret_color: $global_accent
+		selection_color: alpha($global_accent, 0.45)
+		bg_color: alpha(WHITE, 0.06)
+		border: 1
+		border_color: TRANSPARENT
+		corner_radius: 5
+		padding: 8 8 4 4
+		
+		:focus {
+			bg_color: alpha(WHITE, 0.1)
+			border_color: alpha($global_accent, 0.7)
+		}
+	}
 }
 
 TextEdit {

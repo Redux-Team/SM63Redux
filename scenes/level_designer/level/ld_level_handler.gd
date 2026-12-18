@@ -6,6 +6,8 @@ signal area_changed(area: LevelArea)
 signal layer_changed(layer: LevelLayer)
 signal structure_changed
 signal background_changed(area: LevelArea)
+signal music_changed(area: LevelArea)
+signal custom_music_changed
 
 const PLAYER_ID: StringName = &"player_mario"
 const UNFOCUSED_REGION_ALPHA: float = 0.25
@@ -43,6 +45,7 @@ var active_area: LevelArea
 var active_layer: LevelLayer
 var level_name: String = ""
 var extras: Dictionary = {}
+var custom_music: Array[Dictionary] = []
 var editor_state: Dictionary = {}
 var focus_enabled: bool = false:
 	set(value):
@@ -103,6 +106,7 @@ func open(data: LevelData, built: Array[LevelArea] = []) -> void:
 	active_layer = null
 	level_name = data.level_name
 	extras = data.extras
+	_set_custom_music(data.custom_music.duplicate())
 	editor_state = data.editor.duplicate(true)
 	areas.assign(built if not built.is_empty() else build_areas(data))
 	for area: LevelArea in areas:
@@ -117,6 +121,7 @@ func capture() -> LevelData:
 	var data: LevelData = LevelData.new()
 	data.level_name = level_name
 	data.extras = extras
+	data.custom_music = custom_music.duplicate()
 	data.editor = editor_state.duplicate(true)
 	data.editor["active_area"] = areas.find(active_area)
 	for area: LevelArea in areas:
@@ -383,6 +388,58 @@ func set_background(area: LevelArea, data: Dictionary, action_name: String = "Ed
 	)
 
 
+func set_music(area: LevelArea, key: StringName, value: Variant) -> void:
+	if area.get(key) == value:
+		return
+	
+	(
+			editor.history_handler.create("Change Music")
+			.do(_apply_music.bind(area, key, value))
+			.undo(_apply_music.bind(area, key, area.get(key)))
+			.commit()
+	)
+
+
+func add_custom_music(path: String) -> Error:
+	var format: String = path.get_extension().to_lower()
+	if not MusicTrack.CUSTOM_FORMATS.has(format):
+		return ERR_FILE_UNRECOGNIZED
+	
+	var entry: Dictionary = {
+		"id": StringName("custom_" + Packer.generate_uuid()),
+		"name": path.get_file().get_basename(),
+		"format": format,
+		"data": FileAccess.get_file_as_bytes(path),
+	}
+	if MusicTrack.from_custom(entry) == null:
+		return ERR_INVALID_DATA
+	
+	var entries: Array[Dictionary] = custom_music.duplicate()
+	entries.append(entry)
+	_commit_custom_music("Add Song", entries)
+	return OK
+
+
+func edit_custom_music(id: StringName, key: String, value: String) -> void:
+	var entries: Array[Dictionary] = []
+	for entry: Dictionary in custom_music:
+		var edited: Dictionary = entry.duplicate()
+		if edited.get("id") == id:
+			if edited.get(key, "") == value:
+				return
+			edited.set(key, value)
+		entries.append(edited)
+	_commit_custom_music("Edit Song", entries)
+
+
+func remove_custom_music(id: StringName) -> void:
+	var entries: Array[Dictionary] = custom_music.filter(
+			func(entry: Dictionary) -> bool:
+				return entry.get("id") != id
+	)
+	_commit_custom_music("Remove Song", entries)
+
+
 func add_area() -> void:
 	var area: LevelArea = LevelArea.build(AreaData.create("Area %d" % (areas.size() + 1)), GameObject.Context.EDITOR)
 	_ensure_player(area)
@@ -584,6 +641,26 @@ func _apply_background(area: LevelArea, data: Dictionary) -> void:
 	if area == active_area:
 		background.apply_data(data)
 	background_changed.emit(area)
+
+
+func _commit_custom_music(action_name: String, entries: Array[Dictionary]) -> void:
+	(
+			editor.history_handler.create(action_name)
+			.do(_set_custom_music.bind(entries))
+			.undo(_set_custom_music.bind(custom_music.duplicate()))
+			.commit()
+	)
+
+
+func _set_custom_music(entries: Array[Dictionary]) -> void:
+	custom_music = entries
+	MusicDB.set_custom(entries)
+	custom_music_changed.emit()
+
+
+func _apply_music(area: LevelArea, key: StringName, value: Variant) -> void:
+	area.set(key, value)
+	music_changed.emit(area)
 
 
 func _find_player(area: LevelArea) -> GameObject:

@@ -76,6 +76,8 @@
 [ext_resource type="Texture2D" uid="uid://dtcx7p5e7ovqf" path="res://assets/textures/level_designer/ui_icons/down.svg" id="down_icon_r"]
 [ext_resource type="Texture2D" uid="uid://ckpn15rmdxikj" path="res://assets/textures/level_designer/ui_icons/duplicate.svg" id="duplicate_icon_r"]
 [ext_resource type="Script" uid="uid://4uxkrm7xyc6h" path="res://scenes/level_designer/music/ld_music_handler.gd" id="music_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/panels/music/ld_music_panel.gd" id="music_panel_r"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/music/ld_music_view.tscn" id="music_view_r"]
 [ext_resource type="Texture2D" uid="uid://bcwxbcnfeorko" path="res://assets/textures/level_designer/ui_icons/parallax.svg" id="parallax_icon_r"]
 [ext_resource type="Script" uid="uid://crpwbw7kmgai6" path="res://scenes/level_designer/interface/ld_layer_picker.gd" id="picker_r"]
 [ext_resource type="Texture2D" uid="uid://bwd6bcr2ijrg8" path="res://assets/textures/level_designer/ui_icons/pin.svg" id="pin_icon"]
@@ -229,6 +231,9 @@ layout_mode = 0
 layout_mode = 0
 
 [node name="BackgroundView" parent="Windows/Panels" unique_id=2058935321 instance=ExtResource("62_r")]
+layout_mode = 0
+
+[node name="MusicView" parent="Windows/Panels" unique_id=1734409862 instance=ExtResource("music_view_r")]
 layout_mode = 0
 
 [node name="SettingsView" parent="Windows" unique_id=1836738054 instance=ExtResource("9_r")]
@@ -733,16 +738,35 @@ backdrop = NodePath("../../Windows/SettingsView/Backdrop")
 view = NodePath("../../Windows/SettingsView")
 toggle_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/SettingsButton")
 
-[node name="MusicHandler" type="Node" parent="." unique_id=1380858728 node_paths=PackedStringArray("player", "song_panel", "song_row", "song_icon", "song_clip", "song_label", "anchor_bar")]
+[node name="MusicHandler" type="Node" parent="." unique_id=1380858728 node_paths=PackedStringArray("player", "preview_player", "song_panel", "song_row", "song_icon", "song_clip", "song_text", "song_label", "song_author", "anchor_bar")]
 script = ExtResource("music_r")
 player = NodePath("Player")
+preview_player = NodePath("PreviewPlayer")
 song_panel = NodePath("../Interface/HUD/SongPanel")
 song_row = NodePath("../Interface/HUD/SongPanel/Row")
 song_icon = NodePath("../Interface/HUD/SongPanel/Row/Icon")
 song_clip = NodePath("../Interface/HUD/SongPanel/Row/Clip")
-song_label = NodePath("../Interface/HUD/SongPanel/Row/Clip/SongLabel")
+song_text = NodePath("../Interface/HUD/SongPanel/Row/Clip/SongText")
+song_label = NodePath("../Interface/HUD/SongPanel/Row/Clip/SongText/SongLabel")
+song_author = NodePath("../Interface/HUD/SongPanel/Row/Clip/SongText/SongAuthor")
 anchor_bar = NodePath("../Interface/HUD/BottomBar")
 
 [node name="Player" type="AudioStreamPlayer" parent="MusicHandler" unique_id=1033080253]
 volume_db = -5.0
 bus = &"Music"
+
+[node name="PreviewPlayer" type="AudioStreamPlayer" parent="MusicHandler" unique_id=1527740318]
+volume_db = -5.0
+bus = &"Music"
+
+[node name="MusicPanel" type="Node" parent="MusicHandler" unique_id=1863305947 node_paths=PackedStringArray("track_list", "add_song_button", "option_container", "view", "toggle_button")]
+script = ExtResource("music_panel_r")
+track_list = NodePath("../../Windows/Panels/MusicView/Split/Browse/TrackList")
+add_song_button = NodePath("../../Windows/Panels/MusicView/Split/Browse/AddSongButton")
+option_container = NodePath("../../Windows/Panels/MusicView/Split/OptionBox")
+view = NodePath("../../Windows/Panels/MusicView")
+title = "Music"
+toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/MusicButton")
+rail_focus = true
+shrink_vertically = true
+max_size = Vector2(640, inf)

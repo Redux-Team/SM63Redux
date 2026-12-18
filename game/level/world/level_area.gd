@@ -7,7 +7,10 @@ var camera_position: Vector2 = Vector2.ZERO
 var camera_zoom: float = 1.0
 var active_layer: int = 0
 var background: Dictionary = {}
-var music: Dictionary = {}
+var music: StringName = &""
+var music_cap: bool = true
+var music_muffle: bool = true
+var music_underwater_layer: StringName = &""
 var layer_groups: Array[Dictionary] = []
 var regions: RegionLayer
 
@@ -41,6 +44,9 @@ func apply_data(data: AreaData) -> void:
 	active_layer = data.active_layer
 	background = data.background
 	music = data.music
+	music_cap = data.music_cap
+	music_muffle = data.music_muffle
+	music_underwater_layer = data.music_underwater_layer
 	layer_groups = data.layer_groups.duplicate(true)
 	name = area_name.validate_node_name()
 
@@ -54,6 +60,9 @@ func to_data() -> AreaData:
 	data.active_layer = active_layer
 	data.background = background
 	data.music = music
+	data.music_cap = music_cap
+	data.music_muffle = music_muffle
+	data.music_underwater_layer = music_underwater_layer
 	data.layer_groups = layer_groups.duplicate(true)
 	return data
 

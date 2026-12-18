@@ -1,29 +1,61 @@
 class_name LDMusicHandler
 extends LDHandler
 
+signal preview_changed
+
 const SLIDE_TIME: float = 0.2
 const REVEAL_TIME: float = 0.35
 const HOLD_TIME: float = 3.8
 const BAR_CLEARANCE: float = 8.0
+const TRACK_WIDGET: String = "res://scenes/level_designer/panels/music/ld_track_widget.tscn"
 
 @export var player: AudioStreamPlayer
+@export var preview_player: AudioStreamPlayer
 @export_group("Song Island")
 @export var song_panel: PanelContainer
 @export var song_row: HBoxContainer
 @export var song_icon: TextureRect
 @export var song_clip: Control
+@export var song_text: Control
 @export var song_label: Label
+@export var song_author: Label
 @export var anchor_bar: Control
 
 var _track: MusicTrack
 var _tween: Tween
+var _preview: MusicTrack
+
+
+func _enter_tree() -> void:
+	LDTrackWidget.music = self
+	PropertyWidget.register(&"track", load(TRACK_WIDGET) as PackedScene)
 
 
 func _setup() -> void:
 	song_panel.hide()
 	player.finished.connect(_next_track)
+	preview_player.finished.connect(stop_preview)
 	Settings.level_designer.music_changed.connect(_refresh)
 	_next_track()
+
+
+func get_preview() -> MusicTrack:
+	return _preview
+
+
+func preview(track: MusicTrack) -> void:
+	_preview = track
+	preview_player.stop()
+	player.stream_paused = track != null
+	if track:
+		preview_player.stream = track.get_stream()
+		preview_player.play()
+	preview_changed.emit()
+
+
+func stop_preview() -> void:
+	if _preview:
+		preview(null)
 
 
 func _refresh() -> void:
@@ -60,7 +92,9 @@ func _stream_for(track: MusicTrack) -> AudioStream:
 
 func _announce() -> void:
 	song_label.text = _track.display_name
-	song_label.size = song_label.get_combined_minimum_size()
+	song_author.text = "(%s)" % _track.author
+	song_author.visible = not _track.author.is_empty()
+	song_text.size = song_text.get_combined_minimum_size()
 	if _tween:
 		_tween.kill()
 	
@@ -91,7 +125,7 @@ func _announce() -> void:
 
 
 func _set_reveal(amount: float) -> void:
-	var line: float = maxf(song_label.size.y, song_icon.custom_minimum_size.y)
+	var line: float = maxf(song_text.size.y, song_icon.custom_minimum_size.y)
 	var chrome: Vector2 = (
 			song_panel.get_theme_stylebox(&"panel").get_minimum_size()
 			+ Vector2(song_icon.custom_minimum_size.x, line)
@@ -100,7 +134,7 @@ func _set_reveal(amount: float) -> void:
 	var start: float = anchor.position.x
 	var room: float = anchor.size.x
 	var reveal: float = clampf(
-			amount * song_label.size.x, 0.0, maxf((room - chrome.x - song_row.get_theme_constant(&"separation")), 0.0)
+			amount * song_text.size.x, 0.0, maxf((room - chrome.x - song_row.get_theme_constant(&"separation")), 0.0)
 	)
 	song_clip.visible = reveal > 0.0
 	song_clip.custom_minimum_size = Vector2(reveal, line)

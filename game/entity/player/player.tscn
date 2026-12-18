@@ -8320,13 +8320,13 @@ duration = 40.0
 music = ExtResource("music_wing")
 traits = Array[StringName]([&"glide", &"free_jump_chain", &"dive_keeps_fall_speed"])
 
-[node name="CapMusic" type="AudioStreamPlayer" parent="." unique_id=1558942556 node_paths=PackedStringArray("caps")]
+[node name="CapMusic" type="AudioStreamPlayer" parent="." unique_id=1558942556 node_paths=PackedStringArray("caps") groups=["music_override"]]
 bus = &"Music"
 script = ExtResource("cap_music")
 caps = NodePath("../Caps")
 base = ExtResource("192_37lcl")
 
-[node name="ShineJingle" type="AudioStreamPlayer" parent="." unique_id=1558942557]
+[node name="ShineJingle" type="AudioStreamPlayer" parent="." unique_id=1558942557 groups=["music_override"]]
 bus = &"Music"
 
 [node name="Water" type="Node" parent="." unique_id=12077507 node_paths=PackedStringArray("player", "skim_particles")]
