@@ -731,6 +731,40 @@ Button {
 			padding: 5 5 5 5
 		}
 		
+		MethodButton {
+			padding: 5 5 5 5
+			icon_color: alpha(WHITE, 0.45)
+			
+			:hover, :focus {
+				icon_color: WHITE
+				bg_color: TRANSPARENT
+				transform_scale: 1.08
+			}
+			
+			:pressed, :hover_pressed {
+				icon_color: WHITE
+				bg_color: TRANSPARENT
+				transform_scale: 0.95
+			}
+		}
+		
+		MethodOn {
+			padding: 5 5 5 5
+			icon_color: WHITE
+			
+			:hover, :focus {
+				icon_color: WHITE
+				bg_color: TRANSPARENT
+				transform_scale: 1.08
+			}
+			
+			:pressed, :hover_pressed {
+				icon_color: WHITE
+				bg_color: TRANSPARENT
+				transform_scale: 0.95
+			}
+		}
+		
 		Active {
 			bg_color: $global_accent
 			
@@ -1072,6 +1106,12 @@ Button {
 }
 
 PanelContainer {
+	MethodToggle {
+		bg_color: alpha(WHITE, 0.08)
+		corner_radius: 8
+		padding: 0 0 0 0
+	}
+	
 	Bar {
 		bg_color: liquid_blur($blur_amount, $base_shadow_col, 0.55, 1, 0.25)
 		corner_radius: 12
@@ -1309,6 +1349,11 @@ PanelContainer {
 }
 
 Panel {
+	MethodThumb {
+		bg_color: alpha(WHITE, 0.2)
+		corner_radius: 8
+	}
+	
 	TooltipArrow {
 		bg_color: blur($blur_amount, BLACK, 0.6)
 		clip_path: polygon(0,1, 0.5,0, 1,1)

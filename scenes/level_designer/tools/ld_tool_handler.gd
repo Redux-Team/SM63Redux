@@ -53,7 +53,10 @@ func set_tool(tool: LDTool) -> void:
 		if active_tool:
 			active_tool._deactivate()
 		active_tool = tool
-		if not tool.shape_kinds.is_empty() or tool is LDBrushTool:
+		var appending: bool = tool is LDPolygonBooleanTool and editor.object_handler.selection.get_objects().any(
+				func(object: GameObject) -> bool: return object.shape is PolygonShape
+		)
+		if (not tool.shape_kinds.is_empty() or tool is LDBrushTool) and not appending:
 			editor.object_handler.selection.clear()
 		active_tool._activate()
 		if tool.group_button:
@@ -121,10 +124,6 @@ func get_placement_tool(entry: ObjectRegistry.Entry) -> LDTool:
 			func(tool: LDTool) -> bool:
 				return tool.shape_kinds.has(entry.get_shape_kind())
 	))
-
-
-func get_last_subtool(button: BaseButton) -> LDTool:
-	return _last_subtool.get(button)
 
 
 func get_edit_tool(object: GameObject) -> LDTool:

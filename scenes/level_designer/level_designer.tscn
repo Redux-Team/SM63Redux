@@ -57,7 +57,6 @@
 [ext_resource type="Texture2D" uid="uid://wfcblx4me2la" path="res://assets/textures/level_designer/ui_icons/folder_open.svg" id="65_r"]
 [ext_resource type="Script" uid="uid://bncud2xlynu0e" path="res://scenes/level_designer/tools/polygon/ld_polygon_tool.gd" id="70_r"]
 [ext_resource type="Script" uid="uid://cfnknawknbpo6" path="res://scenes/level_designer/tools/edit/ld_polygon_edit_tool.gd" id="71_r"]
-[ext_resource type="Script" uid="uid://cpca2dpqqtno1" path="res://scenes/level_designer/tools/polygon/ld_polygon_add_tool.gd" id="72_r"]
 [ext_resource type="Script" uid="uid://cgxq3csfpm6np" path="res://scenes/level_designer/tools/polygon/ld_polygon_cut_tool.gd" id="73_r"]
 [ext_resource type="Script" uid="uid://mvgsgbok5ovc" path="res://scenes/level_designer/tools/edit/ld_topline_tool.gd" id="74_r"]
 [ext_resource type="Script" uid="uid://dym8f75aqelwl" path="res://scenes/level_designer/tools/tile/ld_tile_tool.gd" id="75_r"]
@@ -464,7 +463,7 @@ cursor = 3
 [node name="PolygonTool" type="Node" parent="ToolHandler" unique_id=105205479 node_paths=PackedStringArray("preview_root", "button", "group_button")]
 script = ExtResource("70_r")
 preview_root = NodePath("../../PreviewRoot")
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/DrawButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DrawButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 shape_kinds = Array[int]([1])
 cursor = 3
@@ -475,18 +474,9 @@ vertex_style = ExtResource("x1")
 hole_style = ExtResource("x2")
 preview_style = ExtResource("x3")
 select_tool = NodePath("../SelectTool")
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/PolyEditButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PolyEditButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 edit_kinds = Array[int]([1])
-cursor = 3
-
-[node name="PolygonAddTool" type="Node" parent="ToolHandler" unique_id=1788380333 node_paths=PackedStringArray("preview_root", "button", "group_button")]
-script = ExtResource("72_r")
-preview_root = NodePath("../../PreviewRoot")
-stroke_color = Color(0.49, 0.85, 0.34, 1)
-fill_color = Color(0.49, 0.85, 0.34, 0.25)
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/PolyAddButton")
-group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 cursor = 3
 
 [node name="PolygonCutTool" type="Node" parent="ToolHandler" unique_id=1573214505 node_paths=PackedStringArray("preview_root", "button", "group_button")]
@@ -495,7 +485,7 @@ preview_root = NodePath("../../PreviewRoot")
 result_color = Color(0.91, 0.35, 0.35, 0.95)
 stroke_color = Color(0.91, 0.35, 0.35, 1)
 fill_color = Color(0.91, 0.35, 0.35, 0.25)
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/PolyCutButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PolyCutButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 cursor = 3
 
@@ -509,7 +499,7 @@ button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ToplineButton")
 [node name="TileTool" type="Node" parent="ToolHandler" unique_id=1495364628 node_paths=PackedStringArray("preview_root", "button", "group_button")]
 script = ExtResource("75_r")
 preview_root = NodePath("../../PreviewRoot")
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/PaintTileButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PaintTileButton")
 preferred = true
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 shape_kinds = Array[int]([1])
@@ -518,7 +508,7 @@ cursor = 3
 [node name="TileFillTool" type="Node" parent="ToolHandler" unique_id=890549857 node_paths=PackedStringArray("tile_tool", "button", "group_button")]
 script = ExtResource("x21")
 tile_tool = NodePath("../TileTool")
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/FillButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/FillButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 shape_kinds = Array[int]([1])
 cursor = 2
@@ -526,7 +516,7 @@ cursor = 2
 [node name="TileLineTool" type="Node" parent="ToolHandler" unique_id=1672737079 node_paths=PackedStringArray("tile_tool", "button", "group_button")]
 script = ExtResource("x24")
 tile_tool = NodePath("../TileTool")
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/LineButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/LineButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 shape_kinds = Array[int]([1])
 cursor = 3
@@ -535,7 +525,7 @@ cursor = 3
 script = ExtResource("x24")
 tile_tool = NodePath("../TileTool")
 mode = 1
-button = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools/RectButton")
+button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/RectButton")
 group_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 shape_kinds = Array[int]([1])
 cursor = 3
@@ -601,14 +591,18 @@ select_tool = NodePath("../SelectTool")
 button = NodePath("../../Interface/HUD/TopBarR/EditGroup/ScaleButton")
 action = &"ld_tool_scale"
 
-[node name="ToolRail" type="Node" parent="ToolHandler" unique_id=1593375373 node_paths=PackedStringArray("bar", "clip", "placement_button", "hidden_buttons", "flyout", "subtools")]
+[node name="ToolRail" type="Node" parent="ToolHandler" unique_id=1593375373 node_paths=PackedStringArray("bar", "clip", "placement_button", "hidden_buttons", "selection_buttons", "method_toggle", "method_separator", "method_thumb", "tiles_button", "freeform_button")]
 script = ExtResource("35_r")
 bar = NodePath("../../Interface/HUD/ToolRail/Clip/Tools")
 clip = NodePath("../../Interface/HUD/ToolRail/Clip")
 placement_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/BrushButton")
 hidden_buttons = [NodePath("../../Interface/HUD/ToolRail/Clip/Tools/PlaceButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MoveButton")]
-flyout = NodePath("../../Interface/HUD/SubtoolFlyout")
-subtools = NodePath("../../Interface/HUD/SubtoolFlyout/Subtools")
+selection_buttons = [NodePath("../../Interface/HUD/ToolRail/Clip/Tools/EditSep"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/CutButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/CopyButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DuplicateButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DeselectButton"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DeleteSep"), NodePath("../../Interface/HUD/ToolRail/Clip/Tools/DeleteButton")]
+method_toggle = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MethodToggle")
+method_separator = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MethodSep")
+method_thumb = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MethodToggle/Methods/Thumb")
+tiles_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MethodToggle/Methods/TilesButton")
+freeform_button = NodePath("../../Interface/HUD/ToolRail/Clip/Tools/MethodToggle/Methods/FreeformButton")
 placement_icons = Dictionary[int, Texture2D]({
 0: ExtResource("31_r"),
 1: ExtResource("32_r"),

@@ -6,6 +6,7 @@ const CLOSE_RADIUS: float = 10.0
 const POINT_RADIUS: float = 4.0
 
 @export var stroke_color: Color = LDStyle.ACCENT
+@export var crossed_color: Color = Color(0.93, 0.4, 0.45)
 @export var fill_color: Color = Color(0.39, 0.59, 0.93, 0.25)
 @export var draw_fill: bool = true
 
@@ -91,13 +92,11 @@ func _tool_input(event: InputEvent, world_position: Vector2) -> bool:
 		_complete(_points)
 		return true
 	
-	var candidate: PackedVector2Array = _points.duplicate()
-	candidate.append(point)
-	if is_simple(candidate) and not Array(_points).any(
+	if not Array(_points).any(
 			func(existing: Vector2) -> bool:
 				return existing.distance_to(point) < MIN_POINT_DISTANCE
 	):
-		_points = candidate
+		_points.append(point)
 		_stroke_changed()
 	return true
 
@@ -109,20 +108,22 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 	
 	var to_world: Transform2D = layer.get_objects_root().get_global_transform()
 	var preview: PackedVector2Array = get_preview_points()
-	if draw_fill and preview.size() >= PolygonShape.MIN_POINTS and is_simple(preview):
+	var closable: bool = preview.size() >= PolygonShape.MIN_POINTS and is_simple(preview)
+	var color: Color = stroke_color if closable or preview.size() < PolygonShape.MIN_POINTS else crossed_color
+	if draw_fill and closable:
 		overlay.draw_world_polygon(to_world * preview, fill_color)
 	
 	for i: int in _points.size():
 		overlay.draw_world_circle(
 				to_world * _points[i],
-				(CLOSE_RADIUS if i == 0 and _points.size() >= PolygonShape.MIN_POINTS else POINT_RADIUS), stroke_color
+				(CLOSE_RADIUS if i == 0 and _points.size() >= PolygonShape.MIN_POINTS else POINT_RADIUS), color
 		)
-	overlay.draw_world_polyline(to_world * preview, stroke_color)
+	overlay.draw_world_polyline(to_world * preview, color)
 
 
 func get_preview_points() -> PackedVector2Array:
 	var points: PackedVector2Array = _points.duplicate()
-	if not points.is_empty():
+	if not points.is_empty() and points.get(points.size() - 1) != _cursor:
 		points.append(_cursor)
 	
 	return points
@@ -169,7 +170,10 @@ func _completion_points() -> PackedVector2Array:
 
 
 func _complete(points: PackedVector2Array) -> void:
+	if points.size() >= PolygonShape.MIN_POINTS and not is_simple(points):
+		return
+	
 	var finished: PackedVector2Array = points.duplicate()
 	reset()
-	if finished.size() >= PolygonShape.MIN_POINTS and is_simple(finished):
+	if finished.size() >= PolygonShape.MIN_POINTS:
 		_finish(finished)

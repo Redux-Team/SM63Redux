@@ -57,6 +57,12 @@ func draw_world_polyline(points: PackedVector2Array, color: Color, width: float 
 		canvas.draw_polyline(editor.world.get_canvas_transform() * points, color, width)
 
 
+func draw_world_dashed(points: PackedVector2Array, color: Color, width: float = 1.0, dash: float = 4.0) -> void:
+	var screen: PackedVector2Array = editor.world.get_canvas_transform() * points
+	for i: int in range(1, screen.size()):
+		canvas.draw_dashed_line(screen.get(i - 1), screen.get(i), color, width, dash)
+
+
 func draw_world_circle(center: Vector2, radius: float, color: Color) -> void:
 	canvas.draw_circle(editor.world.get_canvas_transform() * center, radius, color, false)
 

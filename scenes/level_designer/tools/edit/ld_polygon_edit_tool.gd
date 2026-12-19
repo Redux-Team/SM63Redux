@@ -116,6 +116,11 @@ func _click_through(world_position: Vector2) -> void:
 		editor.tool_handler.enter_edit_tool(hit)
 
 
+func _stays_empty() -> bool:
+	var armed: ObjectRegistry.Entry = editor.tool_handler.armed
+	return armed != null and armed.get_shape_kind() == ObjectShape.Kind.POLYGON
+
+
 func _shape() -> PolygonShape:
 	return targets.front().shape as PolygonShape
 

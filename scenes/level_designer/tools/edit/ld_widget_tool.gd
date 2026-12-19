@@ -259,15 +259,19 @@ func _forward(event: InputEvent, world_position: Vector2) -> bool:
 	if mouse_button and mouse_button.button_index == MOUSE_BUTTON_LEFT and not mouse_button.pressed and _forwarding:
 		_forwarding = false
 		refresh()
-		if targets.is_empty() and is_active():
+		if targets.is_empty() and is_active() and not _stays_empty():
 			editor.tool_handler.set_tool(select_tool)
 	
 	return handled
 
 
 func _leave_if_empty() -> void:
-	if targets.is_empty() and is_active() and not _forwarding:
+	if targets.is_empty() and is_active() and not _forwarding and not _stays_empty():
 		editor.tool_handler.set_tool(select_tool)
+
+
+func _stays_empty() -> bool:
+	return false
 
 
 func _refresh_if_active() -> void:

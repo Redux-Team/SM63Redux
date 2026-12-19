@@ -38,23 +38,16 @@ func _finish(points: PackedVector2Array) -> void:
 	if plan.is_empty():
 		return
 	
-	var history: LDHistoryHandler.Action = editor.history_handler.create(_get_action_name())
-	var selected: Array[GameObject] = targets.filter(
-			func(target: GameObject) -> bool:
-				return not plan.removed.has(target)
-	)
-	for result: Dictionary in plan.outputs:
-		var source: GameObject = result["source"]
-		if result["spawned"]:
-			selected.append(spawn_copy(history, source, result["rings"]))
-		else:
-			set_shape(history, source, result["rings"])
-			if not selected.has(source):
-				selected.append(source)
-	for object: GameObject in plan.removed:
-		editor.object_handler.queue_removal(history, object)
-	history.commit()
-	editor.object_handler.selection.set_objects(selected)
+	var selection: LDSelection = editor.object_handler.selection
+	var had_selection: bool = not selection.get_objects().is_empty()
+	var results: Array[GameObject] = apply_plan(plan)
+	if had_selection:
+		var kept: Array[GameObject] = targets.filter(
+				func(target: GameObject) -> bool:
+					return not plan.removed.has(target) and not results.has(target)
+		)
+		kept.append_array(results)
+		selection.set_objects(kept)
 
 
 func _stroke_changed() -> void:
@@ -105,6 +98,23 @@ func _draw_overlay(overlay: LDOverlay) -> void:
 	for result: Dictionary in _plan_cache.outputs:
 		for ring: PackedVector2Array in result["rings"]:
 			overlay.draw_world_polyline(to_world * TerrainPolygon.get_closed_points(ring), result_color, 2.0)
+
+
+func apply_plan(plan: Plan) -> Array[GameObject]:
+	var history: LDHistoryHandler.Action = editor.history_handler.create(_get_action_name())
+	var results: Array[GameObject] = []
+	for result: Dictionary in plan.outputs:
+		var source: GameObject = result["source"]
+		if result["spawned"]:
+			results.append(spawn_copy(history, source, result["rings"]))
+		else:
+			set_shape(history, source, result["rings"])
+			if not results.has(source):
+				results.append(source)
+	for object: GameObject in plan.removed:
+		editor.object_handler.queue_removal(history, object)
+	history.commit()
+	return results
 
 
 func get_targets() -> Array[GameObject]:
