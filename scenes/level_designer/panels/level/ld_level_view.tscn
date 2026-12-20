@@ -1,0 +1,22 @@
+[gd_scene format=3]
+
+[node name="LevelView" type="MarginContainer"]
+visible = false
+custom_minimum_size = Vector2(320, 0)
+offset_right = 40.0
+offset_bottom = 40.0
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="Rows" type="VBoxContainer" parent="."]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ResetButton" type="Button" parent="Rows"]
+custom_minimum_size = Vector2(0, 30)
+layout_mode = 2
+focus_mode = 0
+text = "Reset Progress"
+metadata/gdss_classes = PackedStringArray("EditorButton", "Action")

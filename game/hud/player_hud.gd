@@ -33,4 +33,4 @@ func set_coins(kind: StringName, count: int, total: int = 0) -> void:
 
 func _on_shine_celebrated() -> void:
 	var level: Level = Level.of(self)
-	shine_banner.play(level.get_scenario_name() if level else "")
+	shine_banner.play(level.get_shine_title(level.get_last_shine()) if level else "")

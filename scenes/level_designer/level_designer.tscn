@@ -114,6 +114,8 @@
 [ext_resource type="Script" uid="uid://sr5etmb678an" path="res://scenes/level_designer/tools/tile/ld_tile_shape_tool.gd" id="x24"]
 [ext_resource type="Script" path="res://scenes/level_designer/viewport/ld_region_view.gd" id="region_view"]
 [ext_resource type="Shader" path="res://scenes/level_designer/viewport/ld_region_dim.gdshader" id="region_dim"]
+[ext_resource type="PackedScene" path="res://scenes/level_designer/panels/level/ld_level_view.tscn" id="level_view_r"]
+[ext_resource type="Script" path="res://scenes/level_designer/panels/level/ld_level_panel.gd" id="level_panel_r"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBox_inline"]
 bg_color = Color(0.105882, 0.164706, 0.254902, 0.6)
@@ -226,6 +228,9 @@ layout_mode = 0
 [node name="LayersView" parent="Windows/Panels" unique_id=412642751 instance=ExtResource("7_r")]
 layout_mode = 0
 
+[node name="LevelView" parent="Windows/Panels" unique_id=1268912870 instance=ExtResource("level_view_r")]
+layout_mode = 0
+
 [node name="AreasView" parent="Windows/Panels" unique_id=1268912862 instance=ExtResource("8_r")]
 layout_mode = 0
 
@@ -291,6 +296,16 @@ title = "Layers"
 toggle_button = NodePath("../../Interface/HUD/PanelRail/Panels/LayerProperties")
 action = &"ld_panel_layers"
 presentation = 2
+
+[node name="LevelPanel" type="Node" parent="LevelHandler" unique_id=874257930 node_paths=PackedStringArray("info_container", "reset_button", "view", "toggle_button")]
+script = ExtResource("level_panel_r")
+info_container = NodePath("../../Windows/Panels/LevelView/Rows")
+reset_button = NodePath("../../Windows/Panels/LevelView/Rows/ResetButton")
+view = NodePath("../../Windows/Panels/LevelView")
+title = "Level"
+toggle_button = NodePath("../../Interface/HUD/TopBarL/Row/FileGroup/LevelButton")
+shrink_vertically = true
+max_size = Vector2(420, inf)
 
 [node name="AreaPanel" type="Node" parent="LevelHandler" unique_id=874257919 node_paths=PackedStringArray("row_container", "count_label", "add_button", "move_up_button", "move_down_button", "remove_button", "detail_container", "switch_button", "preview", "edit_background_button", "background_panel", "view", "toggle_button", "columns", "stacked_list")]
 script = ExtResource("14_r")

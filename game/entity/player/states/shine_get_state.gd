@@ -77,6 +77,7 @@ func _exit() -> void:
 	_set_pause_locked(false)
 	_lock_interactions(false)
 	cap_music.process_mode = Node.PROCESS_MODE_INHERIT
+	jingle_player.stop()
 	controls.consume(&"jump")
 	machine.animation_player.stop()
 	if is_instance_valid(shine):

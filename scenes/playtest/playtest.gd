@@ -22,6 +22,9 @@ func _ready() -> void:
 	var session: EditorSession = Singleton.editor_session
 	if session.level:
 		level.spawn_override = session.spawn_uuid
+		level.progress = session.progress
+		level.mission = session.mission
+		level.mission_chosen.connect(func() -> void: session.mission = level.mission)
 		level.load_data(session.level, session.area_uuid)
 
 

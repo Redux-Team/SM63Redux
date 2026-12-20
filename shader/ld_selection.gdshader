@@ -15,6 +15,7 @@ uniform float hover_pulse_speed : hint_range(0.0, 5.0) = 0.6;
 uniform float pulse_speed : hint_range(0.0, 5.0) = 0.5;
 uniform float pulse_min : hint_range(0.0, 1.0) = 0.3;
 uniform float pulse_max : hint_range(0.0, 1.0) = 1.0;
+uniform float time_override = -1.0;
 
 varying vec4 vertex_color;
 
@@ -60,11 +61,12 @@ vec4 tint(vec4 color, vec3 rgb, float amount, float fade) {
 }
 
 void fragment() {
+	float time = time_override >= 0.0 ? time_override : TIME;
 	vec4 tex = texture(TEXTURE, UV) * in_frame(UV);
 	vec4 color = overlay ? vec4(0.0) : vec4(swap_palette(tex.rgb), tex.a) * vertex_color;
 	if (state == 1) {
 		if (tex.a > 0.1) {
-			float wave = sin(TIME * hover_pulse_speed * TAU) * 0.5 + 0.5;
+			float wave = sin(time * hover_pulse_speed * TAU) * 0.5 + 0.5;
 			color = tint(
 				color,
 				hover_tint.rgb,
@@ -94,7 +96,7 @@ void fragment() {
 		float pulse = (
 			pulse_min
 			+ (pulse_max - pulse_min) * (
-				sin(TIME * pulse_speed * 5.0) * 0.5 + 0.5
+				sin(time * pulse_speed * 5.0) * 0.5 + 0.5
 			)
 		);
 		if (outline) {

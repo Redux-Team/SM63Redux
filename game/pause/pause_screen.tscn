@@ -9,6 +9,13 @@
 [ext_resource type="AudioStream" uid="uid://vkf1w8d56huc" path="res://assets/sfx/gui/pause_open.ogg" id="7_qoevq"]
 [ext_resource type="Script" uid="uid://camcb5y235a46" path="res://game/pause/pause_panel.gd" id="8_panel"]
 [ext_resource type="PackedScene" uid="uid://5ihpqfwwsxbo" path="res://scenes/settings_screen/settings_screen.tscn" id="9_settings"]
+[ext_resource type="Texture2D" uid="uid://6x6lxccsh6al" path="res://assets/textures/item/collectible/shine_sprite.png" id="10_shine"]
+[ext_resource type="Texture2D" uid="uid://pramwxowt1cc" path="res://assets/textures/item/collectible/star_coin.png" id="11_star_coin"]
+[ext_resource type="Shader" uid="uid://bsrrfq3ybf22" path="res://shader/ld_selection.gdshader" id="12_selection"]
+
+[sub_resource type="ShaderMaterial" id="ShaderMaterial_selected"]
+shader = ExtResource("12_selection")
+shader_parameter/state = 2
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_hfb25"]
 shader = ExtResource("1_5n7he")
@@ -252,7 +259,7 @@ _data = {
 &"open": SubResource("Animation_bitfh")
 }
 
-[node name="PauseScreen" type="CanvasLayer" unique_id=1165494419 node_paths=PackedStringArray("animation_player", "audio_stream_player", "resume_button", "retry_button", "settings_button", "exit_button", "panel", "button_group", "level_info", "level_name_label", "scenario_name_label", "scenario_description_label", "settings_screen")]
+[node name="PauseScreen" type="CanvasLayer" unique_id=1165494419 node_paths=PackedStringArray("animation_player", "audio_stream_player", "resume_button", "retry_button", "settings_button", "exit_button", "panel", "button_group", "level_info", "level_name_label", "scenario_name_label", "scenario_description_label", "collectibles", "shine_row", "star_coin_row", "detail_card", "collectible_corner", "detail_title", "detail_body", "settings_screen")]
 process_mode = 3
 visible = false
 script = ExtResource("1_vycpd")
@@ -268,6 +275,16 @@ level_info = NodePath("Control/LevelInfo")
 level_name_label = NodePath("Control/LevelInfo/LevelName")
 scenario_name_label = NodePath("Control/LevelInfo/ScenarioName")
 scenario_description_label = NodePath("Control/LevelInfo/ScenarioDescription")
+collectibles = NodePath("Control/LevelInfo/Collectibles")
+shine_row = NodePath("Control/LevelInfo/Collectibles/Rows/ShineRow")
+star_coin_row = NodePath("Control/LevelInfo/Collectibles/Rows/StarCoinRow")
+shine_icon = ExtResource("10_shine")
+star_coin_icon = ExtResource("11_star_coin")
+selected_material = SubResource("ShaderMaterial_selected")
+detail_card = NodePath("Control/DetailCard")
+collectible_corner = NodePath("Control/Panel/UICanvasGroup/CollectibleCorner")
+detail_title = NodePath("Control/DetailCard/Body/Title")
+detail_body = NodePath("Control/DetailCard/Body/Description")
 settings_screen = NodePath("Control/SettingsScreen")
 
 [node name="Control" type="Control" parent="." unique_id=1621893195]
@@ -324,6 +341,51 @@ text = "\"Scenario description\""
 autowrap_mode = 3
 metadata/gdss_classes = PackedStringArray("PauseScenarioDescription")
 metadata/_gdss_applied = [Rect2(0, 105, 131, 25.153847), true]
+
+[node name="Collectibles" type="MarginContainer" parent="Control/LevelInfo" unique_id=1903351771]
+layout_mode = 2
+theme_override_constants/margin_left = -3
+theme_override_constants/margin_top = -4
+
+[node name="Rows" type="VBoxContainer" parent="Control/LevelInfo/Collectibles" unique_id=1903351772]
+layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="ShineRow" type="HFlowContainer" parent="Control/LevelInfo/Collectibles/Rows" unique_id=1903351773]
+layout_mode = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+
+[node name="StarCoinRow" type="HFlowContainer" parent="Control/LevelInfo/Collectibles/Rows" unique_id=1903351774]
+layout_mode = 2
+theme_override_constants/h_separation = 0
+theme_override_constants/v_separation = 0
+
+[node name="DetailCard" type="PanelContainer" parent="Control" unique_id=1903351775]
+visible = false
+custom_minimum_size = Vector2(190, 0)
+layout_mode = 0
+mouse_filter = 2
+metadata/gdss_classes = PackedStringArray("PauseCollectibleCard")
+
+[node name="Body" type="VBoxContainer" parent="Control/DetailCard" unique_id=1903351776]
+layout_mode = 2
+mouse_filter = 2
+theme_override_constants/separation = 2
+
+[node name="Title" type="Label" parent="Control/DetailCard/Body" unique_id=1903351778]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Shine Name"
+autowrap_mode = 3
+metadata/gdss_classes = PackedStringArray("PauseCollectibleTitle")
+
+[node name="Description" type="Label" parent="Control/DetailCard/Body" unique_id=1903351779]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+text = "Description"
+autowrap_mode = 3
+metadata/gdss_classes = PackedStringArray("PauseCollectibleBody")
 
 [node name="Panel" type="PanelContainer" parent="Control" unique_id=1847324817 node_paths=PackedStringArray("margin_container", "buttons", "header")]
 custom_minimum_size = Vector2(407, 0)
@@ -428,9 +490,26 @@ layout_mode = 2
 text = "Exit"
 metadata/gdss_classes = PackedStringArray("PauseExit")
 
+[node name="CollectibleCorner" type="VBoxContainer" parent="Control/Panel/UICanvasGroup" unique_id=1903351780]
+layout_mode = 1
+anchors_preset = 3
+anchor_left = 1.0
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = -24.0
+offset_top = -20.0
+offset_right = -24.0
+offset_bottom = -20.0
+grow_horizontal = 0
+grow_vertical = 0
+mouse_filter = 2
+theme_override_constants/separation = 6
+alignment = 2
+
 [node name="SettingsScreen" parent="Control" unique_id=901817208 instance=ExtResource("9_settings")]
 visible = false
-modulate = Color(1, 1, 1, 0)
+fade = 0.0
 layout_mode = 1
 
 [node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=271967985]

@@ -37,6 +37,7 @@ func _enter_playtest() -> void:
 	session.area_uuid = editor.level_handler.active_area.uuid
 	var spawn: GameObject = editor.level_handler.spawns.get_active()
 	session.spawn_uuid = spawn.uuid if spawn else &""
+	session.mission = editor.level_handler.get_test_mission()
 	editor.file_handler.autosave.save_now()
 	GDSS.clear_state(playtest_button)
 	playtest_button.release_focus()

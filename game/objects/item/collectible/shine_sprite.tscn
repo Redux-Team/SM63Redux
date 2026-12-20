@@ -11,24 +11,33 @@
 atlas = ExtResource("2")
 region = Rect2(-10, -8, 48, 48)
 
-[sub_resource type="Resource" id="Resource_1"]
+[sub_resource type="Resource" id="Resource_number"]
 script = ExtResource("3")
-key = &"scenario_id"
-label = "Scenario"
-group = &"Behavior"
+key = &"number"
+label = "Number"
+group = &"Shine"
 type = 1
-default_value = 0
-min_value = 0.0
+default_value = 1
+min_value = 1.0
 max_value = 16.0
 step = 1.0
 
-[sub_resource type="Resource" id="Resource_2"]
+[sub_resource type="Resource" id="Resource_title"]
 script = ExtResource("3")
-key = &"kickout"
-label = "Kick Out"
-group = &"Behavior"
-type = 0
-default_value = true
+key = &"title"
+label = "Title"
+group = &"Shine"
+type = 3
+default_value = ""
+
+[sub_resource type="Resource" id="Resource_description"]
+script = ExtResource("3")
+key = &"description"
+label = "Description"
+group = &"Shine"
+type = 3
+default_value = ""
+multiline = true
 
 [node name="ShineSprite" type="Node2D" unique_id=2086800386 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
@@ -38,7 +47,7 @@ icon = SubResource("IconAtlas")
 category = &"Item"
 group = &"Collectible"
 order = 50
-properties = Array[ExtResource("3")]([SubResource("Resource_1"), SubResource("Resource_2")])
+properties = Array[ExtResource("3")]([SubResource("Resource_number"), SubResource("Resource_title"), SubResource("Resource_description")])
 game_root = NodePath("Game")
 editor_root = NodePath("Editor")
 
@@ -53,6 +62,6 @@ prefer_icon = false
 z_index = 5
 position = Vector2(0, -24)
 script = ExtResource("6")
-key = &"scenario_id"
+key = &"number"
 format = "%d"
 hide_when_zero = false

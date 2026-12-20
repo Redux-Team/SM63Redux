@@ -1402,9 +1402,32 @@ Label {
 		font_size: 9
 		font_color: alpha(WHITE, 0.8)
 	}
+	
+	PauseCollectibleTitle {
+		font: $MAIN_FONT
+		font_size: 18
+		font_color: alpha(WHITE, 0.85)
+	}
+	
+	PauseCollectibleBody {
+		font: $BUTTON_FONT
+		font_size: 8
+		font_color: alpha(WHITE, 0.6)
+	}
 }
 
 PanelContainer {
+	PauseCollectibleCard {
+		bg_color: blur($blur_amount, BLACK, 0.6)
+		corner_radius: 6
+		padding: 10 10 7 7
+	}
+	
+	PauseCollectibleCardBare {
+		bg_color: TRANSPARENT
+		padding: 0 0 0 0
+	}
+	
 	PausePanel {
 		bg_color: blur($blur_amount, BLACK, 0.5)
 		clip_path: polygon(0,0 , 1,0 , 1,1, 0.2,1 )

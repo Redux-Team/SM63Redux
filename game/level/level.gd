@@ -3,7 +3,9 @@ extends Node2D
 
 signal loaded
 signal coins_changed(kind: StringName, count: int, total: int)
-signal shine_collected(scenario: int)
+signal shine_collected(uuid: StringName)
+signal star_coin_collected(uuid: StringName)
+signal mission_chosen
 signal kickout_requested
 signal retry_requested(clean: bool)
 signal exit_requested
@@ -28,9 +30,12 @@ const FALL_OUT_MARGIN: float = 64.0
 @export var background: LevelBackground
 @export var music: LevelMusic
 @export var death_plane: DeathPlane
+@export var mission_select: MissionSelect
 @export var context: Context = Context.CAMPAIGN
 
 var spawn_override: StringName = &""
+var progress: LevelProgress = LevelProgress.new()
+var mission: StringName = &""
 var pause_locked: bool = false
 var _data: LevelData
 var _area: LevelArea
@@ -43,6 +48,8 @@ var _pending_layers: Array[LevelLayer] = []
 var _world_frozen: bool = false
 var _soft_paused: bool = false
 var _debug_spawns: Dictionary[StringName, Vector2] = {}
+var _last_shine: StringName = &""
+var _goals: Dictionary[LevelGoals.Kind, Array] = {}
 
 
 static func of(node: Node) -> Level:
@@ -83,8 +90,15 @@ func get_coin_counter(kind: StringName, group: StringName = &"default") -> Vecto
 	return _get_counter(kind, group)
 
 
-func collect_shine(scenario: int) -> void:
-	shine_collected.emit(scenario)
+func collect_shine(uuid: StringName) -> void:
+	progress.add(uuid)
+	_last_shine = uuid
+	shine_collected.emit(uuid)
+
+
+func collect_star_coin(uuid: StringName) -> void:
+	progress.add(uuid)
+	star_coin_collected.emit(uuid)
 
 
 func request_kickout() -> bool:
@@ -145,6 +159,8 @@ func load_data(data: LevelData, area_uuid: StringName = &"") -> void:
 
 func prepare(data: LevelData, area_uuid: StringName = &"") -> void:
 	_data = data
+	for kind: LevelGoals.Kind in [LevelGoals.Kind.SHINE, LevelGoals.Kind.STAR_COIN]:
+		_goals.set(kind, LevelGoals.from_data(data, kind))
 	MusicDB.set_custom(data.custom_music)
 	_area_data = data.find_area(area_uuid)
 	if _area_data == null:
@@ -199,6 +215,10 @@ func attach(budget_usec: int = ATTACH_BUDGET_USEC) -> void:
 	music.start(_area, _player)
 	
 	loaded.emit()
+	if needs_mission():
+		pause_locked = true
+		set_world_frozen(true)
+		mission_select.open(self)
 
 
 func respawn(old: GameObject, data: ObjectData, drops_rewards: bool = false) -> void:
@@ -253,11 +273,56 @@ func get_level_name() -> String:
 
 
 func get_scenario_name() -> String:
-	return "Scenario Name"
+	return _entry_title(LevelGoals.Kind.SHINE, mission) if is_kickout() and not mission.is_empty() else get_level_name()
 
 
 func get_scenario_description() -> String:
-	return "A short description of what this scenario is about."
+	var entry: Dictionary = _find_entry(LevelGoals.Kind.SHINE, mission) if is_kickout() else {}
+	return entry.get("description", "") if not entry.is_empty() else _data.description if _data else ""
+
+
+func get_shine_title(uuid: StringName) -> String:
+	return _entry_title(LevelGoals.Kind.SHINE, uuid) if not uuid.is_empty() else get_level_name()
+
+
+func get_last_shine() -> StringName:
+	return _last_shine
+
+
+func get_shines() -> Array[Dictionary]:
+	return _entries_for(LevelGoals.Kind.SHINE)
+
+
+func get_current_shine() -> int:
+	return LevelGoals.find_index(_goal_list(LevelGoals.Kind.SHINE), mission) if is_kickout() else -1
+
+
+func get_star_coins() -> Array[Dictionary]:
+	return _entries_for(LevelGoals.Kind.STAR_COIN)
+
+
+func is_kickout() -> bool:
+	return _data != null and _data.kickout
+
+
+func obfuscates_shines() -> bool:
+	return _data != null and _data.obfuscate_shines
+
+
+func needs_mission() -> bool:
+	return is_kickout() and mission.is_empty() and not _goal_list(LevelGoals.Kind.SHINE).is_empty()
+
+
+func is_collected(uuid: StringName) -> bool:
+	return progress.has(uuid)
+
+
+func choose_mission(uuid: StringName) -> void:
+	mission = uuid
+	mission_select.close()
+	pause_locked = false
+	set_world_frozen(false)
+	mission_chosen.emit()
 
 
 func get_area() -> LevelArea:
@@ -266,6 +331,36 @@ func get_area() -> LevelArea:
 
 func get_player() -> Player:
 	return _player
+
+
+func _goal_list(kind: LevelGoals.Kind) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	entries.assign(_goals.get(kind, []))
+	return entries
+
+
+func _find_entry(kind: LevelGoals.Kind, uuid: StringName) -> Dictionary:
+	var entries: Array[Dictionary] = _goal_list(kind)
+	var index: int = LevelGoals.find_index(entries, uuid)
+	return entries.get(index) if index >= 0 else {}
+
+
+func _entry_title(kind: LevelGoals.Kind, uuid: StringName) -> String:
+	var entry: Dictionary = _find_entry(kind, uuid)
+	return LevelGoals.title_of(kind, entry) if not entry.is_empty() else get_level_name()
+
+
+func _entries_for(kind: LevelGoals.Kind) -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for entry: Dictionary in _goal_list(kind):
+		entries.append({
+			"uuid": entry.get("uuid"),
+			"number": entry.get("number"),
+			"name": LevelGoals.title_of(kind, entry),
+			"description": entry.get("description", ""),
+			"collected": progress.has(entry.get("uuid")),
+		})
+	return entries
 
 
 func _apply_world_frozen() -> void:

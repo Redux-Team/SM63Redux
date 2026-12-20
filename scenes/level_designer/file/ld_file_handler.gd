@@ -72,6 +72,7 @@ func open_path(path: String) -> void:
 		return
 	
 	editor.viewport_handler.camera_control.depart()
+	Singleton.editor_session.progress.clear()
 	(
 			Singleton.build_screen_transition()
 			.set_blur()
@@ -196,6 +197,7 @@ func _notify(title: String, text: String) -> void:
 
 
 func _start_new_level() -> void:
+	Singleton.editor_session.progress.clear()
 	editor.level_handler.new_level()
 	file_path = ""
 	autosave.discard()

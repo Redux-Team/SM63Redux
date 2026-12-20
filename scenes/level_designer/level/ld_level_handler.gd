@@ -8,6 +8,7 @@ signal structure_changed
 signal background_changed(area: LevelArea)
 signal music_changed(area: LevelArea)
 signal custom_music_changed
+signal info_changed
 
 const PLAYER_ID: StringName = &"player_mario"
 const UNFOCUSED_REGION_ALPHA: float = 0.25
@@ -44,6 +45,9 @@ var depths: LDLayerDepths = LDLayerDepths.new(self)
 var active_area: LevelArea
 var active_layer: LevelLayer
 var level_name: String = ""
+var description: String = ""
+var kickout: bool = true
+var obfuscate_shines: bool = false
 var extras: Dictionary = {}
 var custom_music: Array[Dictionary] = []
 var editor_state: Dictionary = {}
@@ -105,9 +109,12 @@ func open(data: LevelData, built: Array[LevelArea] = []) -> void:
 	active_area = null
 	active_layer = null
 	level_name = data.level_name
+	description = data.description
 	extras = data.extras
 	_set_custom_music(data.custom_music.duplicate())
 	editor_state = data.editor.duplicate(true)
+	kickout = data.kickout
+	obfuscate_shines = data.obfuscate_shines
 	areas.assign(built if not built.is_empty() else build_areas(data))
 	for area: LevelArea in areas:
 		_ensure_player(area)
@@ -120,6 +127,9 @@ func capture() -> LevelData:
 	editor.viewport_handler.store_view(active_area)
 	var data: LevelData = LevelData.new()
 	data.level_name = level_name
+	data.description = description
+	data.kickout = kickout
+	data.obfuscate_shines = obfuscate_shines
 	data.extras = extras
 	data.custom_music = custom_music.duplicate()
 	data.editor = editor_state.duplicate(true)
@@ -440,6 +450,41 @@ func remove_custom_music(id: StringName) -> void:
 	_commit_custom_music("Remove Song", entries)
 
 
+func set_level_name(value: String) -> void:
+	_commit_info("Rename Level", &"level_name", value.strip_edges())
+
+
+func set_description(value: String) -> void:
+	_commit_info("Edit Level Description", &"description", value)
+
+
+func set_kickout(value: bool) -> void:
+	_commit_toggle("Toggle Shine Kickout", &"kickout", value)
+
+
+func set_obfuscate_shines(value: bool) -> void:
+	_commit_toggle("Toggle Obfuscate Shine Data", &"obfuscate_shines", value)
+
+
+func get_shines() -> Array[Dictionary]:
+	var entries: Array[Dictionary] = []
+	for area: LevelArea in areas:
+		for object: GameObject in area.get_all_objects():
+			if object.id == LevelGoals.OBJECT_IDS.get(LevelGoals.Kind.SHINE):
+				entries.append(LevelGoals.make_entry(object.uuid, object.get_values()))
+	return LevelGoals.sorted(entries)
+
+
+func get_test_mission() -> StringName:
+	var uuid: StringName = StringName(str(editor_state.get("test_mission", "")))
+	return uuid if LevelGoals.find_index(get_shines(), uuid) >= 0 else &""
+
+
+func set_test_mission(uuid: StringName) -> void:
+	editor_state.set("test_mission", String(uuid))
+	info_changed.emit()
+
+
 func add_area() -> void:
 	var area: LevelArea = LevelArea.build(AreaData.create("Area %d" % (areas.size() + 1)), GameObject.Context.EDITOR)
 	_ensure_player(area)
@@ -650,6 +695,35 @@ func _commit_custom_music(action_name: String, entries: Array[Dictionary]) -> vo
 			.undo(_set_custom_music.bind(custom_music.duplicate()))
 			.commit()
 	)
+
+
+func _commit_info(action_name: String, key: StringName, value: String) -> void:
+	if str(get(key)) == value:
+		return
+	
+	(
+			editor.history_handler.create(action_name, UndoRedo.MERGE_ENDS)
+			.do(_set_info.bind(key, value))
+			.undo(_set_info.bind(key, get(key)))
+			.commit()
+	)
+
+
+func _commit_toggle(action_name: String, key: StringName, value: bool) -> void:
+	if get(key) == value:
+		return
+	
+	(
+			editor.history_handler.create(action_name)
+			.do(_set_info.bind(key, value))
+			.undo(_set_info.bind(key, get(key)))
+			.commit()
+	)
+
+
+func _set_info(key: StringName, value: Variant) -> void:
+	set(key, value)
+	info_changed.emit()
 
 
 func _set_custom_music(entries: Array[Dictionary]) -> void:

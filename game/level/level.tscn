@@ -12,13 +12,14 @@
 [ext_resource type="PackedScene" uid="uid://ceovaq1upqjev" path="res://game/pause/pause_screen.tscn" id="8_m2x2l"]
 [ext_resource type="PackedScene" uid="uid://duiamq180qmwy" path="res://game/dialog/dialog_box.tscn" id="9_dialog"]
 [ext_resource type="Script" path="res://game/music/level_music.gd" id="10_music"]
+[ext_resource type="PackedScene" path="res://game/mission_select/mission_select.tscn" id="11_mission"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_silhouette"]
 shader = ExtResource("4_outline")
 shader_parameter/outline_color = Color(1, 0, 0, 1)
 shader_parameter/thickness = 1
 
-[node name="Level" type="Node2D" unique_id=913672508 node_paths=PackedStringArray("world", "culler", "camera", "hud", "dialog", "silhouette_source", "background", "music", "death_plane")]
+[node name="Level" type="Node2D" unique_id=913672508 node_paths=PackedStringArray("world", "culler", "camera", "hud", "dialog", "silhouette_source", "background", "music", "death_plane", "mission_select")]
 script = ExtResource("1_level")
 world = NodePath("World")
 culler = NodePath("Culler")
@@ -30,6 +31,7 @@ silhouette_material = SubResource("ShaderMaterial_silhouette")
 background = NodePath("Background")
 music = NodePath("Music")
 death_plane = NodePath("DeathPlane")
+mission_select = NodePath("MissionSelect")
 
 [node name="Background" type="CanvasLayer" parent="." unique_id=1182880526]
 layer = -10
@@ -57,6 +59,8 @@ script = ExtResource("3_silhouette")
 [node name="PlayerHUD" parent="." unique_id=773809394 instance=ExtResource("5_hud")]
 
 [node name="DialogBox" parent="." unique_id=1403247456 instance=ExtResource("9_dialog")]
+
+[node name="MissionSelect" parent="." unique_id=1165494420 instance=ExtResource("11_mission")]
 
 [node name="PauseScreen" parent="." unique_id=1165494419 instance=ExtResource("8_m2x2l")]
 

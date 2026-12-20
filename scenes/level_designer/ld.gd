@@ -87,6 +87,7 @@ func _leave() -> void:
 	file_handler.discard_autosave()
 	Singleton.editor_session.discard()
 	Singleton.editor_session.level = null
+	Singleton.editor_session.progress.clear()
 	Singleton.build_screen_transition().set_center().set_destination(TITLE_SCREEN).load(_dismantle).done()
 
 

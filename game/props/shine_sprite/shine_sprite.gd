@@ -10,12 +10,16 @@ var _collected: bool = false
 
 func _on_init() -> void:
 	sprite.play(&"spin")
-	_apply_spin()
-
-
-func _on_property_changed(key: StringName, _value: Variant) -> void:
-	if key == &"kickout":
-		_apply_spin()
+	var level: Level = Level.of(self)
+	if level and level.is_collected(_shine()):
+		_collected = true
+		sfx_player.stop()
+		light.enabled = false
+		hide()
+		disabled = true
+		return
+	
+	sprite.speed_scale = 1.0 if _kicks_out() else -1.0
 
 
 func _on_area_2d_body_entered(colliding_body: Node2D) -> void:
@@ -33,9 +37,14 @@ func _on_area_2d_body_entered(colliding_body: Node2D) -> void:
 	particle_emitter.hide()
 	var level: Level = Level.of(self)
 	if level:
-		level.collect_shine(get_property(&"scenario_id", 0))
-	player.celebrate_shine(get_property(&"kickout", true), sprite)
+		level.collect_shine(_shine())
+	player.celebrate_shine(_kicks_out(), sprite)
 
 
-func _apply_spin() -> void:
-	sprite.speed_scale = 1.0 if get_property(&"kickout", true) else -1.0
+func _shine() -> StringName:
+	return object.uuid if object else &""
+
+
+func _kicks_out() -> bool:
+	var level: Level = Level.of(self)
+	return level == null or level.is_kickout()

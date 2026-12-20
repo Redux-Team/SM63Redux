@@ -55,6 +55,7 @@
 [ext_resource type="Texture2D" uid="uid://cyjlsmgjeixte" path="res://assets/textures/level_designer/ui_icons/up.svg" id="up_icon"]
 [ext_resource type="Shader" uid="uid://wxepa6euigw5" path="res://shader/blur.gdshader" id="dock_blur_shader"]
 [ext_resource type="Script" uid="uid://djwxqlemhil25" path="res://util/ui/ui_blur_rect/blur_rect.gd" id="dock_blur_rect"]
+[ext_resource type="Texture2D" uid="uid://bepnt8oa5h148" path="res://assets/textures/level_designer/ui_icons/level.svg" id="level_icon_r"]
 
 [sub_resource type="ShaderMaterial" id="ShaderMaterial_dock"]
 shader = ExtResource("dock_blur_shader")
@@ -129,6 +130,16 @@ expand_icon = true
 metadata/tooltip = "Reset Level"
 metadata/tooltip_mode = 3
 metadata/gdss_classes = PackedStringArray("Danger")
+
+[node name="LevelButton" type="Button" parent="TopBarL/Row/FileGroup" unique_id=1096620660]
+custom_minimum_size = Vector2(28, 28)
+layout_mode = 2
+focus_mode = 0
+icon = ExtResource("level_icon_r")
+expand_icon = true
+metadata/tooltip = "Level"
+metadata/tooltip_mode = 3
+metadata/gdss_classes = PackedStringArray("IconButton")
 
 [node name="SettingsButton" type="Button" parent="TopBarL/Row/FileGroup" unique_id=1328044218]
 custom_minimum_size = Vector2(28, 28)

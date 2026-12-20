@@ -4,6 +4,8 @@ extends CanvasLayer
 const RESTART_HOLD_TIME: float = 1.0
 const RESTART_HOLD_GRACE: float = 0.15
 const FADE_TIME: float = 0.12
+const DETAIL_GAP: float = 6.0
+const SLOT_GAP: float = 0.0
 const EXIT_TEXTS: Dictionary[Level.Context, String] = {
 	Level.Context.CAMPAIGN: "Exit",
 	Level.Context.PLAYTEST: "Back to LD",
@@ -28,11 +30,34 @@ static var _inst: PauseScreen
 @export var scenario_name_label: Label
 @export var scenario_description_label: Label
 @export var level_info_gap: float = 24.0
+@export var collectibles: Control
+@export var shine_row: HFlowContainer
+@export var star_coin_row: HFlowContainer
+@export var shine_icon: Texture2D
+@export var star_coin_icon: Texture2D
+@export var collectible_size: float = 24.0
+@export var collectibles_per_line: int = 8
+@export var missing_tint: Color = Color(0.06, 0.08, 0.16, 0.55)
+@export var hover_scale: float = 1.25
+@export var selected_material: ShaderMaterial
+@export var detail_style: DetailStyle = DetailStyle.PANEL
+@export var detail_card: PanelContainer
+@export var collectible_corner: VBoxContainer
+@export var detail_title: Label
+@export var detail_body: Label
 @export var settings_screen: SettingsScreen
 @export var slowdown_time: float = 0.15
 @export var expand_time: float = 0.35
 
+enum DetailStyle {
+	INLINE,
+	CARD,
+	PANEL,
+	CORNER,
+}
+
 var _pause_tween: Tween
+var _inspected: Control
 var _settings_tween: Tween
 var _is_open: bool = false
 var _settings_open: bool = false
@@ -78,6 +103,7 @@ func _process(_delta: float) -> void:
 	var now: int = Time.get_ticks_usec()
 	var delta: float = (now - _last_ticks_usec) / 1_000_000.0
 	_last_ticks_usec = now
+	selected_material.set_shader_parameter(&"time_override", now / 1_000_000.0)
 	if animation_player.is_playing():
 		animation_player.advance(delta)
 	
@@ -179,8 +205,11 @@ func open_settings() -> void:
 	_settings_tween.tween_property(button_group, ^"modulate:a", 0.0, FADE_TIME)
 	_settings_tween.tween_property(level_info, ^"modulate:a", 0.0, FADE_TIME)
 	_settings_tween.tween_callback(button_group.hide).set_delay(FADE_TIME)
-	_settings_tween.tween_callback(settings_screen.show).set_delay(FADE_TIME)
-	_settings_tween.tween_property(settings_screen, ^"modulate:a", 1.0, FADE_TIME).from(0.0).set_delay(FADE_TIME)
+	_settings_tween.tween_callback(settings_screen.show).set_delay(FADE_TIME / 2.0)
+	(
+			_settings_tween.tween_property(settings_screen, ^"fade", 1.0, FADE_TIME * 1.5).from(0.0)
+			.set_delay(FADE_TIME / 2.0).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	)
 	_settings_tween.tween_callback(_focus_settings).set_delay(FADE_TIME)
 
 
@@ -190,7 +219,7 @@ func close_settings() -> void:
 	
 	_settings_open = false
 	_settings_tween = _restart_tween(_settings_tween)
-	_settings_tween.tween_property(settings_screen, ^"modulate:a", 0.0, FADE_TIME)
+	_settings_tween.tween_property(settings_screen, ^"fade", 0.0, FADE_TIME)
 	_settings_tween.tween_callback(settings_screen.hide).set_delay(FADE_TIME)
 	_settings_tween.tween_callback(button_group.show).set_delay(FADE_TIME)
 	(
@@ -273,6 +302,137 @@ func _apply_context() -> void:
 	scenario_name_label.text = _level.get_scenario_name() if _level else ""
 	var description: String = _level.get_scenario_description() if _level else ""
 	scenario_description_label.text = "\"%s\"" % description if description else ""
+	_fill_collectibles(shine_row, shine_icon, "SHINE", _obfuscated(_level.get_shines() if _level else [] as Array[Dictionary]))
+	_fill_collectibles(star_coin_row, star_coin_icon, "STAR COIN", _obfuscated(_level.get_star_coins() if _level else [] as Array[Dictionary]))
+	_inspected = null
+	_dock_card()
+	_show_default_detail()
+
+
+func _obfuscated(entries: Array[Dictionary]) -> Array[Dictionary]:
+	var result: Array[Dictionary] = []
+	for entry: Dictionary in entries:
+		var hidden: bool = _level.obfuscates_shines() and not entry.get("collected", false)
+		result.append(entry.merged({ "name": "???", "description": "" }, true) if hidden else entry)
+	return result
+
+
+func _dock_card() -> void:
+	var cornered: bool = detail_style == DetailStyle.CORNER
+	var docked: bool = detail_style == DetailStyle.PANEL
+	_move_to(collectibles, collectible_corner if cornered else level_info)
+	_move_to(detail_card, collectible_corner if cornered else level_info if docked else level_info.get_parent() as Control)
+	if cornered:
+		collectible_corner.move_child(detail_card, 0)
+	else:
+		level_info.move_child(collectibles, 1 if detail_style == DetailStyle.INLINE else -1)
+	if docked:
+		level_info.move_child(detail_card, -1)
+	detail_card.size_flags_horizontal = Control.SIZE_SHRINK_END if cornered else Control.SIZE_SHRINK_BEGIN
+	for row: HFlowContainer in [shine_row, star_coin_row]:
+		row.size_flags_horizontal = Control.SIZE_SHRINK_END if cornered else Control.SIZE_SHRINK_BEGIN
+	detail_card.custom_minimum_size.x = 260.0 if docked or cornered else 230.0
+	GDSS.set_classes(detail_card, PackedStringArray(["PauseCollectibleCard" if detail_style == DetailStyle.CARD else "PauseCollectibleCardBare"]))
+	for label: Label in [detail_title, detail_body]:
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if cornered else HORIZONTAL_ALIGNMENT_LEFT
+
+
+func _move_to(node: Control, parent: Control) -> void:
+	if node.get_parent() != parent:
+		node.reparent(parent, false)
+
+
+func _fill_collectibles(row: HFlowContainer, icon: Texture2D, kind: String, entries: Array[Dictionary]) -> void:
+	for child: Node in row.get_children():
+		child.free()
+	
+	row.visible = not entries.is_empty()
+	row.alignment = FlowContainer.ALIGNMENT_END if detail_style == DetailStyle.CORNER else FlowContainer.ALIGNMENT_BEGIN
+	row.custom_minimum_size.x = collectibles_per_line * (collectible_size + SLOT_GAP) - SLOT_GAP
+	for i: int in entries.size():
+		row.add_child(_make_slot(i, entries.get(i), icon, kind))
+
+
+func _make_slot(index: int, entry: Dictionary, icon: Texture2D, kind: String) -> TextureRect:
+	var found: bool = entry.get("collected", false)
+	var slot: TextureRect = TextureRect.new()
+	slot.texture = icon
+	slot.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	slot.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	slot.custom_minimum_size = Vector2.ONE * collectible_size
+	slot.pivot_offset = Vector2.ONE * collectible_size / 2.0
+	slot.self_modulate = Color.WHITE if found else missing_tint
+	slot.focus_mode = Control.FOCUS_ALL
+	slot.mouse_filter = Control.MOUSE_FILTER_STOP
+	var label: String = "%s %d" % [kind, index + 1]
+	var shown: Dictionary = entry.merged({ "name": label.capitalize() })
+	slot.mouse_entered.connect(_inspect.bind(slot, shown))
+	slot.focus_entered.connect(_inspect.bind(slot, shown))
+	slot.mouse_exited.connect(_uninspect.bind(slot))
+	slot.focus_exited.connect(_uninspect.bind(slot))
+	return slot
+
+
+func _inspect(slot: Control, entry: Dictionary) -> void:
+	if is_instance_valid(_inspected) and _inspected != slot:
+		_mark_slot(_inspected, false)
+	_inspected = slot
+	_mark_slot(slot, true)
+	var title: String = entry.get("name", "")
+	var body: String = entry.get("description", "")
+	if detail_style == DetailStyle.INLINE:
+		scenario_name_label.text = title
+		scenario_name_label.show()
+		scenario_description_label.text = body
+		return
+	
+	_fill_card(title, body)
+	detail_card.show()
+	if detail_style == DetailStyle.CARD:
+		detail_card.reset_size()
+		detail_card.global_position = slot.global_position + Vector2(0.0, slot.size.y + DETAIL_GAP)
+
+
+func _uninspect(slot: Control) -> void:
+	if _inspected != slot:
+		return
+	
+	_inspected = null
+	_mark_slot(slot, false)
+	_show_default_detail()
+
+
+func _show_default_detail() -> void:
+	scenario_name_label.hide()
+	var description: String = _level.get_scenario_description() if _level else ""
+	scenario_description_label.text = "\"%s\"" % description if description else ""
+	scenario_description_label.visible = detail_style != DetailStyle.PANEL
+	if detail_style != DetailStyle.PANEL or _level == null or not shine_row.visible:
+		detail_card.hide()
+		return
+	
+	var current: int = _level.get_current_shine()
+	if current < 0:
+		scenario_description_label.visible = not description.is_empty()
+		detail_card.hide()
+		return
+	
+	var entry: Dictionary = _level.get_shines().get(current)
+	_fill_card(entry.get("name", ""), entry.get("description", ""))
+	detail_card.show()
+
+
+func _fill_card(title: String, body: String) -> void:
+	detail_title.text = title
+	detail_body.text = body
+
+
+func _mark_slot(slot: Control, marked: bool) -> void:
+	slot.material = selected_material if marked else null
+	var tween: Tween = create_tween().set_ignore_time_scale(true)
+	tween.tween_property(
+			slot, ^"scale", Vector2.ONE * (hover_scale if marked else 1.0), 0.1
+	).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
 
 
 func _fit_level_info() -> void:
@@ -289,7 +449,7 @@ func _reset_settings() -> void:
 	panel.expansion = 0.0
 	button_group.show()
 	settings_screen.hide()
-	settings_screen.modulate.a = 0.0
+	settings_screen.fade = 0.0
 
 
 func _focus_settings() -> void:

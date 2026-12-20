@@ -2,12 +2,44 @@
 
 [ext_resource type="Script" uid="uid://tyu7kjo0r4x6" path="res://game/object/game_object.gd" id="1"]
 [ext_resource type="Texture2D" uid="uid://pramwxowt1cc" path="res://assets/textures/item/collectible/star_coin.png" id="2"]
+[ext_resource type="Script" uid="uid://c46ast604ruo4" path="res://game/object/object_property.gd" id="3"]
+[ext_resource type="PackedScene" path="res://game/props/star_coin/star_coin.tscn" id="4"]
+[ext_resource type="Script" uid="uid://dy0tps7nno80h" path="res://game/object/snapshot_view.gd" id="5"]
+[ext_resource type="Script" uid="uid://cvl6pooqd6hoq" path="res://game/object/value_badge.gd" id="6"]
 
 [sub_resource type="AtlasTexture" id="IconAtlas"]
 atlas = ExtResource("2")
 region = Rect2(-8, -8, 48, 48)
 
-[node name="StarCoin" type="Node2D" unique_id=528583292]
+[sub_resource type="Resource" id="Resource_number"]
+script = ExtResource("3")
+key = &"number"
+label = "Number"
+group = &"Star Coin"
+type = 1
+default_value = 1
+min_value = 1.0
+max_value = 99.0
+step = 1.0
+
+[sub_resource type="Resource" id="Resource_title"]
+script = ExtResource("3")
+key = &"title"
+label = "Title"
+group = &"Star Coin"
+type = 3
+default_value = ""
+
+[sub_resource type="Resource" id="Resource_description"]
+script = ExtResource("3")
+key = &"description"
+label = "Description"
+group = &"Star Coin"
+type = 3
+default_value = ""
+multiline = true
+
+[node name="StarCoin" type="Node2D" unique_id=528583292 node_paths=PackedStringArray("game_root", "editor_root")]
 script = ExtResource("1")
 id = &"star_coin"
 display_name = "Star Coin"
@@ -15,6 +47,20 @@ icon = SubResource("IconAtlas")
 category = &"Item"
 group = &"Collectible"
 order = 60
+properties = Array[ExtResource("3")]([SubResource("Resource_number"), SubResource("Resource_title"), SubResource("Resource_description")])
+game_root = NodePath("Game")
+editor_root = NodePath("Editor")
 
-[node name="Sprite2D" type="Sprite2D" parent="." unique_id=1410414367]
-texture = ExtResource("2")
+[node name="Game" parent="." unique_id=528583293 instance=ExtResource("4")]
+
+[node name="Editor" type="Node2D" parent="." unique_id=528583294 node_paths=PackedStringArray("source")]
+script = ExtResource("5")
+source = NodePath("../Game")
+
+[node name="Badge" type="Node2D" parent="Editor" unique_id=528583295]
+z_index = 5
+position = Vector2(0, -24)
+script = ExtResource("6")
+key = &"number"
+format = "%d"
+hide_when_zero = false
