@@ -1,10 +1,12 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://bx16a1w3pct0s"]
 
-[ext_resource type="Script" path="res://game/props/star_coin/star_coin.gd" id="1_script"]
-[ext_resource type="Texture2D" uid="uid://pramwxowt1cc" path="res://assets/textures/item/collectible/star_coin.png" id="3_idle"]
+[ext_resource type="Script" uid="uid://bdv17b3o2aev" path="res://game/props/star_coin/star_coin.gd" id="1_script"]
 [ext_resource type="Texture2D" uid="uid://br5cncfj5mt7" path="res://assets/textures/item/collectible/star_coin_spin.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://pramwxowt1cc" path="res://assets/textures/item/collectible/star_coin.png" id="3_idle"]
 [ext_resource type="Texture2D" uid="uid://du3uraiotivor" path="res://assets/textures/particle/item/yellow_coin_particle.png" id="4_spark"]
 [ext_resource type="Script" uid="uid://c2df6xnsl5aem" path="res://util/2d/particle_emitter.gd" id="5_emitter"]
+[ext_resource type="AudioStream" uid="uid://oa7kfr0vc27h" path="res://assets/sfx/item/star_coin_collect.wav" id="6_3s1o0"]
+[ext_resource type="Texture2D" uid="uid://dhlplg0v0vihh" path="res://assets/textures/particle/object/shine_sprite/shine_sprite_particle.png" id="7_sparkle"]
 
 [sub_resource type="AtlasTexture" id="Atlas_0"]
 atlas = ExtResource("2_tex")
@@ -44,7 +46,7 @@ animations = [{
 "duration": 1.0,
 "texture": ExtResource("3_idle")
 }],
-"loop": true,
+"loop": 1,
 "name": &"idle",
 "speed": 5.0
 }, {
@@ -73,10 +75,13 @@ animations = [{
 "duration": 1.0,
 "texture": SubResource("Atlas_7")
 }],
-"loop": true,
+"loop": 1,
 "name": &"spin",
 "speed": 10.0
 }]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_coin"]
+radius = 14.0
 
 [sub_resource type="Curve" id="Curve_spark"]
 _data = [Vector2(0, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), -1.6, 0.0, 0, 0]
@@ -85,6 +90,54 @@ point_count = 2
 [sub_resource type="Gradient" id="Gradient_spark"]
 offsets = PackedFloat32Array(0, 0.7, 1)
 colors = PackedColorArray(1, 1, 1, 1, 1, 0.95, 0.6, 1, 1, 0.9, 0.4, 0)
+
+[sub_resource type="AtlasTexture" id="Atlas_sparkle"]
+atlas = ExtResource("7_sparkle")
+region = Rect2(21, 0, 7, 11)
+
+[sub_resource type="Curve" id="Curve_sparkle"]
+_data = [Vector2(0, 0), 0.0, 0.0, 0, 0, Vector2(0.5, 1), 0.0, 0.0, 0, 0, Vector2(1, 0), 0.0, 0.0, 0, 0]
+point_count = 3
+
+[sub_resource type="Animation" id="Animation_3s1o0"]
+resource_name = "RESET"
+length = 0.001
+tracks/0/type = "value"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath("Sprite:scale")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Vector2(1, 1)]
+}
+tracks/1/type = "value"
+tracks/1/imported = false
+tracks/1/enabled = true
+tracks/1/path = NodePath("Sprite:modulate")
+tracks/1/interp = 1
+tracks/1/loop_wrap = true
+tracks/1/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [Color(1, 1, 1, 1)]
+}
+tracks/2/type = "value"
+tracks/2/imported = false
+tracks/2/enabled = true
+tracks/2/path = NodePath("Sprite:speed_scale")
+tracks/2/interp = 1
+tracks/2/loop_wrap = true
+tracks/2/keys = {
+"times": PackedFloat32Array(0),
+"transitions": PackedFloat32Array(1),
+"update": 0,
+"values": [1.0]
+}
 
 [sub_resource type="Animation" id="Animation_collect"]
 resource_name = "collect"
@@ -108,10 +161,10 @@ tracks/1/path = NodePath("Sprite:scale")
 tracks/1/interp = 1
 tracks/1/loop_wrap = true
 tracks/1/keys = {
-"times": PackedFloat32Array(0, 0.11, 0.22, 0.35, 1.3),
-"transitions": PackedFloat32Array(1, 1, 1, 1, 1),
+"times": PackedFloat32Array(0, 0.22, 1.3666667),
+"transitions": PackedFloat32Array(0.4, 0.3, 1),
 "update": 0,
-"values": [Vector2(1.6, 0.85), Vector2(1.1, 1.4), Vector2(1.3, 1.18), Vector2(1.25, 1.25), Vector2(0.75, 0.75)]
+"values": [Vector2(1, 1), Vector2(1.3, 1.3), Vector2(0.75, 0.75)]
 }
 tracks/2/type = "value"
 tracks/2/imported = false
@@ -125,7 +178,6 @@ tracks/2/keys = {
 "update": 0,
 "values": [Color(2.4, 2.4, 2.4, 1), Color(1, 1, 1, 1)]
 }
-
 tracks/3/type = "value"
 tracks/3/imported = false
 tracks/3/enabled = true
@@ -141,29 +193,29 @@ tracks/3/keys = {
 
 [sub_resource type="AnimationLibrary" id="AnimationLibrary_coin"]
 _data = {
+&"RESET": SubResource("Animation_3s1o0"),
 &"collect": SubResource("Animation_collect")
 }
 
-[sub_resource type="CircleShape2D" id="CircleShape2D_coin"]
-radius = 14.0
-
-[node name="StarCoin" type="Node2D" node_paths=PackedStringArray("sprite", "area", "burst", "animation_player")]
+[node name="StarCoin" type="Node2D" unique_id=1328969516 node_paths=PackedStringArray("sprite", "area", "burst", "sparkle", "animation_player", "pickup_sfx")]
 script = ExtResource("1_script")
 sprite = NodePath("Sprite")
 area = NodePath("Area2D")
 burst = NodePath("Burst")
+sparkle = NodePath("Sparkle")
 animation_player = NodePath("AnimationPlayer")
+pickup_sfx = NodePath("PickupSFX")
 
-[node name="Sprite" type="AnimatedSprite2D" parent="."]
+[node name="Sprite" type="AnimatedSprite2D" parent="." unique_id=1268557199]
 sprite_frames = SubResource("SpriteFrames_coin")
 animation = &"spin"
 
-[node name="Area2D" type="Area2D" parent="."]
+[node name="Area2D" type="Area2D" parent="." unique_id=1480583984]
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Area2D" unique_id=823721985]
 shape = SubResource("CircleShape2D_coin")
 
-[node name="Burst" type="CPUParticles2D" parent="."]
+[node name="Burst" type="CPUParticles2D" parent="." unique_id=12161998]
 emitting = false
 amount = 16
 texture = ExtResource("4_spark")
@@ -180,7 +232,6 @@ initial_velocity_max = 170.0
 damping_min = 120.0
 damping_max = 180.0
 scale_amount_min = 0.6
-scale_amount_max = 1.0
 scale_amount_curve = SubResource("Curve_spark")
 color_ramp = SubResource("Gradient_spark")
 script = ExtResource("5_emitter")
@@ -189,7 +240,54 @@ medium_particle_amount = 10
 low_particle_amount = 5
 free_on_finish = true
 
-[node name="AnimationPlayer" type="AnimationPlayer" parent="."]
-libraries = {
-&"": SubResource("AnimationLibrary_coin")
-}
+[node name="Glow" type="CPUParticles2D" parent="." unique_id=1248217382]
+emitting = false
+amount = 16
+texture = ExtResource("4_spark")
+lifetime = 0.6
+one_shot = true
+explosiveness = 1.0
+emission_shape = 1
+emission_sphere_radius = 6.0
+direction = Vector2(0, -1)
+spread = 180.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 90.0
+initial_velocity_max = 170.0
+damping_min = 120.0
+damping_max = 180.0
+scale_amount_min = 0.6
+scale_amount_curve = SubResource("Curve_spark")
+color_ramp = SubResource("Gradient_spark")
+script = ExtResource("5_emitter")
+high_particle_amount = 16
+medium_particle_amount = 10
+low_particle_amount = 5
+free_on_finish = true
+
+[node name="Sparkle" type="CPUParticles2D" parent="." unique_id=432955985]
+amount = 6
+texture = SubResource("Atlas_sparkle")
+lifetime = 1.4
+preprocess = 1.4
+randomness = 1.0
+emission_shape = 1
+emission_sphere_radius = 16.0
+direction = Vector2(0, -1)
+spread = 30.0
+gravity = Vector2(0, 0)
+initial_velocity_min = 4.0
+initial_velocity_max = 10.0
+scale_amount_min = 0.5
+scale_amount_curve = SubResource("Curve_sparkle")
+script = ExtResource("5_emitter")
+high_particle_amount = 6
+medium_particle_amount = 4
+low_particle_amount = 2
+
+[node name="AnimationPlayer" type="AnimationPlayer" parent="." unique_id=2004393829]
+libraries/ = SubResource("AnimationLibrary_coin")
+
+[node name="PickupSFX" type="AudioStreamPlayer2D" parent="." unique_id=1716834041]
+stream = ExtResource("6_3s1o0")
+bus = &"SFX"
