@@ -137,8 +137,13 @@ func _edit_song(key: String, value: String) -> void:
 func _option_binding(key: StringName) -> PropertyBinding:
 	var level: LDLevelHandler = editor.level_handler
 	return PropertyBinding.new(
-			func() -> Variant: return str(level.active_area.get(key)) if level.active_area and key == &"music_underwater_layer" else level.active_area.get(key) if level.active_area else null,
-			func(value: Variant) -> void: level.set_music(level.active_area, key, StringName(value) if value is String else value),
+			func() -> Variant:
+				if not level.active_area:
+					return null
+				var value: Variant = level.active_area.get(key)
+				return str(value) if key == &"music_underwater_layer" else value,
+			func(value: Variant) -> void:
+				level.set_music(level.active_area, key, StringName(value) if value is String else value),
 			OPTIONS.get(key),
 			MusicDB.picker_info(MusicDB.Picker.TRACK) if key == &"music_underwater_layer" else { "type": TYPE_BOOL }
 	)

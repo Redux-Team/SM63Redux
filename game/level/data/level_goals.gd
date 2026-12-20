@@ -60,5 +60,6 @@ static func title_of(kind: Kind, entry: Dictionary) -> String:
 static func options(kind: Kind, entries: Array[Dictionary], none_label: String) -> Array[PickerOption]:
 	var built: Array[PickerOption] = [PickerOption.new("", none_label)]
 	for entry: Dictionary in entries:
-		built.append(PickerOption.new(String(entry.get("uuid")), "%d. %s" % [entry.get("number"), title_of(kind, entry)], ICONS.get(kind)))
+		var label: String = "%d. %s" % [entry.get("number"), title_of(kind, entry)]
+		built.append(PickerOption.new(String(entry.get("uuid")), label, ICONS.get(kind)))
 	return built

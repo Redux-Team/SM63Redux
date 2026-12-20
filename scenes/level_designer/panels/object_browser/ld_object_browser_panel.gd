@@ -311,4 +311,3 @@ func _compare(first: ObjectRegistry.Entry, second: ObjectRegistry.Entry) -> bool
 	if first.order != second.order:
 		return first.order < second.order
 	return first.display_name < second.display_name
-

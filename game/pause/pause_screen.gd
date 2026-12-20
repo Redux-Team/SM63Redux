@@ -302,8 +302,10 @@ func _apply_context() -> void:
 	scenario_name_label.text = _level.get_scenario_name() if _level else ""
 	var description: String = _level.get_scenario_description() if _level else ""
 	scenario_description_label.text = "\"%s\"" % description if description else ""
-	_fill_collectibles(shine_row, shine_icon, "SHINE", _obfuscated(_level.get_shines() if _level else [] as Array[Dictionary]))
-	_fill_collectibles(star_coin_row, star_coin_icon, "STAR COIN", _obfuscated(_level.get_star_coins() if _level else [] as Array[Dictionary]))
+	var shines: Array[Dictionary] = _level.get_shines() if _level else [] as Array[Dictionary]
+	var star_coins: Array[Dictionary] = _level.get_star_coins() if _level else [] as Array[Dictionary]
+	_fill_collectibles(shine_row, shine_icon, "SHINE", _obfuscated(shines))
+	_fill_collectibles(star_coin_row, star_coin_icon, "STAR COIN", _obfuscated(star_coins))
 	_inspected = null
 	_dock_card()
 	_show_default_detail()
@@ -321,7 +323,8 @@ func _dock_card() -> void:
 	var cornered: bool = detail_style == DetailStyle.CORNER
 	var docked: bool = detail_style == DetailStyle.PANEL
 	_move_to(collectibles, collectible_corner if cornered else level_info)
-	_move_to(detail_card, collectible_corner if cornered else level_info if docked else level_info.get_parent() as Control)
+	var detail_parent: Control = level_info if docked else level_info.get_parent() as Control
+	_move_to(detail_card, collectible_corner if cornered else detail_parent)
 	if cornered:
 		collectible_corner.move_child(detail_card, 0)
 	else:
@@ -332,7 +335,8 @@ func _dock_card() -> void:
 	for row: HFlowContainer in [shine_row, star_coin_row]:
 		row.size_flags_horizontal = Control.SIZE_SHRINK_END if cornered else Control.SIZE_SHRINK_BEGIN
 	detail_card.custom_minimum_size.x = 260.0 if docked or cornered else 230.0
-	GDSS.set_classes(detail_card, PackedStringArray(["PauseCollectibleCard" if detail_style == DetailStyle.CARD else "PauseCollectibleCardBare"]))
+	var card_class: String = "PauseCollectibleCard" if detail_style == DetailStyle.CARD else "PauseCollectibleCardBare"
+	GDSS.set_classes(detail_card, PackedStringArray([card_class]))
 	for label: Label in [detail_title, detail_body]:
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT if cornered else HORIZONTAL_ALIGNMENT_LEFT
 

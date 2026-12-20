@@ -96,7 +96,8 @@ func _refresh() -> void:
 	for tool: LDTool in editor.tool_handler.get_tools():
 		if tool.button and is_method_tool(tool):
 			var appendable: bool = polygon_selected and (tool is LDPolygonTool or tool is LDPolygonCutTool)
-			_set_shown(tool.button, appendable or (polygon and is_freeform(tool) == _freeform and (drawing or not selected)))
+			var method_shown: bool = polygon and is_freeform(tool) == _freeform and (drawing or not selected)
+			_set_shown(tool.button, appendable or method_shown)
 	LDUi.set_class(tiles_button, LDStyle.METHOD_ON, not _freeform)
 	LDUi.set_class(freeform_button, LDStyle.METHOD_ON, _freeform)
 	_slide_thumb()
@@ -155,7 +156,8 @@ func _settle() -> void:
 		button.visible = _shown.get(button)
 	
 	var tool: LDTool = editor.tool_handler.active_tool
-	if tool.button and not _shown.get(tool.button, true) and (not is_method_tool(tool) or editor.tool_handler.armed == null):
+	var keeps_method: bool = is_method_tool(tool) and editor.tool_handler.armed != null
+	if tool.button and not _shown.get(tool.button, true) and not keeps_method:
 		editor.tool_handler.set_tool(editor.tool_handler.default_tool)
 
 

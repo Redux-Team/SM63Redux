@@ -31,7 +31,8 @@ func _on_init() -> void:
 func _process(delta: float) -> void:
 	sprite.position.y += (_velocity + gravity * delta * 0.5) * delta
 	_velocity += gravity * delta
-	if _velocity > 0.0 and sprite.get_global_transform_with_canvas().origin.y > get_viewport_rect().size.y + OFFSCREEN_MARGIN:
+	var bottom: float = get_viewport_rect().size.y + OFFSCREEN_MARGIN
+	if _velocity > 0.0 and sprite.get_global_transform_with_canvas().origin.y > bottom:
 		_finish()
 
 
