@@ -100,7 +100,7 @@ id = &"terrain_cobblestone"
 display_name = "Cobblestone"
 icon = SubResource("AtlasTexture_icon")
 category = &"Solids"
-group = &"Rocks"
+group = &"Nature"
 order = 20
 placement = 2
 properties = Array[ExtResource("2_r")]([SubResource("Property_collision"), SubResource("Property_base"), SubResource("Property_topline"), SubResource("Property_auto_toplines"), SubResource("Property_decoration"), SubResource("Property_decorations_enabled"), SubResource("Property_seed")])
@@ -129,6 +129,7 @@ texture = ExtResource("9_nkkr1")
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [node name="ShadowContainer" type="Node2D" parent="Shape/Surface/Fill" unique_id=1984491032]
+texture_repeat = 2
 
 [node name="Decorations" type="Node2D" parent="Shape/Surface" unique_id=1468603063]
 script = ExtResource("10_r")
@@ -150,4 +151,3 @@ script = ExtResource("11_r")
 shape = NodePath("../../Shape")
 body = NodePath("../Body")
 polygon = NodePath("../Body/Polygon")
-terrain_type = &"grass"

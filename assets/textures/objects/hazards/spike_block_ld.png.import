@@ -2,16 +2,16 @@
 
 importer="texture"
 type="CompressedTexture2D"
-uid="uid://dn7qp2ylmyngw"
-path="res://.godot/imported/tipping_platform_jungle_ld.png-00f9b8d0635ae6063225d8e72b6a0013.ctex"
+uid="uid://cxp73jgons41c"
+path="res://.godot/imported/spike_block_ld.png-61710fc2d07b0c18781dbcf7780184a9.ctex"
 metadata={
 "vram_texture": false
 }
 
 [deps]
 
-source_file="res://assets/textures/objects/decoration/platform/tipping_platform_jungle_ld.png"
-dest_files=["res://.godot/imported/tipping_platform_jungle_ld.png-00f9b8d0635ae6063225d8e72b6a0013.ctex"]
+source_file="res://assets/textures/objects/hazards/spike_block_ld.png"
+dest_files=["res://.godot/imported/spike_block_ld.png-61710fc2d07b0c18781dbcf7780184a9.ctex"]
 
 [params]
 
