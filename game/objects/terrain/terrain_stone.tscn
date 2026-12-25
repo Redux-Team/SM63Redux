@@ -100,7 +100,7 @@ id = &"terrain_stone"
 display_name = "Stone"
 icon = SubResource("AtlasTexture_icon")
 category = &"Solids"
-group = &"Rocks"
+group = &"Nature"
 order = 10
 placement = 2
 properties = Array[ExtResource("2_r")]([SubResource("Property_collision"), SubResource("Property_base"), SubResource("Property_topline"), SubResource("Property_auto_toplines"), SubResource("Property_decoration"), SubResource("Property_decorations_enabled"), SubResource("Property_seed")])
@@ -129,6 +129,7 @@ texture = ExtResource("9_bgwje")
 polygon = PackedVector2Array(-32, -32, 32, -32, 32, 32, -32, 32)
 
 [node name="ShadowContainer" type="Node2D" parent="Shape/Surface/Fill" unique_id=256661685]
+texture_repeat = 2
 
 [node name="Decorations" type="Node2D" parent="Shape/Surface" unique_id=312815511]
 script = ExtResource("10_r")
@@ -151,4 +152,3 @@ script = ExtResource("11_r")
 shape = NodePath("../../Shape")
 body = NodePath("../Body")
 polygon = NodePath("../Body/Polygon")
-terrain_type = &"grass"
